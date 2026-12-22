@@ -9,7 +9,12 @@ This page mirrors the canonical package changelog at
 `libs/editor/CHANGELOG.md`. It is regenerated from that file on every release —
 do not edit it by hand.
 
-# 1.0.0 (2026-10-19)
+## 1.0.1 (2026-12-22)
+
+- Raised the minimum versions of several ProseMirror packages, `marked` and `tslib` to match the versions tested with Qalma. The public API and Angular 21 and 22 support are unchanged.
+- Fixed startup errors in the docs playground and improved mention menu positioning in Firefox and WebKit. See [#60](https://github.com/cdskill/qalma/pull/60).
+
+## 1.0.0 (2026-10-19)
 
 This was a version bump only for editor to align it with other projects, there were no code changes.
 
