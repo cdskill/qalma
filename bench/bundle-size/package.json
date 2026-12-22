@@ -9,16 +9,16 @@
     "bench:published": "node build.mjs"
   },
   "dependencies": {
-    "@qalma/editor": "0.5.0",
-    "@qalma/kit": "0.5.0",
-    "@tiptap/core": "3.26.1",
-    "@tiptap/pm": "3.26.1",
-    "@tiptap/starter-kit": "3.26.1",
-    "@tiptap/extension-link": "3.26.1",
+    "@qalma/editor": "1.0.0",
+    "@qalma/kit": "1.0.0",
+    "@tiptap/core": "3.35.3",
+    "@tiptap/pm": "3.35.3",
+    "@tiptap/starter-kit": "3.35.3",
+    "@tiptap/extension-link": "3.35.3",
     "ngx-editor": "18.0.0",
     "quill": "2.0.3"
   },
   "devDependencies": {
-    "esbuild": "0.25.0"
+    "esbuild": "0.28.2"
   }
 }

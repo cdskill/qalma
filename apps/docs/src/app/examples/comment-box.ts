@@ -84,7 +84,7 @@ const SEED_COMMENTS: readonly {
   {
     author: { name: 'Yacine Khaldi', initials: 'YK' },
     time: 'just now',
-    html: '<p>Nice work. <span data-qalma-mention data-mention-id="lina" data-mention-label="Lina Mansour" data-mention-trigger="@" contenteditable="false">@Lina Mansour</span> can you tag a release?</p>',
+    html: '<p>Nice work. <span class="qalma-mention">@Lina Mansour</span> can you tag a release?</p>',
   },
 ];
 
@@ -396,7 +396,7 @@ export class CommentBox {
         id: this.nextId++,
         author: { name: 'You', initials: 'YO' },
         time: 'just now',
-        body: html,
+        body: renderCommentBody(html),
       },
     ]);
 
@@ -408,6 +408,18 @@ export class CommentBox {
   protected onMentionPick(option: QalmaMentionOption): void {
     this.mentionController.insert(option);
   }
+}
+
+// Posted mentions need only a label and styling. Angular still sanitizes [innerHTML].
+function renderCommentBody(html: string): string {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  for (const mention of doc.querySelectorAll('span[data-qalma-mention]')) {
+    const label = doc.createElement('span');
+    label.className = 'qalma-mention';
+    label.textContent = mention.textContent;
+    mention.replaceWith(label);
+  }
+  return doc.body.innerHTML;
 }
 
 function isBlankHtml(html: string): boolean {

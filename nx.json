@@ -12,10 +12,6 @@
       "dependsOn": ["^build"],
       "inputs": ["production", "^production"]
     },
-    "@nx/eslint:lint": {
-      "cache": true,
-      "inputs": ["default", "^default", "{workspaceRoot}/eslint.config.mjs"]
-    },
     "nx-release-publish": {
       "dependsOn": ["build"],
       "options": {
@@ -38,6 +34,14 @@
       "options": {
         "targetName": "lint"
       }
+    },
+    {
+      "plugin": "@nx/vitest",
+      "options": {
+        "testMode": "run",
+        "testTargetName": "test"
+      },
+      "include": ["libs/**/*"]
     }
   ],
   "generators": {
@@ -75,5 +79,8 @@
         }
       }
     }
+  },
+  "affected": {
+    "legacy": true
   }
 }

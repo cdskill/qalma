@@ -4,8 +4,8 @@
   "sourceRoot": "libs/ui-kit/src",
   "prefix": "qalma",
   "projectType": "library",
-  "implicitDependencies": ["editor"],
   "tags": [],
+  "implicitDependencies": ["editor"],
   "targets": {
     "build": {
       "executor": "@nx/angular:package",
@@ -14,16 +14,6 @@
       "options": {
         "project": "libs/ui-kit/ng-package.json",
         "tsConfig": "libs/ui-kit/tsconfig.lib.json"
-      }
-    },
-    "lint": {
-      "executor": "@nx/eslint:lint"
-    },
-    "test": {
-      "executor": "@nx/vitest:test",
-      "outputs": ["{workspaceRoot}/coverage/libs/ui-kit"],
-      "options": {
-        "configFile": "libs/ui-kit/vite.config.ts"
       }
     },
     "nx-release-publish": {

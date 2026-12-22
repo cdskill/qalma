@@ -8,8 +8,9 @@ test('edits Unicode text through a mobile WebKit composition sequence', async ({
   const editor = page.locator('.ProseMirror');
 
   await editor.click();
-  await page.keyboard.press('Meta+A');
+  await page.keyboard.press('ControlOrMeta+a');
   await page.keyboard.press('Backspace');
+  await expect(editor).toHaveText('');
   await editor.dispatchEvent('compositionstart', {
     data: '',
   });
@@ -29,8 +30,9 @@ test('opens and completes the slash command menu on mobile Safari', async ({
   const editor = page.locator('.ProseMirror');
 
   await editor.click();
-  await page.keyboard.press('Meta+A');
+  await page.keyboard.press('ControlOrMeta+a');
   await page.keyboard.press('Backspace');
+  await expect(editor).toHaveText('');
   await page.keyboard.insertText('/he');
 
   const slashMenu = page.getByRole('listbox', {

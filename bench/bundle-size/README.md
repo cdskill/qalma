@@ -10,8 +10,9 @@ come from this folder.
 ## Reproduce
 
 ```sh
+pnpm install --frozen-lockfile
 cd bench/bundle-size
-npm install
+npm ci
 npm run bench
 ```
 
@@ -20,7 +21,7 @@ workspace build:
 
 ```sh
 cd bench/bundle-size
-npm install
+npm ci
 npm run bench:published
 ```
 

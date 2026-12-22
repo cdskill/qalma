@@ -1,15 +1,27 @@
 /// <reference types="vitest" />
 
 import analog from '@analogjs/platform';
+import { nxReadySignal } from '@nx/vite/plugins/nx-ready-signal.plugin';
 import { defineConfig } from 'vite';
-import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
 import { generateLlmsFull } from './scripts/generate-llms-full.mjs';
 
 // https://vitejs.dev/config/
 export default defineConfig(() => {
   return {
-    root: __dirname,
+    resolve: {
+      tsconfigPaths: true,
+    },
+    root: import.meta.dirname,
     cacheDir: `../../node_modules/.vite`,
+    // Scan file-based routes before the first @defer import can race a re-bundle.
+    optimizeDeps: {
+      entries: ['src/main.ts', 'src/app/pages/**/*.page.ts'],
+      include: ['mermaid'],
+    },
+    // Keep browser render hooks disabled across overlapping dev SSR requests.
+    environments: {
+      ssr: { define: { ngServerMode: 'true' } },
+    },
     build: {
       outDir: '../../dist/apps/docs/client',
       reportCompressedSize: true,
@@ -59,7 +71,7 @@ export default defineConfig(() => {
           },
         },
       }),
-      nxViteTsPaths(),
+      nxReadySignal(),
     ],
     test: {
       globals: true,

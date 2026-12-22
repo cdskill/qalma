@@ -1,10 +1,8 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
 
-const exampleImageSrc =
-  'https://i.redd.it/can-thragg-win-a-3v1-against-thaedus-nolan-and-conquest-v0-4ljwinnbdyyg1.jpg?width=1333&format=pjpg&auto=webp&s=c691acfd4ff12ddc2f2da8fd21335bbc441a90bf';
-const exampleImageHtmlSrc = exampleImageSrc.replace(/&/g, '&amp;');
-const exampleImageAlt = 'Thragg, Thaedus, Nolan, and Conquest';
-const exampleImageTitle = 'Invincible matchup example';
+const exampleImageSrc = '/qalma-mark-light.svg';
+const exampleImageAlt = 'Qalma logo';
+const exampleImageTitle = 'Qalma editor';
 
 test('autolinks plain text URLs on paste', async ({ page }) => {
   await page.goto('/');
@@ -86,7 +84,7 @@ test('inserts mentions from the consumer-owned overlay', async ({ page }) => {
   await page.keyboard.press(
     process.platform === 'darwin' ? 'Meta+A' : 'Control+A',
   );
-  await page.keyboard.insertText('@');
+  await page.keyboard.press('@');
 
   const suggestions = page.getByRole('listbox', {
     name: 'Mention suggestions',
@@ -313,8 +311,14 @@ test('renders the configured plugin toolbar', async ({ page }) => {
     '<blockquote><p>Quote important passages without taking ownership away from the consuming app.</p></blockquote>',
   );
   await expect(serializedHtml(page)).toContainText(
-    `<img src="${exampleImageHtmlSrc}" alt="${exampleImageAlt}" title="${exampleImageTitle}">`,
+    `<img src="${exampleImageSrc}" alt="${exampleImageAlt}" title="${exampleImageTitle}">`,
   );
+  const exampleImage = page.getByRole('img', { name: exampleImageAlt });
+  await expect
+    .poll(() =>
+      exampleImage.evaluate((image: HTMLImageElement) => image.naturalWidth),
+    )
+    .toBeGreaterThan(0);
   await expect(serializedHtml(page)).toContainText('<u>underline</u>');
   await expect(serializedHtml(page)).toContainText('<mark>highlight</mark>');
   await expect(serializedHtml(page)).toContainText(
@@ -485,14 +489,15 @@ test('renders the configured plugin toolbar', async ({ page }) => {
     '<code>inline code</code>, <span data-qalma-monospace="">monospace labels</span>, highlight, color, formulas like H<sub>2</sub>O and E=mc<sup>2</sup>',
   );
 
-  const imagePrompts = [exampleImageSrc, 'Inserted image', 'Demo image'];
+  const insertedSrc = `${exampleImageSrc}?size=48&theme=light`;
+  const imagePrompts = [insertedSrc, 'Inserted image', 'Demo image'];
   page.on('dialog', async (dialog) => {
     await dialog.accept(imagePrompts.shift() ?? '');
   });
   await imageUrl.click();
   await expect(imageUrl).toHaveAttribute('aria-pressed', 'true');
   await expect(serializedHtml(page)).toContainText(
-    `<img src="${exampleImageHtmlSrc}" alt="Inserted image" title="Demo image">`,
+    `<img src="${insertedSrc.replace(/&/g, '&amp;')}" alt="Inserted image" title="Demo image">`,
   );
 
   await page.locator('.ProseMirror').pressSequentially('X');

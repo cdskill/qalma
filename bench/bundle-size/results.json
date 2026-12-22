@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-07-23T23:10:51.357Z",
-  "node": "v24.13.1",
+  "generatedAt": "2026-12-22T07:26:35.688Z",
+  "node": "v24.20.0",
   "note": "Gzip/brotli of an esbuild-bundled, tree-shaken, minified standard editor. Angular + rxjs marked external.",
   "standard": [
     {
@@ -9,19 +9,19 @@
       "pkg": "quill",
       "engine": "Quill",
       "version": "2.0.3",
-      "raw": 204382,
-      "gzip": 59407,
-      "brotli": 51514
+      "raw": 204430,
+      "gzip": 59431,
+      "brotli": 51524
     },
     {
       "id": "qalma",
       "label": "@qalma/editor",
       "pkg": "@qalma/editor",
       "engine": "ProseMirror",
-      "version": "0.5.0",
-      "raw": 259845,
-      "gzip": 79654,
-      "brotli": 69769
+      "version": "1.0.0",
+      "raw": 270904,
+      "gzip": 83840,
+      "brotli": 73495
     },
     {
       "id": "ngx-editor",
@@ -29,19 +29,19 @@
       "pkg": "ngx-editor",
       "engine": "ProseMirror",
       "version": "18.0.0",
-      "raw": 332828,
-      "gzip": 93148,
-      "brotli": 80464
+      "raw": 338936,
+      "gzip": 95950,
+      "brotli": 83086
     },
     {
       "id": "tiptap",
       "label": "Tiptap (ngx-tiptap)",
       "pkg": "@tiptap/core",
       "engine": "ProseMirror",
-      "version": "3.26.1",
-      "raw": 404808,
-      "gzip": 127164,
-      "brotli": 100484
+      "version": "3.35.3",
+      "raw": 396291,
+      "gzip": 125998,
+      "brotli": 107937
     }
   ],
   "qalmaMinimal": {
@@ -49,10 +49,10 @@
     "label": "@qalma/editor (minimal)",
     "pkg": "@qalma/editor",
     "engine": "ProseMirror",
-    "version": "0.5.0",
-    "raw": 237993,
-    "gzip": 73318,
-    "brotli": 64259
+    "version": "1.0.0",
+    "raw": 248452,
+    "gzip": 77289,
+    "brotli": 67728
   },
   "qalmaKit": {
     "id": "qalma-kit",
@@ -62,19 +62,19 @@
     "external": [
       "@qalma/editor"
     ],
-    "version": "0.5.0",
-    "raw": 122280,
-    "gzip": 24396,
-    "brotli": 20684
+    "version": "1.0.0",
+    "raw": 124754,
+    "gzip": 25024,
+    "brotli": 21237
   },
   "prosemirrorBaseline": {
     "id": "prosemirror-baseline",
     "label": "ProseMirror engine only",
     "pkg": "prosemirror-view",
     "engine": "ProseMirror",
-    "version": "1.41.9",
-    "raw": 207885,
-    "gzip": 64245,
-    "brotli": 56227
+    "version": "1.45.0",
+    "raw": 213842,
+    "gzip": 66910,
+    "brotli": 58738
   }
 }

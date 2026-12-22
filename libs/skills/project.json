@@ -22,16 +22,6 @@
         ]
       }
     },
-    "lint": {
-      "executor": "@nx/eslint:lint"
-    },
-    "test": {
-      "executor": "@nx/vitest:test",
-      "outputs": ["{workspaceRoot}/coverage/libs/skills"],
-      "options": {
-        "configFile": "libs/skills/vite.config.ts"
-      }
-    },
     "nx-release-publish": {
       "options": {
         "packageRoot": "dist/libs/skills"
