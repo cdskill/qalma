@@ -1,4 +1,8 @@
-# 1.0.0 (2026-10-19)
+## 1.0.1 (2026-12-22)
+
+- Updated `tailwind-merge` to `^3.7.3` and `tslib` to `^2.9.1` while keeping the existing Angular and Ng Icons peer ranges. See [#60](https://github.com/cdskill/qalma/pull/60).
+
+## 1.0.0 (2026-10-19)
 
 This was a version bump only for ui-kit to align it with other projects, there were no code changes.
 

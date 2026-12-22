@@ -1,4 +1,8 @@
-# 1.0.0 (2026-10-19)
+## 1.0.1 (2026-12-22)
+
+- Aligned the package version with `@qalma/editor` and `@qalma/kit`. The CLI and bundled skills are unchanged.
+
+## 1.0.0 (2026-10-19)
 
 This was a version bump only for skills to align it with other projects, there were no code changes.
 
