@@ -68,6 +68,17 @@ export async function publishSeo(root, guides) {
   ]) {
     assert.ok(urls.has(url), 'Missing rendered page ' + url);
   }
+  // CloudFront serves this file at the requested URL, including nested paths.
+  const errorPage = new JSDOM(readFileSync(join(root, '404.html'), 'utf8'));
+  const errorDoc = errorPage.window.document;
+  assert.equal(errorDoc.querySelector('meta[name=robots]')?.content, 'noindex');
+  assert.ok(errorDoc.querySelector('a[href="/"]'), 'Missing link home on 404');
+  for (const link of errorDoc.querySelectorAll('a[href]')) {
+    const path = link.getAttribute('href');
+    assert.ok(urls.has(site + path), 'Invalid recovery link ' + path);
+  }
+  errorPage.window.close();
+
   const index = readFileSync(join(root, 'llms.txt'), 'utf8');
   const full = readFileSync(join(root, 'llms-full.txt'), 'utf8');
   for (const [, target] of index.matchAll(

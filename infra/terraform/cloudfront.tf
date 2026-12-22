@@ -50,20 +50,16 @@ resource "aws_cloudfront_distribution" "docs" {
     }
   }
 
-  # Missing objects on a private OAC origin return 403. Serve the SPA shell so
-  # Angular can client-render any route that wasn't prerendered.
-  custom_error_response {
-    error_code            = 403
-    response_code         = 200
-    response_page_path    = "/index.html"
-    error_caching_min_ttl = 10
-  }
-
-  custom_error_response {
-    error_code            = 404
-    response_code         = 200
-    response_page_path    = "/index.html"
-    error_caching_min_ttl = 10
+  # The private origin grants GetObject without ListBucket, so missing
+  # keys can return 403. Keep both origin errors out of the success path.
+  dynamic "custom_error_response" {
+    for_each = [403, 404]
+    content {
+      error_code            = custom_error_response.value
+      response_code         = 404
+      response_page_path    = "/404.html"
+      error_caching_min_ttl = 10
+    }
   }
 
   restrictions {
