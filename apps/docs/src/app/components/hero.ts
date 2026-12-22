@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideArrowRight, lucideSparkles } from '@ng-icons/lucide';
+import { lucideArrowRight } from '@ng-icons/lucide';
 
 import { QalmaButton } from '../ui/button';
 import { InstallTabs } from './install-tabs';
@@ -16,18 +16,11 @@ import { PosthogService } from '../services/posthog.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-hero',
   imports: [NgIcon, QalmaButton, InstallTabs, RouterLink],
-  providers: [provideIcons({ lucideArrowRight, lucideSparkles })],
+  providers: [provideIcons({ lucideArrowRight })],
   template: `
     <section
       class="mx-auto max-w-3xl px-4 pb-10 pt-12 text-center sm:pb-12 sm:pt-16"
     >
-      <span
-        class="mb-5 inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground"
-      >
-        <ng-icon name="lucideSparkles" class="text-accent" aria-hidden="true" />
-        Now in beta on npm
-      </span>
-
       <h1
         class="mx-auto max-w-2xl font-serif text-4xl font-medium leading-[1.1] tracking-tight sm:text-5xl"
       >
