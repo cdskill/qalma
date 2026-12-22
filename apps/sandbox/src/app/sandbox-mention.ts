@@ -20,8 +20,7 @@ export type SandboxMentionSource =
       load: (
         mention: MentionState,
       ) =>
-        | readonly QalmaMentionOption[]
-        | Promise<readonly QalmaMentionOption[]>;
+        readonly QalmaMentionOption[] | Promise<readonly QalmaMentionOption[]>;
     };
 
 const MENTION_MENU_WIDTH = 280;
@@ -115,7 +114,9 @@ export class SandboxMentionController {
     this.activeIndex.set(activeIndex);
 
     if (isPromiseLike(result)) {
-      this.placement.set(createMentionPlacement(1, true));
+      this.placement.set(
+        createMentionPlacement(this.editor, mention.to, 1, true),
+      );
       this.loading.set(true);
       result.then((suggestions) => {
         if (requestId !== this.requestId) {
@@ -126,7 +127,9 @@ export class SandboxMentionController {
         this.activeIndex.set(
           Math.min(this.activeIndex(), Math.max(0, suggestions.length - 1)),
         );
-        this.placement.set(createMentionPlacement(suggestions.length));
+        this.placement.set(
+          createMentionPlacement(this.editor, mention.to, suggestions.length),
+        );
         this.loading.set(false);
       });
 
@@ -137,7 +140,9 @@ export class SandboxMentionController {
     this.activeIndex.set(
       Math.min(this.activeIndex(), Math.max(0, result.length - 1)),
     );
-    this.placement.set(createMentionPlacement(result.length));
+    this.placement.set(
+      createMentionPlacement(this.editor, mention.to, result.length),
+    );
     this.loading.set(false);
   }
 
@@ -232,9 +237,7 @@ export class SandboxMentionController {
 function resolveMentionSource(
   source: SandboxMentionSource,
   mention: MentionState,
-):
-  | readonly QalmaMentionOption[]
-  | Promise<readonly QalmaMentionOption[]> {
+): readonly QalmaMentionOption[] | Promise<readonly QalmaMentionOption[]> {
   if (source.kind === 'lazy') {
     const result = source.load(mention);
 
@@ -278,17 +281,12 @@ function getNextActiveIndex(
 }
 
 function createMentionPlacement(
+  editor: QalmaEditorController,
+  position: number,
   optionCount: number,
   loading = false,
 ): SuggestionMenuPlacement | null {
-  const selection = window.getSelection();
-
-  if (!selection || selection.rangeCount === 0) {
-    return null;
-  }
-
-  const range = selection.getRangeAt(0).cloneRange();
-  const rect = getRangeRect(range);
+  const rect = editor.getCoordinatesAtPosition(position);
 
   if (!rect) {
     return null;
@@ -313,18 +311,6 @@ function getMentionMenuHeight(optionCount: number, loading: boolean): number {
     MENTION_MENU_VERTICAL_PADDING +
       Math.max(1, optionCount) * MENTION_MENU_OPTION_HEIGHT,
   );
-}
-
-function getRangeRect(range: Range): DOMRect | null {
-  const rect = range.getBoundingClientRect();
-
-  if (rect.width > 0 || rect.height > 0) {
-    return rect;
-  }
-
-  const clientRect = range.getClientRects()[0];
-
-  return clientRect ?? null;
 }
 
 function isPromiseLike<TValue>(

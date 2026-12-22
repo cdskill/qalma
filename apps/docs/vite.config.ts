@@ -13,6 +13,15 @@ export default defineConfig(() => {
     },
     root: import.meta.dirname,
     cacheDir: `../../node_modules/.vite`,
+    // Scan file-based routes before the first @defer import can race a re-bundle.
+    optimizeDeps: {
+      entries: ['src/main.ts', 'src/app/pages/**/*.page.ts'],
+      include: ['mermaid'],
+    },
+    // Keep browser render hooks disabled across overlapping dev SSR requests.
+    environments: {
+      ssr: { define: { ngServerMode: 'true' } },
+    },
     build: {
       outDir: '../../dist/apps/docs/client',
       reportCompressedSize: true,

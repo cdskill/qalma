@@ -21,8 +21,7 @@ export type PlaygroundMentionSource =
       load: (
         mention: MentionState,
       ) =>
-        | readonly QalmaMentionOption[]
-        | Promise<readonly QalmaMentionOption[]>;
+        readonly QalmaMentionOption[] | Promise<readonly QalmaMentionOption[]>;
     };
 
 const MENTION_MENU_WIDTH = 280;
@@ -89,14 +88,12 @@ export class PlaygroundMentionController {
   );
 
   private requestId = 0;
-  private readonly keyboardNav = new KeyboardNavigableList<QalmaMentionOption>(
-    {
-      items: () => this.suggestions(),
-      activeIndex: () => this.activeIndex(),
-      setActiveIndex: (index) => this.activeIndex.set(index),
-      onSelect: (option) => this.insert(option),
-    },
-  );
+  private readonly keyboardNav = new KeyboardNavigableList<QalmaMentionOption>({
+    items: () => this.suggestions(),
+    activeIndex: () => this.activeIndex(),
+    setActiveIndex: (index) => this.activeIndex.set(index),
+    onSelect: (option) => this.insert(option),
+  });
 
   constructor(
     private readonly editor: QalmaEditorController,
@@ -124,7 +121,9 @@ export class PlaygroundMentionController {
     this.activeIndex.set(activeIndex);
 
     if (isPromiseLike(result)) {
-      this.placement.set(createMentionPlacement(1, true));
+      this.placement.set(
+        createMentionPlacement(this.editor, mention.to, 1, true),
+      );
       this.loading.set(true);
       result.then((suggestions) => {
         if (requestId !== this.requestId) {
@@ -135,7 +134,9 @@ export class PlaygroundMentionController {
         this.activeIndex.set(
           Math.min(this.activeIndex(), Math.max(0, suggestions.length - 1)),
         );
-        this.placement.set(createMentionPlacement(suggestions.length));
+        this.placement.set(
+          createMentionPlacement(this.editor, mention.to, suggestions.length),
+        );
         this.loading.set(false);
       });
 
@@ -146,7 +147,9 @@ export class PlaygroundMentionController {
     this.activeIndex.set(
       Math.min(this.activeIndex(), Math.max(0, result.length - 1)),
     );
-    this.placement.set(createMentionPlacement(result.length));
+    this.placement.set(
+      createMentionPlacement(this.editor, mention.to, result.length),
+    );
     this.loading.set(false);
   }
 
@@ -265,17 +268,12 @@ function getNextActiveIndex(
 }
 
 function createMentionPlacement(
+  editor: QalmaEditorController,
+  position: number,
   optionCount: number,
   loading = false,
 ): SuggestionMenuPlacement | null {
-  const selection = window.getSelection();
-
-  if (!selection || selection.rangeCount === 0) {
-    return null;
-  }
-
-  const range = selection.getRangeAt(0).cloneRange();
-  const rect = getRangeRect(range);
+  const rect = editor.getCoordinatesAtPosition(position);
 
   if (!rect) {
     return null;
@@ -300,18 +298,6 @@ function getMentionMenuHeight(optionCount: number, loading: boolean): number {
     MENTION_MENU_VERTICAL_PADDING +
       Math.max(1, optionCount) * MENTION_MENU_OPTION_HEIGHT,
   );
-}
-
-function getRangeRect(range: Range): DOMRect | null {
-  const rect = range.getBoundingClientRect();
-
-  if (rect.width > 0 || rect.height > 0) {
-    return rect;
-  }
-
-  const clientRect = range.getClientRects()[0];
-
-  return clientRect ?? null;
 }
 
 function isPromiseLike<TValue>(

@@ -152,7 +152,7 @@ describe('App', () => {
     );
 
     expect(image?.alt).toBe(SANDBOX_EXAMPLE_IMAGE_ALT);
-    expect(image?.src).toBe(SANDBOX_EXAMPLE_IMAGE_SRC);
+    expect(image?.getAttribute('src')).toBe(SANDBOX_EXAMPLE_IMAGE_SRC);
     expect(image?.title).toBe(SANDBOX_EXAMPLE_IMAGE_TITLE);
     expect(compiled.querySelector('.ProseMirror mark')?.textContent).toContain(
       'highlight',

@@ -67,7 +67,8 @@
       "executor": "@angular/build:dev-server",
       "defaultConfiguration": "development",
       "options": {
-        "port": 4201
+        "port": 4201,
+        "liveReload": false
       },
       "configurations": {
         "production": {

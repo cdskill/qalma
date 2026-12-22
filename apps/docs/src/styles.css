@@ -204,6 +204,7 @@
  * ------------------------------------------------------------------ */
 qalma-content .ProseMirror {
   outline: none;
+  white-space: pre-wrap;
 }
 
 qalma-content .ProseMirror p {
@@ -429,7 +430,7 @@ qalma-content .ProseMirror blockquote[style*='text-align: right'] {
   letter-spacing: 0;
 }
 
-.qalma-comment-body [data-qalma-mention] {
+.qalma-comment-body .qalma-mention {
   border-radius: 0.25rem;
   background: var(--color-accent-subtle);
   color: var(--color-accent);
