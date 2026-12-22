@@ -3,11 +3,24 @@
 import analog from '@analogjs/platform';
 import { nxReadySignal } from '@nx/vite/plugins/nx-ready-signal.plugin';
 import { defineConfig } from 'vite';
-import { generateLlmsFull } from './scripts/generate-llms-full.mjs';
+import { resolve } from 'node:path';
+import { publishSeo } from './scripts/publish-seo.mjs';
+import { generateLlmsFull, readGuides } from './scripts/generate-llms-full.mjs';
 
 // https://vitejs.dev/config/
 export default defineConfig(() => {
+  const guides = readGuides();
   return {
+    define: {
+      QALMA_GUIDE_DESCRIPTIONS: JSON.stringify(
+        Object.fromEntries(
+          guides.map(({ url, description }) => [
+            new URL(url).pathname,
+            description,
+          ]),
+        ),
+      ),
+    },
     resolve: {
       tsconfigPaths: true,
     },
@@ -38,7 +51,7 @@ export default defineConfig(() => {
       {
         name: 'qalma-llms-full',
         buildStart() {
-          generateLlmsFull();
+          generateLlmsFull(guides);
         },
       },
       analog({
@@ -65,9 +78,17 @@ export default defineConfig(() => {
             '/kit',
           ],
           discover: true,
-          // Sitemap pour le SEO. ⚠️ Remplace `host` par ton vrai domaine Route 53.
-          sitemap: {
-            host: 'https://qalma.dev/',
+        },
+        nitro: {
+          hooks: {
+            'prerender:done': () =>
+              publishSeo(
+                resolve(
+                  import.meta.dirname,
+                  '../../dist/apps/docs/analog/public',
+                ),
+                guides,
+              ),
           },
         },
       }),

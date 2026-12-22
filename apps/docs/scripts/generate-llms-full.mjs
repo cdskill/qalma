@@ -16,12 +16,15 @@ const DOCS_NAV_FILE = join(DOCS_ROOT, 'src/app/docs/docs-nav.ts');
 const OUTPUT_FILE = join(DOCS_ROOT, 'public/llms-full.txt');
 const SITE = 'https://qalma.dev';
 
-export function generateLlmsFull() {
+export function readGuides() {
   const markdownFiles = collectMarkdownFiles(CONTENT_ROOT);
   const orderedFiles = orderByDocsNav(markdownFiles);
-  const sections = orderedFiles.map(renderMarkdownFile);
+  return orderedFiles.map(renderMarkdownFile);
+}
+
+export function generateLlmsFull(sections = readGuides()) {
   const tableOfContents = sections
-    .map((section) => `- [${section.title}](${section.url})`)
+    .map((section) => `- [${section.title}](${section.url}.md)`)
     .join('\n');
 
   const output = [
@@ -60,7 +63,7 @@ export function generateLlmsFull() {
   mkdirSync(dirname(OUTPUT_FILE), { recursive: true });
   writeFileSync(OUTPUT_FILE, `${output.trimEnd()}\n`);
 
-  return { fileCount: orderedFiles.length, outputFile: OUTPUT_FILE };
+  return { fileCount: sections.length, outputFile: OUTPUT_FILE };
 }
 
 function collectMarkdownFiles(directory) {

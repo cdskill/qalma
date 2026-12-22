@@ -17,8 +17,7 @@ markup.
 
 **[Documentation & live demo → qalma.dev](https://qalma.dev)**
 
-> **Status:** pre-1.0 (`0.x`). The public API is stabilizing but may still
-> change before `1.0`.
+> See the [release notes](https://qalma.dev/docs/changelog) for version history and migration guidance.
 
 ## Installation
 

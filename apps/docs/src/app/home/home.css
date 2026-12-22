@@ -107,6 +107,8 @@ app-theme-toggle {
   padding-left: 12px;
 }
 footer.frame {
+  flex-wrap: wrap;
+  gap: 0 12px;
   justify-content: space-between;
   padding: 20px 0 34px;
   font-size: 13px;

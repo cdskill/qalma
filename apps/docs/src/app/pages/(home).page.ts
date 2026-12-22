@@ -111,7 +111,10 @@ import { PosthogService } from '../services/posthog.service';
       </div>
     </main>
     <footer class="frame">
-      <span>Built on <a href="https://prosemirror.net/">ProseMirror</a></span>
+      <span
+        >Built on <a href="https://prosemirror.net/">ProseMirror</a> ·
+        <a routerLink="/docs/bundle-size">Bundle size</a></span
+      >
       <button
         type="button"
         aria-controls="playground"

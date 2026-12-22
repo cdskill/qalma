@@ -35,8 +35,7 @@
 
 ---
 
-> **Status:** pre-1.0 (`0.x`). The public API is stabilizing but may still
-> change before `1.0`.
+> See the [release notes](https://qalma.dev/docs/changelog) for version history and migration guidance.
 
 Qalma gives you a typed editor controller, signal-based state, and a small set
 of unstyled Angular primitives (`<qalma-editor>`, `<qalma-content>`,

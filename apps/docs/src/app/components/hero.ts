@@ -25,8 +25,8 @@ import { DocsCopyButton } from './docs-copy-button';
     </h1>
     <app-hoopoe [editing]="editing()" />
     <p>
-      Qalma is a headless editor. Pick your plugins in TypeScript and build the
-      UI in your Angular templates.
+      Qalma is a headless rich text editor for Angular, built on ProseMirror.
+      Pick your plugins and build your own UI.
     </p>
     <div class="start">
       <a routerLink="/docs/introduction" (click)="trackGetStarted()">

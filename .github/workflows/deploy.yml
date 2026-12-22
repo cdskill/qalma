@@ -117,7 +117,7 @@ jobs:
       - name: Upload immutable assets
         run: |
           aws s3 sync "${{ steps.cfg.outputs.dist }}" "s3://${{ steps.cfg.outputs.bucket }}" \
-            --delete --exclude "*.html" --exclude "*.xml" --exclude "*.txt" --exclude "pagefind/*" \
+            --delete --exclude "*.html" --exclude "*.xml" --exclude "*.txt" --exclude "*.md" --exclude "pagefind/*" \
             --cache-control "public, max-age=31536000, immutable"
 
       # Pass 2 — HTML, sitemap, robots.txt + IndexNow key: always revalidate so
@@ -126,6 +126,13 @@ jobs:
         run: |
           aws s3 sync "${{ steps.cfg.outputs.dist }}" "s3://${{ steps.cfg.outputs.bucket }}" \
             --exclude "*" --include "*.html" --include "*.xml" --include "*.txt" \
+            --cache-control "public, max-age=0, must-revalidate"
+
+      - name: Upload Markdown guides
+        if: matrix.app == 'docs'
+        run: |
+          aws s3 sync "${{ steps.cfg.outputs.dist }}/docs" "s3://${{ steps.cfg.outputs.bucket }}/docs" \
+            --delete --exclude "*" --include "*.md" --content-type "text/markdown; charset=utf-8" \
             --cache-control "public, max-age=0, must-revalidate"
 
       # Pass 3 — Pagefind bootstrap, WASM, and index chunks share one coherent
