@@ -1,96 +1,61 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  input,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideArrowRight } from '@ng-icons/lucide';
 
-import { QalmaButton } from '../ui/button';
-import { InstallTabs } from './install-tabs';
+import { Hoopoe } from '../home/hoopoe';
 import { PosthogService } from '../services/posthog.service';
+import { DocsCopyButton } from './docs-copy-button';
 
-/**
- * Compact hero. Keeps vertical footprint small so the live playground sits
- * high on the page. The only ornament is the calligraphic accent word and the
- * pen stroke that draws itself underneath it.
- */
 @Component({
-  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-hero',
-  imports: [NgIcon, QalmaButton, InstallTabs, RouterLink],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [DocsCopyButton, Hoopoe, NgIcon, RouterLink],
   providers: [provideIcons({ lucideArrowRight })],
+  styleUrl: '../home/hero.css',
   template: `
-    <section
-      class="mx-auto max-w-3xl px-4 pb-10 pt-12 text-center sm:pb-12 sm:pt-16"
-    >
-      <h1
-        class="mx-auto max-w-2xl font-serif text-4xl font-medium leading-[1.1] tracking-tight sm:text-5xl"
-      >
-        Rich text editor,
-        <span class="relative whitespace-nowrap text-accent">
-          <span class="font-script text-[1.35em] leading-[0]">beautifully</span>
-          <svg
-            class="qalma-swash absolute -bottom-3 left-[-4%] h-5 w-[108%] overflow-visible"
-            viewBox="0 0 240 24"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            <path
-              d="M6 17 C 62 24, 132 20, 196 9 C 210 6, 219 8, 210 13 C 202 17, 214 18, 234 11"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.4"
-              stroke-linecap="round"
-            />
-          </svg>
-        </span>
-        crafted for Angular.
-      </h1>
-
-      <p
-        class="mx-auto mt-5 max-w-xl text-base leading-relaxed text-muted-foreground"
-      >
-        A headless, plugin-based editor built on ProseMirror. Composable
-        primitives, Tailwind-first styling, and zero opinions about your design.
-      </p>
-
-      <div class="mt-7 flex justify-center">
-        <a
-          appBtn
-          size="lg"
-          routerLink="/docs/introduction"
-          (click)="trackGetStarted()"
-        >
-          Get started
-          <ng-icon name="lucideArrowRight" aria-hidden="true" />
-        </a>
-      </div>
-
-      <app-install-tabs class="mx-auto mt-5 w-full max-w-md text-left" />
-
-      <a
-        routerLink="/docs/bundle-size"
-        (click)="trackBundleSize()"
-        class="group mx-auto mt-5 inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
-      >
-        <span class="font-medium text-foreground">~82&nbsp;KB</span> gzip for a
-        standard editor —
-        <span class="text-accent">33% lighter than Tiptap</span>
-        <ng-icon
-          name="lucideArrowRight"
-          class="transition-transform group-hover:translate-x-0.5"
-          aria-hidden="true"
-        />
+    <h1>
+      Rich text <br class="phone" />editing <br class="wide" />for
+      <br class="phone" />Angular.
+    </h1>
+    <app-hoopoe [editing]="editing()" />
+    <p>
+      Qalma is a headless editor. Pick your plugins in TypeScript and build the
+      UI in your Angular templates.
+    </p>
+    <div class="start">
+      <a routerLink="/docs/introduction" (click)="trackGetStarted()">
+        Get started
+        <ng-icon name="lucideArrowRight" aria-hidden="true" size="16" />
       </a>
-    </section>
+      <app-docs-copy-button
+        [text]="command"
+        label="Copy install command"
+        buttonClass="home-install"
+        (copied)="trackCopied()"
+      >
+        <span aria-hidden="true">$</span><code>{{ command }}</code>
+      </app-docs-copy-button>
+    </div>
   `,
 })
 export class Hero {
-  private readonly posthogService = inject(PosthogService);
-
+  readonly editing = input(false);
+  protected readonly command = 'npm i @qalma/editor';
+  private readonly analytics = inject(PosthogService);
   protected trackGetStarted(): void {
-    this.posthogService.posthog.capture('get_started_clicked');
+    this.analytics.posthog.capture('get_started_clicked');
   }
-
-  protected trackBundleSize(): void {
-    this.posthogService.posthog.capture('bundle_size_teaser_clicked');
+  protected trackCopied(): void {
+    this.analytics.posthog.capture('install_command_copied', {
+      command: this.command,
+      package_manager: 'npm',
+      target: 'editor',
+    });
   }
 }

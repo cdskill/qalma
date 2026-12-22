@@ -6,6 +6,7 @@ import {
   afterNextRender,
   computed,
   inject,
+  input,
   output,
   signal,
   viewChild,
@@ -38,11 +39,25 @@ type SearchStatus = 'idle' | 'loading' | 'ready' | 'error';
       lucideX,
     }),
   ],
+  styles: `
+    button.compact {
+      width: 36px;
+      padding: 0;
+      justify-content: center;
+      border: 0;
+      background: transparent;
+      color: inherit;
+    }
+    .compact :is(span, kbd) {
+      display: none;
+    }
+  `,
   template: `
     <button
       #trigger
       type="button"
       class="inline-flex h-9 w-9 items-center justify-center gap-2 rounded-md border border-border bg-card text-xs text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background lg:w-56 lg:justify-start lg:px-3"
+      [class.compact]="compact()"
       aria-haspopup="dialog"
       [attr.aria-expanded]="isOpen()"
       aria-label="Search Qalma documentation"
@@ -258,6 +273,7 @@ export class DocsSearch {
   private searchSequence = 0;
   private lastZeroResultLength: number | null = null;
 
+  readonly compact = input(false);
   readonly opened = output<void>();
 
   protected readonly isOpen = signal(false);

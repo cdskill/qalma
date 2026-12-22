@@ -1,0 +1,118 @@
+:host {
+  display: grid;
+  grid-template-columns: 55% 45%;
+  align-items: center;
+  padding: clamp(42px, 3.8vw, 56px) 0 clamp(28px, 2.7vw, 42px);
+}
+h1 {
+  font-size: clamp(48px, 5.1vw, 73px);
+  font-weight: 600;
+  letter-spacing: -0.044em;
+  line-height: 1.03;
+  margin-left: -0.046em;
+}
+.phone {
+  display: none;
+}
+p {
+  margin: 18px 0 24px;
+  color: var(--home-muted);
+  max-width: 470px;
+  line-height: 1.5;
+  letter-spacing: -0.014em;
+  font-size: 18px;
+  text-wrap: pretty;
+}
+app-hoopoe {
+  grid-area: 1/2/4/3;
+  align-self: stretch;
+  margin: -38px 0 -30px;
+}
+.start {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  white-space: nowrap;
+  height: 42px;
+  border-radius: 6px;
+  background: var(--foreground);
+  color: var(--background);
+  padding: 0 17px;
+  font-weight: 500;
+}
+a:hover {
+  background: var(--accent);
+}
+code {
+  font: inherit;
+  color: var(--foreground);
+}
+@media (max-width: 1100px) {
+  p {
+    max-width: 95%;
+    font-size: 17px;
+  }
+}
+@media (max-width: 929px) {
+  .start {
+    gap: 9px;
+  }
+  a {
+    gap: 10px;
+    padding: 0 12px;
+  }
+}
+@media (max-width: 760px) {
+  :host {
+    grid-template-columns: 55% 45%;
+    padding: 32px 0 24px;
+    row-gap: 16px;
+  }
+  h1 {
+    font-size: clamp(32px, 9.7vw, 54px);
+    line-height: 1.025;
+  }
+  .wide {
+    display: none;
+  }
+  .phone {
+    display: initial;
+  }
+  app-hoopoe {
+    grid-area: 1/2;
+    margin: 0;
+  }
+  p,
+  .start {
+    grid-column: 1/-1;
+  }
+  p {
+    margin: 0;
+    max-width: 500px;
+    line-height: 1.48;
+  }
+}
+@media (max-width: 570px) {
+  p {
+    font-size: 15.5px;
+  }
+  .start {
+    justify-content: space-between;
+    max-width: 370px;
+  }
+}
+@media (max-width: 379px) {
+  ng-icon,
+  span {
+    display: none;
+  }
+  a {
+    padding: 0 10px;
+  }
+}

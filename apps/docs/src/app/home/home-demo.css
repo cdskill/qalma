@@ -1,0 +1,234 @@
+:host {
+  display: block;
+}
+.options,
+.files,
+button {
+  display: flex;
+  align-items: center;
+}
+.options {
+  gap: 26px;
+}
+button {
+  color: var(--home-muted);
+  cursor: pointer;
+  position: relative;
+  gap: 8px;
+  white-space: nowrap;
+  transition: color 120ms;
+}
+button:hover,
+button[aria-pressed='true'] {
+  color: var(--foreground);
+}
+button[aria-pressed='true']::after {
+  content: '';
+  height: 2px;
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  background: var(--accent);
+}
+.options button {
+  height: 48px;
+  letter-spacing: -0.01em;
+}
+.options button[aria-pressed='true'] {
+  font-weight: 550;
+}
+.source {
+  margin-left: auto;
+  font-size: 13px;
+}
+small {
+  display: none;
+}
+.split {
+  display: grid;
+  grid-template-columns: 61% 39%;
+  border: 1px solid var(--home-line);
+  background: var(--home-paper);
+  border-radius: 0 8px 8px 8px;
+  overflow: hidden;
+}
+.split.toggled {
+  grid-template-columns: 100%;
+}
+.split.toggled aside {
+  display: none;
+}
+.editors,
+aside {
+  min-width: 0;
+}
+aside {
+  background: var(--home-panel);
+  border-left: 1px solid var(--home-line);
+  display: flex;
+  flex-direction: column;
+}
+.files {
+  gap: 22px;
+  padding: 0 16px 0 24px;
+  border-bottom: 1px solid var(--home-line);
+  height: 50px;
+  flex-shrink: 0;
+}
+.files button {
+  font: 12px var(--home-mono);
+  height: 100%;
+}
+.files button[aria-pressed='true']::after {
+  height: 1px;
+  background: var(--foreground);
+}
+app-docs-copy-button {
+  margin-left: auto;
+}
+pre {
+  margin: 0;
+  padding: 15px 18px 15px 0;
+  overflow: auto;
+  tab-size: 2;
+  font: 13px/1.45 var(--home-mono);
+  counter-reset: row;
+  flex: 1 0 333px;
+  max-height: 530px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--home-line) transparent;
+}
+pre:focus-visible {
+  outline-offset: -2px;
+}
+.line {
+  display: block;
+  padding-left: 54px;
+  position: relative;
+  min-height: 1lh;
+}
+.line::before {
+  counter-increment: row;
+  content: counter(row);
+  position: absolute;
+  left: 9px;
+  width: 25px;
+  color: var(--home-muted);
+  text-align: right;
+  font-size: 12px;
+  line-height: 1.57;
+  user-select: none;
+}
+.keyword {
+  color: var(--accent);
+}
+.call {
+  color: #765332;
+  font-weight: 600;
+}
+.literal {
+  color: #546332;
+}
+:host-context(.dark) .call {
+  color: #e1c79f;
+}
+:host-context(.dark) .literal {
+  color: #b3be98;
+}
+.output {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding-left: 24px;
+}
+code {
+  font: inherit;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .editor:not([hidden]) {
+    animation: appear 140ms ease-out;
+  }
+  @keyframes appear {
+    from {
+      opacity: 0.75;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+@media (max-width: 1100px) {
+  .files {
+    gap: 16px;
+    padding: 0 12px 0 16px;
+  }
+  pre {
+    font-size: 11.5px;
+  }
+  .line {
+    padding-left: 42px;
+  }
+  .line::before {
+    left: 3px;
+    font-size: inherit;
+    line-height: inherit;
+  }
+}
+@media (max-width: 929px) {
+  .source span,
+  .editors + aside,
+  .toggled .editors {
+    display: none;
+  }
+  .split.toggled aside {
+    display: flex;
+    border-left: 0;
+  }
+  small {
+    display: inline;
+    font-size: 14px;
+  }
+  .split {
+    grid-template-columns: 100%;
+  }
+  pre {
+    flex-basis: 405px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 570px) {
+  .options {
+    gap: 18px;
+  }
+  .options button {
+    gap: 6px;
+  }
+  .options button:not(.source) ng-icon {
+    display: none;
+  }
+  .files {
+    gap: 12px;
+  }
+  .files button {
+    font-size: 11px;
+  }
+}
+@media (max-width: 379px) {
+  .source ng-icon {
+    display: none;
+  }
+  .options {
+    gap: 13px;
+  }
+  .options button,
+  small {
+    font-size: 13px;
+  }
+  .files {
+    gap: 9px;
+    padding: 0 7px;
+  }
+  .files button {
+    font-size: 10.5px;
+  }
+}
