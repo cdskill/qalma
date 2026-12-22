@@ -1,1 +1,8 @@
 autoInstallPeers: true
+
+# Remove these pins when the upstream packages accept the patched releases.
+overrides:
+  '@analogjs/vite-plugin-nitro@2.9.8>esbuild': 0.28.2
+  '@mapbox/node-pre-gyp@2.0.3>tar': 8.1.12
+  'readdir-glob@3.0.0>minimatch': 11.0.21
+  'minimatch@11.0.8': 11.0.21

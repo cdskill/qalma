@@ -86,7 +86,7 @@ test('inserts mentions from the consumer-owned overlay', async ({ page }) => {
   await page.keyboard.press(
     process.platform === 'darwin' ? 'Meta+A' : 'Control+A',
   );
-  await page.keyboard.insertText('@');
+  await page.keyboard.press('@');
 
   const suggestions = page.getByRole('listbox', {
     name: 'Mention suggestions',

@@ -1,14 +1,17 @@
 /// <reference types="vitest" />
 
 import analog from '@analogjs/platform';
+import { nxReadySignal } from '@nx/vite/plugins/nx-ready-signal.plugin';
 import { defineConfig } from 'vite';
-import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
 import { generateLlmsFull } from './scripts/generate-llms-full.mjs';
 
 // https://vitejs.dev/config/
 export default defineConfig(() => {
   return {
-    root: __dirname,
+    resolve: {
+      tsconfigPaths: true,
+    },
+    root: import.meta.dirname,
     cacheDir: `../../node_modules/.vite`,
     build: {
       outDir: '../../dist/apps/docs/client',
@@ -59,7 +62,7 @@ export default defineConfig(() => {
           },
         },
       }),
-      nxViteTsPaths(),
+      nxReadySignal(),
     ],
     test: {
       globals: true,

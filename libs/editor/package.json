@@ -44,16 +44,16 @@
     }
   },
   "dependencies": {
-    "marked": "^15.0.7",
-    "prosemirror-commands": "^1.7.1",
-    "prosemirror-history": "^1.5.0",
-    "prosemirror-inputrules": "^1.5.1",
+    "marked": "^15.0.12",
+    "prosemirror-commands": "^1.7.3",
+    "prosemirror-history": "^1.5.3",
+    "prosemirror-inputrules": "^1.7.0",
     "prosemirror-keymap": "^1.2.3",
-    "prosemirror-model": "^1.25.7",
-    "prosemirror-schema-list": "^1.5.1",
+    "prosemirror-model": "^1.26.0",
+    "prosemirror-schema-list": "^1.6.1",
     "prosemirror-state": "^1.4.4",
     "prosemirror-tables": "^1.8.5",
-    "prosemirror-view": "^1.41.8",
-    "tslib": "^2.3.0"
+    "prosemirror-view": "^1.45.0",
+    "tslib": "^2.9.1"
   }
 }

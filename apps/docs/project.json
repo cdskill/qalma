@@ -8,13 +8,14 @@
   "targets": {
     "build": {
       "executor": "@analogjs/platform:vite",
+      "defaultConfiguration": "production",
+      "outputs": ["{workspaceRoot}/dist/apps/docs"],
       "options": {
         "configFile": "apps/docs/vite.config.ts",
         "main": "apps/docs/src/main.ts",
         "outputPath": "dist/apps/docs/client",
         "tsConfig": "apps/docs/tsconfig.app.json"
       },
-      "defaultConfiguration": "production",
       "configurations": {
         "development": {
           "mode": "development"
@@ -23,8 +24,7 @@
           "sourcemap": false,
           "mode": "production"
         }
-      },
-      "outputs": ["{workspaceRoot}/dist/apps/docs"]
+      }
     },
     "search-index": {
       "executor": "nx:run-commands",
@@ -64,9 +64,6 @@
         }
       }
     },
-    "lint": {
-      "executor": "@nx/eslint:lint"
-    },
     "serve-static": {
       "continuous": true,
       "executor": "@nx/web:file-server",
@@ -75,7 +72,11 @@
         "port": 4200,
         "staticFilePath": "dist/apps/docs/analog/public",
         "spa": true
-      }
+      },
+      "readyWhen": {
+        "signal": true
+      },
+      "dependsOn": ["build"]
     },
     "test": {
       "executor": "@analogjs/vitest-angular:test",

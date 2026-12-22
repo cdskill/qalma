@@ -16,6 +16,12 @@
       }
     }
   },
-  "include": ["src/**/*.ts", "forms/**/*.ts", "table/**/*.ts"],
+  "include": [
+    "src/**/*.ts",
+    "essentials/**/*.ts",
+    "forms/**/*.ts",
+    "markdown/**/*.ts",
+    "table/**/*.ts"
+  ],
   "exclude": ["**/*.spec.ts", "**/*.test.ts"]
 }

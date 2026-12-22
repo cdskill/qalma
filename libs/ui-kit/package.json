@@ -37,7 +37,7 @@
   "dependencies": {
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "tailwind-merge": "^3.6.0",
-    "tslib": "^2.3.0"
+    "tailwind-merge": "^3.7.3",
+    "tslib": "^2.9.1"
   }
 }

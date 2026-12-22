@@ -53,6 +53,7 @@ describe('FileHandlerPlugin', () => {
       vi.spyOn(view, 'posAtCoords').mockReturnValue({
         pos: 1,
         inside: 0,
+        affinity: 0,
       });
       const rejected = createDropEvent([
         new File(['image'], 'cover.png', { type: 'image/png' }),

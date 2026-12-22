@@ -12,10 +12,10 @@ you can run yourself — and if you do, you should get the same numbers.
 > **TL;DR**
 >
 > - Among ProseMirror-based Angular editors, **Qalma is the lightest**.
-> - A standard Qalma editor is **~78 KB gzip** — **37% lighter than Tiptap**
->   and **15% lighter than ngx-editor**.
-> - Qalma adds just **~15 KB on top of the ProseMirror engine**; Tiptap's
->   abstraction layer adds **~61 KB** — about **4× more**.
+> - A standard Qalma editor is **~82 KB gzip** — **33% lighter than Tiptap**
+>   and **13% lighter than ngx-editor**.
+> - Qalma adds **16.5 KB** on top of the ProseMirror engine. Tiptap adds
+>   **57.7 KB**, about **3.5× as much**.
 > - **Quill is lighter** (~58 KB), but it's a different, monolithic engine.
 >   We don't hide that — see [Caveats](#honest-caveats).
 
@@ -38,15 +38,15 @@ Tree-shaken, minified, then compressed. **Angular, RxJS and zone.js are
 excluded** because every Angular app already ships them — these numbers are the
 code the editor itself adds to your bundle.
 
-| Editor                             | Engine      | Minified + gzip |  Brotli | vs Qalma |
-| ---------------------------------- | ----------- | --------------: | ------: | -------: |
-| **Quill** <sub>(ngx-quill)</sub>   | Quill       |     **58.0 KB** | 50.3 KB |     −24% |
-| **@qalma/editor**                  | ProseMirror |     **77.8 KB** | 68.1 KB |        — |
-| **ngx-editor**                     | ProseMirror |     **91.0 KB** | 78.6 KB |     +17% |
-| **Tiptap** <sub>(ngx-tiptap)</sub> | ProseMirror |    **124.2 KB** | 98.1 KB |     +60% |
+| Editor                             | Engine      | Minified + gzip |   Brotli | vs Qalma |
+| ---------------------------------- | ----------- | --------------: | -------: | -------: |
+| **Quill** <sub>(ngx-quill)</sub>   | Quill       |     **58.0 KB** |  50.3 KB |     −29% |
+| **@qalma/editor**                  | ProseMirror |     **81.9 KB** |  71.8 KB |        — |
+| **ngx-editor**                     | ProseMirror |     **93.7 KB** |  81.1 KB |     +14% |
+| **Tiptap** <sub>(ngx-tiptap)</sub> | ProseMirror |    **123.0 KB** | 105.4 KB |     +50% |
 
-<sub>Measured with esbuild + zlib. `@qalma/editor@0.5.0`,
-`ngx-editor@18.0.0`, `@tiptap/*@3.26.1`, `quill@2.0.3`, Node 24.</sub>
+<sub>Measured with esbuild 0.28.2 + zlib. `@qalma/editor@1.0.0`,
+`ngx-editor@18.0.0`, `@tiptap/*@3.35.3`, `quill@2.0.3`, Node 24.</sub>
 
 Among the three editors built on **the same engine (ProseMirror)**, Qalma is the
 lightest — meaningfully lighter than both ngx-editor and Tiptap.
@@ -60,25 +60,25 @@ top** of it:
 
 | Layer                             | Minified + gzip |
 | --------------------------------- | --------------: |
-| ProseMirror engine (shared floor) |         62.7 KB |
-| → Qalma adds                      |    **+15.0 KB** |
-| → ngx-editor adds                 |        +28.2 KB |
-| → Tiptap adds                     |    **+61.4 KB** |
+| ProseMirror engine (shared floor) |         65.3 KB |
+| → Qalma adds                      |    **+16.5 KB** |
+| → ngx-editor adds                 |        +28.4 KB |
+| → Tiptap adds                     |    **+57.7 KB** |
 
 This is the number that matters when you compare ProseMirror editors: **Qalma's
-overhead over the raw engine is roughly a quarter of Tiptap's.** Tiptap's
+overhead over the raw engine is about 29% of Tiptap's.** Tiptap's
 `@tiptap/core` abstraction layer is convenient, but you ship it.
 
 ## Tree-shaking: pay only for the plugins you import
 
 Qalma is plugin-based and every plugin is side-effect-free, so a bundler drops
-the ones you never import. The **ProseMirror engine is the floor** (~63 KB), so
+the ones you never import. The **ProseMirror engine is the floor** (~65 KB), so
 the spread is bounded — but unused plugins genuinely fall away.
 
 | Qalma editor                                     | Minified + gzip |
 | ------------------------------------------------ | --------------: |
-| Minimal (bold/italic/underline/strike + history) |         71.6 KB |
-| Standard (the full set above)                    |         77.8 KB |
+| Minimal (bold/italic/underline/strike + history) |         75.5 KB |
+| Standard (the full set above)                    |         81.9 KB |
 
 You start just above the engine floor and add only what you use — the full
 standard set is **~6 KB** over a minimal editor. Broad composites and heavier
@@ -95,7 +95,7 @@ The styled `@qalma/kit` surface is measured separately, with
 
 | Optional layer                    | Minified + gzip |  Brotli |
 | --------------------------------- | --------------: | ------: |
-| `@qalma/kit@0.5.0` styled surface |     **23.8 KB** | 20.2 KB |
+| `@qalma/kit@1.0.0` styled surface |     **24.4 KB** | 20.7 KB |
 
 This is the incremental UI layer, including its default toolbar icon provider.
 Apps using Material, Kendo, ng-zorro, or their own controls do not ship it.
@@ -104,14 +104,14 @@ Apps using Material, Kendo, ng-zorro, or their own controls do not ship it.
 
 We'd rather you trust the numbers than be impressed by them.
 
-- **Quill is lighter on bytes.** At ~58 KB it beats Qalma's ~78 KB. Quill is a
+- **Quill is lighter on bytes.** At ~58 KB it beats Qalma's ~82 KB. Quill is a
   highly tuned monolith with a different architecture. Qalma's pitch isn't "the
   smallest possible editor" — it's the lightest **ProseMirror-based,
   Angular-native, headless** editor, with signals and a typed API instead of a
   wrapper around a black box.
 - **Feature parity is approximate.** Tiptap's `StarterKit` bundles a few extras
   (horizontal rule, dropcursor, gapcursor) the Qalma set omits. The gap is small
-  next to the 47 KB difference.
+  next to the 41 KB difference.
 - **Angular binding overhead is excluded** and is small and similar across
   `ngx-*` wrappers; Qalma's primitives are measured as part of `@qalma/editor`.
 - These are **transfer-size** numbers (gzip/brotli), not parse or runtime cost.
@@ -120,8 +120,10 @@ We'd rather you trust the numbers than be impressed by them.
 
 ```sh
 git clone https://github.com/cdskill/qalma
-cd qalma/bench/bundle-size
-npm install
+cd qalma
+pnpm install --frozen-lockfile
+cd bench/bundle-size
+npm ci
 npm run bench
 ```
 

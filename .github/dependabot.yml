@@ -12,6 +12,22 @@ updates:
           - '@angular/*'
           - '@angular-devkit/*'
           - '@schematics/angular'
+          - 'angular-eslint'
+          - 'ng-packagr'
+      nx:
+        patterns:
+          - nx
+          - '@nx/*'
+      analog:
+        patterns:
+          - '@analogjs/*'
+      ng-icons:
+        patterns:
+          - '@ng-icons/*'
+      vitest:
+        patterns:
+          - vitest
+          - '@vitest/*'
       prosemirror:
         patterns:
           - 'prosemirror-*'

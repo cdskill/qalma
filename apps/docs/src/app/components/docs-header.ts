@@ -14,7 +14,8 @@ import {
   RouterLinkActive,
 } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideGithub, lucideMenu, lucideX } from '@ng-icons/lucide';
+import { lucideMenu, lucideX } from '@ng-icons/lucide';
+import { simpleGithub } from '@ng-icons/simple-icons';
 import { filter, map } from 'rxjs';
 
 import { QalmaButton } from '../ui/button';
@@ -54,7 +55,7 @@ const HEADER_NAV: readonly HeaderNavItem[] = [
   ],
   providers: [
     provideIcons({
-      lucideGithub,
+      simpleGithub,
       lucideMenu,
       lucideX,
     }),
@@ -179,7 +180,7 @@ const HEADER_NAV: readonly HeaderNavItem[] = [
             aria-label="GitHub repository"
             (click)="trackGithubClick()"
           >
-            <ng-icon name="lucideGithub" aria-hidden="true" />
+            <ng-icon name="simpleGithub" aria-hidden="true" />
           </a>
 
           <app-theme-toggle />

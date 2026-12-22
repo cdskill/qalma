@@ -25,6 +25,7 @@ const fixtureRoot = mkdtempSync(
   join(tmpdir(), `qalma-angular-${major}-compat-`),
 );
 const angularVersion = `^${major}.0.0`;
+const iconsVersion = major === 21 ? '^33.2.3' : '^36.2.1';
 const typescriptVersion = major === 21 ? '~5.9.2' : '~6.0.0';
 
 try {
@@ -45,12 +46,12 @@ try {
           '@angular/core': angularVersion,
           '@angular/forms': angularVersion,
           '@angular/platform-browser': angularVersion,
-          '@ng-icons/core': '^33.2.3',
-          '@ng-icons/lucide': '^33.2.3',
+          '@ng-icons/core': iconsVersion,
+          '@ng-icons/lucide': iconsVersion,
           '@qalma/editor': `file:${editorTarball}`,
           '@qalma/kit': `file:${kitTarball}`,
           rxjs: '^7.8.2',
-          tslib: '^2.8.1',
+          tslib: '^2.9.1',
           typescript: typescriptVersion,
         },
       },
@@ -67,6 +68,7 @@ try {
           module: 'ES2022',
           moduleResolution: 'bundler',
           experimentalDecorators: true,
+          noUncheckedSideEffectImports: true,
           skipLibCheck: false,
           strict: true,
         },
@@ -88,7 +90,11 @@ import {
   createQalmaEditor,
 } from '@qalma/editor';
 import { EssentialsKit } from '@qalma/editor/essentials';
+import '@qalma/editor/forms';
+import '@qalma/editor/markdown';
+import '@qalma/editor/table';
 import { QalmaToolbarButton } from '@qalma/kit';
+import '@qalma/kit/headless';
 
 @Component({
   standalone: true,
@@ -115,7 +121,7 @@ export class CompatibilityFixture {
     '--ignore-scripts',
     '--no-audit',
     '--no-fund',
-    '--legacy-peer-deps',
+    '--strict-peer-deps',
   ]);
   run(join(fixtureRoot, 'node_modules/.bin/ngc'), [
     '-p',
