@@ -5,7 +5,7 @@ description: Current product direction and known documentation-facing priorities
 
 # Roadmap
 
-Qalma is a pre-1.0 editor toolkit. The current direction is defined by the code,
+Qalma’s current direction is defined by the code,
 the public exports, and the repository mission: an Angular-first, headless,
 plugin-based editor on ProseMirror.
 

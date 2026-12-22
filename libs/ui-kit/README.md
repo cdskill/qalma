@@ -16,8 +16,7 @@ visual identity.
 
 **[Documentation and live examples](https://qalma.dev/kit)**
 
-> **Status:** pre-1.0 (`0.x`). The public API is stabilizing but may still
-> change before `1.0`.
+> See [@qalma/kit on npm](https://www.npmjs.com/package/@qalma/kit) for the latest published version.
 
 ## Installation
 

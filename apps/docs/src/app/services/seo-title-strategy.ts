@@ -12,8 +12,7 @@ const HOME_TITLE = 'Qalma — Headless rich text editor for Angular';
  * Runs on every navigation (including SSR/prerender, so social scrapers that
  * don't execute JS still see the tags). Brands the page title, sets the
  * canonical URL, and mirrors title/description into Open Graph + Twitter tags.
- * Per-page <meta name="description"> (from markdown frontmatter, once set) is
- * picked up automatically; otherwise the global default in index.html stands.
+ * Guide descriptions come from Markdown. Other routes use Analog route metadata.
  */
 @Injectable()
 export class SeoTitleStrategy extends TitleStrategy {
@@ -30,7 +29,33 @@ export class SeoTitleStrategy extends TitleStrategy {
     const url = `${SITE}${path === '/' ? '/' : path.replace(/\/$/, '')}`;
     this.setCanonical(url);
 
-    const description = this.meta.getTag('name="description"')?.content;
+    let route = snapshot.root;
+    while (route.firstChild && !route.data['guideDescriptions']) {
+      route = route.firstChild;
+    }
+    const guides: Record<string, string> | undefined =
+      route.data['guideDescriptions'];
+    const guide = guides?.[path.replace(/\/$/, '')];
+    const description =
+      guide ??
+      (path === '/'
+        ? 'Qalma is an Angular-first headless rich text editor toolkit built on ProseMirror. Compose typed plugins, signal-friendly state, and consumer-owned UI.'
+        : this.meta.getTag('name="description"')?.content);
+    if (description)
+      this.meta.updateTag({ name: 'description', content: description });
+
+    const alternate = this.doc.head.querySelector<HTMLLinkElement>(
+      'link[rel="alternate"][type="text/markdown"]',
+    );
+    if (guide) {
+      const link = alternate ?? this.doc.createElement('link');
+      link.rel = 'alternate';
+      link.type = 'text/markdown';
+      link.href = url + '.md';
+      if (!alternate) this.doc.head.appendChild(link);
+    } else {
+      alternate?.remove();
+    }
 
     this.meta.updateTag({ property: 'og:title', content: fullTitle });
     this.meta.updateTag({ property: 'og:url', content: url });

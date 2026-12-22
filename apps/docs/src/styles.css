@@ -133,7 +133,6 @@
   --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-serif: 'Fraunces', ui-serif, Georgia, 'Times New Roman', serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace;
-  --font-script: 'Imperial Script', cursive;
 }
 
 @layer base {
@@ -155,45 +154,13 @@
     text-rendering: optimizeLegibility;
   }
 
+  body:has(app-home) {
+    font-family: system-ui, sans-serif;
+  }
+
   ::selection {
     background-color: var(--color-accent-subtle);
     color: var(--color-foreground);
-  }
-}
-
-/* ------------------------------------------------------------------ *
- * Calligraphic signature — the pen stroke that draws itself
- * ------------------------------------------------------------------ */
-@keyframes qalma-draw {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-.qalma-swash path {
-  stroke-dasharray: 320;
-  stroke-dashoffset: 320;
-  animation: qalma-draw 1.3s cubic-bezier(0.65, 0, 0.35, 1) 0.45s forwards;
-}
-
-@keyframes qalma-caret-blink {
-  50% {
-    opacity: 0;
-  }
-}
-
-.qalma-caret {
-  animation: qalma-caret-blink 1.1s steps(1) infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .qalma-swash path {
-    animation: none;
-    stroke-dashoffset: 0;
-  }
-
-  .qalma-caret {
-    animation: none;
   }
 }
 
@@ -1023,4 +990,163 @@ qalma-content .ProseMirror .column-resize-handle {
 }
 qalma-content .ProseMirror.resize-cursor {
   cursor: col-resize;
+}
+
+.docs-copy.home-install {
+  gap: 10px;
+  height: 42px;
+  width: auto;
+  padding: 0 14px;
+  border-color: var(--home-line);
+  background: transparent;
+  font: 13px var(--home-mono);
+  color: var(--home-muted);
+}
+.docs-copy.home-install:hover {
+  background: var(--muted);
+}
+@media (max-width: 929px) {
+  .docs-copy.home-install {
+    padding: 0 10px;
+    font-size: 12px;
+    gap: 6px;
+  }
+}
+@media (max-width: 379px) {
+  .docs-copy.home-install {
+    font-size: 11px;
+  }
+}
+
+/* The prerendered example and the mounted editor share the same geometry. */
+app-home-demo .demo-toolbar {
+  display: flex;
+  align-items: center;
+  height: 50px;
+  padding: 0 16px;
+  gap: 3px;
+  border-bottom: 1px solid var(--home-line);
+}
+app-home-demo .demo-toolbar button {
+  width: 32px;
+  height: 32px;
+  border-radius: 4px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+app-home-demo .demo-toolbar button:hover:enabled {
+  background: var(--muted);
+}
+app-home-demo .demo-toolbar button[aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--accent-subtle);
+}
+app-home-demo qalma-toolbar button:disabled {
+  opacity: 0.33;
+  cursor: default;
+}
+app-home-demo
+  .demo-toolbar
+  button:is([aria-label='Undo'], [aria-label='Bulleted list']) {
+  margin-left: 16px;
+  position: relative;
+}
+app-home-demo
+  .demo-toolbar
+  button:is([aria-label='Undo'], [aria-label='Bulleted list'])::before {
+  content: '';
+  background: var(--home-line);
+  position: absolute;
+  height: 17px;
+  width: 1px;
+  left: -10px;
+}
+app-home-demo .demo-toolbar span {
+  margin-left: auto;
+  color: var(--home-muted);
+  font: 12px var(--home-mono);
+  padding-right: 7px;
+}
+app-home-demo :is(.preview-text, .ProseMirror) {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  caret-color: var(--accent);
+  min-height: 110px;
+  font-size: 17px;
+  line-height: 1.6;
+}
+app-home-demo .ProseMirror:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 6px;
+}
+app-home-demo .article :is(.preview-text, .ProseMirror) {
+  font: 18px/1.55 var(--home-serif);
+  letter-spacing: -0.01em;
+}
+app-home-demo app-demo-paper :is(.preview-text, .ProseMirror) h2 {
+  font: 450 clamp(29px, 2.7vw, 38px)/1.1 var(--home-serif);
+  letter-spacing: -0.042em;
+  margin: 0 0 18px;
+}
+app-home-demo app-demo-paper :is(.preview-text, .ProseMirror) p {
+  margin: 0 0 0.76em;
+  text-wrap: pretty;
+}
+app-home-demo app-demo-paper :is(.preview-text, .ProseMirror) p:last-child {
+  margin-bottom: 0;
+}
+app-home-demo .article :is(.preview-text, .ProseMirror) blockquote {
+  margin: 0;
+  padding-left: 1rem;
+  border-left: 2px solid var(--accent);
+  color: var(--home-muted);
+  font-family: inherit;
+  font-style: italic;
+}
+app-home-demo .docs-copy {
+  background: transparent;
+  color: var(--home-muted);
+  border: 0;
+}
+app-home-demo .docs-copy:hover {
+  background: var(--muted);
+}
+app-home-demo ::selection {
+  background: var(--accent-subtle);
+  color: var(--foreground);
+}
+@media (max-width: 1100px) {
+  app-home-demo .article :is(.preview-text, .ProseMirror) {
+    font-size: 17px;
+  }
+}
+@media (max-width: 570px) {
+  app-home-demo .demo-toolbar span {
+    display: none;
+  }
+  app-home-demo .demo-toolbar {
+    padding: 0 8px;
+    justify-content: space-between;
+    gap: 0;
+  }
+  app-home-demo .demo-toolbar button {
+    max-width: 12%;
+    height: 36px;
+    width: 36px;
+  }
+  app-home-demo
+    .demo-toolbar
+    button:is([aria-label='Undo'], [aria-label='Bulleted list']) {
+    margin-left: 10px;
+  }
+  app-home-demo
+    .demo-toolbar
+    button:is([aria-label='Undo'], [aria-label='Bulleted list'])::before {
+    left: -6px;
+  }
+  app-home-demo app-demo-paper :is(.preview-text, .ProseMirror) h2 {
+    font-size: clamp(25px, 7.65vw, 34px);
+    margin-bottom: 16px;
+  }
 }

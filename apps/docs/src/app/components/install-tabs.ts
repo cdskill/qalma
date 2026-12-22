@@ -25,7 +25,7 @@ const DEFAULT_INSTALL_COMMANDS: readonly InstallCommand[] = [
 /**
  * The same package-manager picker the docs render (see DocsContent's `.docs-pm`
  * card), but as a first-class component for use outside the markdown pipeline —
- * e.g. the home hero. Reuses the global `.docs-pm` / `.docs-copy` styles so it
+ * e.g. the UI kit overview. Reuses the global `.docs-pm` / `.docs-copy` styles so it
  * stays visually identical; the `<pre>` panel gets local styling because the
  * shared rule keys off a `.qalma-prose` ancestor that doesn't exist here.
  */

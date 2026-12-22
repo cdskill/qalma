@@ -12,6 +12,7 @@
 
     <!-- Canonical + social. Per-page og:url/og:title/og:description and the
          canonical href are overridden at (pre)render time by SeoTitleStrategy. -->
+    <link rel="describedby" href="/llms.txt" />
     <link rel="canonical" href="https://qalma.dev/" />
     <meta
       name="theme-color"
@@ -139,14 +140,14 @@
          display=swap the fallback text shows immediately and swaps in place. -->
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..600&family=Imperial+Script&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
       media="print"
       onload="this.media='all'"
     />
     <noscript>
       <link
         rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..600&family=Imperial+Script&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
       />
     </noscript>
     <link rel="stylesheet" href="/src/styles.css" />
@@ -167,6 +168,14 @@
   </head>
   <body>
     <app-root></app-root>
-    <script type="module" src="/src/main.ts"></script>
+    <!-- The static homepage can paint before Angular starts hydrating it. -->
+    <script type="module">
+      const start = () => import('/src/main.ts');
+      if (document.querySelector('app-home') && !document.hidden) {
+        requestAnimationFrame(() => setTimeout(start, 0));
+      } else {
+        start();
+      }
+    </script>
   </body>
 </html>

@@ -24,6 +24,7 @@ import {
       [attr.aria-label]="isCopied() ? copiedLabel() : label()"
       (click)="copy()"
     >
+      <ng-content />
       <span class="docs-copy-idle" aria-hidden="true">
         <svg
           xmlns="http://www.w3.org/2000/svg"

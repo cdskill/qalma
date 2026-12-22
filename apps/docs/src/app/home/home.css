@@ -1,0 +1,163 @@
+@font-face {
+  font-family: Geist;
+  src: url('/fonts/geist-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: optional;
+}
+@font-face {
+  font-family: 'Geist Mono';
+  src: url('/fonts/geist-mono-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: optional;
+}
+@font-face {
+  font-family: 'Source Serif 4';
+  src: url('/fonts/source-serif-4-latin.woff2') format('woff2');
+  font-weight: 200 900;
+  font-display: optional;
+}
+:host {
+  --home-mono: 'Geist Mono', Menlo, monospace;
+  --home-serif: 'Source Serif 4', Georgia, serif;
+  --home-muted: #655f57;
+  --home-line: #dedbd3;
+  --home-paper: #fffefa;
+  --home-panel: #f6f4ee;
+  display: block;
+  min-height: 100%;
+  color-scheme: light;
+  font:
+    14px/1.5 Geist,
+    'Helvetica Neue',
+    Arial,
+    sans-serif;
+  background: #faf8f3;
+}
+/* The stacked mobile layout shows one pane. Use device faces for the
+   article and code so only Geist competes with the first paint. */
+@media (max-width: 929px) {
+  :host {
+    --home-mono: ui-monospace, Menlo, monospace;
+    --home-serif: Georgia, serif;
+  }
+}
+:host-context(.dark) {
+  color-scheme: dark;
+  --home-muted: #b6afa4;
+  --home-line: #393734;
+  --home-paper: #191815;
+  --home-panel: #141310;
+  background: var(--background);
+}
+.frame {
+  width: min(88%, 1176px);
+  margin: auto;
+}
+header {
+  border-bottom: 1px solid var(--home-line);
+}
+.bar,
+nav,
+footer {
+  display: flex;
+  align-items: center;
+}
+a,
+footer button {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+footer button {
+  min-height: 32px;
+  cursor: pointer;
+}
+a:hover,
+footer button:hover {
+  color: var(--accent);
+}
+.bar {
+  height: 68px;
+  gap: 16px;
+}
+.logo {
+  letter-spacing: -0.055em;
+  font-size: 23px;
+  font-weight: 650;
+}
+.logo img {
+  margin-left: -4px;
+}
+nav {
+  margin-left: 26px;
+  gap: 27px;
+  color: var(--home-muted);
+  font-weight: 450;
+}
+.github {
+  justify-content: center;
+  height: 40px;
+  width: 32px;
+}
+app-docs-search {
+  margin-left: auto;
+}
+app-theme-toggle {
+  border-left: 1px solid var(--home-line);
+  padding-left: 12px;
+}
+footer.frame {
+  flex-wrap: wrap;
+  gap: 0 12px;
+  justify-content: space-between;
+  padding: 20px 0 34px;
+  font-size: 13px;
+  color: var(--home-muted);
+}
+#playground {
+  padding-block: 26px;
+}
+@media (max-width: 1100px) {
+  .frame {
+    width: 92%;
+  }
+}
+@media (max-width: 929px) {
+  nav {
+    gap: 20px;
+    margin-left: 12px;
+  }
+  .bar {
+    gap: 10px;
+  }
+}
+@media (max-width: 760px) {
+  .frame {
+    width: 90%;
+  }
+  .bar {
+    height: 60px;
+    gap: 8px;
+  }
+  nav {
+    margin-left: auto;
+  }
+  nav a:not(:first-child) {
+    display: none;
+  }
+  app-docs-search {
+    margin-left: 0;
+  }
+  app-theme-toggle {
+    padding-left: 5px;
+  }
+  .logo {
+    font-size: 21px;
+  }
+  .logo img {
+    width: 27px;
+  }
+  footer.frame {
+    font-size: 12px;
+  }
+}
