@@ -80,6 +80,19 @@ gh workflow run deploy.yml
 Each affected app builds, syncs to its S3 bucket with the per-type cache headers
 above, and invalidates its CloudFront distribution.
 
+### Rolling out the custom 404 on an existing distribution
+
+Deploy the docs first. Confirm that `/404.html` serves the new static page
+with a `noindex` robots tag before applying the CloudFront change. The deploy
+workflow uploads the file and invalidates the cache. It does not apply Terraform.
+Review the infrastructure plan and apply the distribution update separately.
+
+The private origin grants CloudFront only object reads. Missing keys can
+therefore return 403 or 404. Both map to HTTP 404 with `/404.html` as the body,
+including missing assets. A real S3 permission failure will also appear as a
+404 to the viewer, so check origin permissions if known pages return 404.
+Keep all public routes prerendered so deep links work on a fresh request.
+
 ## 4. Verify
 
 ```bash
@@ -89,6 +102,10 @@ curl -I "https://$(terraform output -raw cloudfront_domain)/"
 # After propagation:
 curl -I "https://<domain>/"            # 200, HTML
 curl -I "https://<domain>/sitemap.xml" # 200, application/xml
+curl -I "https://<domain>/docs/installation" # 200, HTML
+curl -I "https://<domain>/docs/installation.md" # 200, Markdown
+curl -i "https://<domain>/docs/unknown-route-check" # 404, noindex HTML
+curl -I "https://<domain>/assets/missing-check.js" # 404
 ```
 
 Check the response headers: hashed assets should show

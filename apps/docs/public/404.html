@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Page not found — Qalma</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --paper: #faf8f3;
+        --ink: #211e1a;
+        --accent: #874417;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --paper: #141310;
+          --ink: #faf8f3;
+          --accent: #e1c79f;
+        }
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          1rem/1.6 system-ui,
+          sans-serif;
+      }
+      main {
+        width: min(86%, 36rem);
+        margin: 18vh auto 3rem;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        font-size: 1.4rem;
+        font-weight: 650;
+        letter-spacing: -0.04em;
+      }
+      small {
+        margin-left: auto;
+        font: 0.9rem monospace;
+        color: var(--accent);
+      }
+      h1 {
+        border-top: 1px solid var(--accent);
+        padding-top: 2rem;
+        font-size: clamp(2.4rem, 7vw, 4rem);
+        letter-spacing: -0.05em;
+        line-height: 1.08;
+        margin: 1rem 0;
+      }
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 1.5rem;
+        margin-top: 1.5rem;
+      }
+      a {
+        color: var(--accent);
+        padding: 0.7rem 0;
+        text-underline-offset: 0.25em;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <picture>
+          <source
+            media="(prefers-color-scheme: dark)"
+            srcset="/qalma-mark-dark.svg"
+          />
+          <img src="/qalma-mark-light.svg" alt="" width="34" height="34" />
+        </picture>
+        Qalma <small>404</small>
+      </header>
+      <h1>Page not found</h1>
+      <p>The link may be outdated, or the address may contain a typo.</p>
+      <nav aria-label="Find your way back">
+        <a href="/">Back home</a>
+        <a href="/docs/introduction">Read the docs</a>
+        <a href="/examples">Browse examples</a>
+      </nav>
+    </main>
+  </body>
+</html>
