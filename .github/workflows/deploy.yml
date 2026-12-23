@@ -78,15 +78,20 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       - name: Build ${{ matrix.app }}
+        if: matrix.app != 'docs'
         run: pnpm nx build ${{ matrix.app }}
-        # PostHog (docs) reads VITE_* at build time. Public project key → repo variables, not secrets.
+
+      # search-index already runs docs:build. A separate build would be
+      # overwritten if the second invocation lacked the PostHog variables.
+      - name: Build docs and search index
+        if: matrix.app == 'docs'
         env:
           VITE_POSTHOG_KEY: ${{ vars.POSTHOG_KEY }}
           VITE_POSTHOG_HOST: ${{ vars.POSTHOG_HOST }}
-
-      - name: Build docs search index
-        if: matrix.app == 'docs'
-        run: pnpm nx search-index docs
+        run: |
+          : "${VITE_POSTHOG_KEY:?Missing POSTHOG_KEY repository variable}"
+          : "${VITE_POSTHOG_HOST:?Missing POSTHOG_HOST repository variable}"
+          pnpm nx search-index docs
 
       - name: Resolve deploy target
         id: cfg

@@ -9,6 +9,13 @@
     "build": {
       "executor": "@analogjs/platform:vite",
       "defaultConfiguration": "production",
+      "inputs": [
+        "default",
+        "^default",
+        "{workspaceRoot}/.github/workflows/deploy.yml",
+        { "env": "VITE_POSTHOG_KEY" },
+        { "env": "VITE_POSTHOG_HOST" }
+      ],
       "outputs": ["{workspaceRoot}/dist/apps/docs"],
       "options": {
         "configFile": "apps/docs/vite.config.ts",
