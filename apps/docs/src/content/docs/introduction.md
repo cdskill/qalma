@@ -1,38 +1,36 @@
 ---
-title: Introduction
-description: What Qalma is, why it exists, and how it's built.
+title: Using ProseMirror in Angular
+description: See how Qalma connects ProseMirror to Angular components, signals and commands. Choose plugins and decide which parts of the editor UI to build yourself.
 ---
 
-# Introduction
+# Using ProseMirror in Angular with Qalma
 
-Qalma is a headless, plugin-based rich text editor for Angular, built on
-[ProseMirror](https://prosemirror.net/). It ships no styling and no opinions
-about your UI — you bring the components, Qalma brings the editing engine.
+Qalma is a headless rich text editor for Angular. [ProseMirror](https://prosemirror.net/)
+manages the document, selection and editing history. Your Angular components
+decide which tools people see and how those tools look.
 
-## Why Qalma
+## What does headless mean for a toolbar?
 
-Most rich text editors for Angular are either thin wrappers around a
-JavaScript library with an awkward API surface, or full UI kits you can't
-easily restyle. Qalma takes a different approach:
+Suppose you need a comment box and an article editor in the same app.
+Both can use bold and italic. The article editor also needs headings and lists.
 
-- **Headless by default.** The editor exposes content, commands and state.
-  Toolbars, menus and node views are plain Angular components you write (or
-  copy from the playground) and style with Tailwind.
-- **Plugin-based.** Every feature — headings, lists, links, mentions, code
-  blocks, history — is a separate plugin you opt into. Nothing you don't use
-  ships in your bundle.
-- **Angular-native.** Built with standalone components, signals and
-  `provideZonelessChangeDetection()`. The editor state is exposed as
-  signals, not `EventEmitter` soup.
-- **ProseMirror underneath.** You get a battle-tested document model,
-  schema-driven validation, and an ecosystem of ideas to draw from — without
-  having to write ProseMirror plugins by hand for common needs.
+- **Choose the document features.** Register `...TextFormattingKit` in both
+  editors. Add `HeadingsPlugin` and `ListsPlugin` to the article editor.
+- **Choose the controls.** Use a native button with `qalmaCommand="toggleBold"`
+  in your [own toolbar](/docs/custom-toolbar), or start with the
+  [optional UI Kit](/kit).
+- **Read the result.** Bind `editor.html()` in your template to show the
+  current HTML, or use the [Angular forms adapter](/docs/forms-integration)
+  when the editor belongs to a form.
 
-## Why not just use ProseMirror directly?
+Try switching between **Article** and **Comment** in the [live editor](/).
+The code next to the editor shows which plugins each example uses.
 
-You can — ProseMirror _is_ the engine Qalma runs on. But ProseMirror is a
-low-level toolkit, not a ready-made editor. In an Angular app, Qalma is the
-integration layer in the middle that you would otherwise build by hand:
+## What does Qalma add to ProseMirror?
+
+With raw ProseMirror, your app creates the editor view and keeps the UI
+in sync with document transactions. Qalma handles that connection through
+an Angular controller.
 
 ```mermaid
 flowchart TD
@@ -44,40 +42,27 @@ flowchart TD
     class qalma accent;
 ```
 
-That middle layer is real work. Here is what you write yourself with raw
-ProseMirror versus what Qalma already provides:
+## What happens when you click Bold?
 
-| What you deal with | Raw ProseMirror | Qalma |
-| ------------------ | --------------- | ----- |
-| Angular mount | Wire `EditorView` by hand; keep it SSR- and zoneless-safe | Built into the controller |
-| Reading state | Listen to every transaction and re-derive | Signals: `html`, `isCommandActive`, `query` |
-| Schema & plugins | Assemble the schema, keymaps, input rules, history | Composable plugins, ordered for you |
-| Driving the editor | Roll your own command registry | `execute` / `canExecute` / `qalmaCommand` |
-| Common features | Build links, tables, slash menu, markdown rules | Opt-in plugins |
+1. **The toolbar sends a command.** The `qalmaCommand` directive keeps the
+   selection in the editor and asks the [controller](/docs/editor-controller)
+   to run `toggleBold`.
+2. **ProseMirror updates the document.** With text selected, the command
+   adds or removes the bold mark. With a cursor, it changes the formatting
+   for the next text you type.
+3. **Angular updates the UI.** The toolbar reflects the active formatting.
+   When the document changes, the `editor.html()` signal updates any preview
+   bound to it.
 
-In short: with raw ProseMirror you write the editor _and_ the Angular plumbing
-every time; with Qalma you write only your UI. ProseMirror stays the engine
-underneath, so you keep its document model and correctness without assembling
-them by hand.
-
-## How the pieces fit together
-
-A Qalma editor is composed from three layers:
-
-1. **`QalmaEditorController`** — creates and owns the ProseMirror
-   `EditorView`, exposes the document as signals, and runs the plugins you
-   register.
-2. **Plugins** (`QalmaPlugin`) — each plugin contributes schema nodes/marks,
-   keymaps, input rules and commands. The
-   [Core Concepts](/docs/architecture) section covers how they're composed.
-3. **Your UI** — a toolbar, the content surface (`&lt;qalma-content&gt;`), and any
-   popovers or menus (link editor, mention list, slash menu...) are regular
-   Angular components that read from the controller and call its commands.
+For a custom control, use `editor.canExecute('toggleBold')` to decide when
+to enable it and `editor.isCommandActive('toggleBold')` for its pressed
+state. The [commands guide](/docs/commands) covers both checks.
 
 ## Where to go next
 
 - [Installation](/docs/installation) — add `@qalma/editor` to your project.
-- [Quick Start](/docs/quick-start) — wire up a minimal editor in a few lines.
+- [Build a WYSIWYG editor in Angular](/docs/quick-start) with a toolbar and live HTML output.
+- [Compare Angular rich text editors](/docs/comparison) before choosing an integration.
 - [Plugins](/docs/plugins) — browse the full plugin reference.
 - [Live Playground](/#playground) — try the editor right now, in your
   browser.

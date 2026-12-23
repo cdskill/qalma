@@ -1,15 +1,17 @@
 ---
-title: Forms Integration
-description: Bind Qalma to Angular reactive forms and template-driven forms with the optional value accessor.
+title: Rich text editing with Angular forms
+description: Bind a rich text editor to Angular reactive forms or ngModel. Validate required content, reset the editor and handle disabled and touched states.
 ---
 
-# Forms Integration
+# Use a rich text editor with Angular forms
 
-Qalma ships an optional Angular forms adapter through `@qalma/editor/forms`.
-Import it only in components that bind the editor to `formControl`,
-`formControlName`, or `ngModel`.
+To make a Qalma editor a form field, import `QalmaControlValueAccessor` from
+`@qalma/editor/forms` and bind `formControl`, `formControlName` or `ngModel` to
+`&lt;qalma-editor&gt;`. Set the initial HTML on the form control so that resets
+and validation use the same value.
 
-The adapter keeps the editor headless:
+Try **Form states** in the [live examples](/examples). Clear the editor and
+move focus outside it to see how a required field becomes invalid and touched.
 
 | Direction | Value |
 | --------- | ----- |
@@ -34,9 +36,6 @@ skip the adapter (and `@angular/forms`) and drive the
 | ------------ | --- |
 | A field inside a `<form>`, with validation / `disabled` / `touched` / resets | The adapter: `formControl`, `formControlName`, or `ngModel` |
 | A standalone editor you just read and persist | The controller: `html()`, `getJSON()`, `isEmpty()` |
-
-See the live [Form state example](/examples) for validators, reset, disabled
-state, touched/dirty state, and the emitted control value working together.
 
 ## Reactive Forms
 

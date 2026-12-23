@@ -5,6 +5,7 @@ import {
   signal,
 } from '@angular/core';
 import { RouteMeta } from '@analogjs/router';
+import { RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideFileText,
@@ -28,28 +29,24 @@ import { ProductReview } from '../examples/product-review';
 import { QalmaEditorLoading } from '../components/qalma-editor-loading';
 
 export const routeMeta: RouteMeta = {
-  title: 'Examples',
+  title: 'Angular rich text editor examples with code',
   meta: [
     {
       name: 'description',
       content:
-        'See Qalma in real-world shapes — a comment box, email composer, product review form, block document, and Markdown notes editor. One engine, every surface.',
+        'Try six Angular rich text editor examples and copy the TypeScript for each one. Edit a comment, compose an email or test validation in a reactive form.',
     },
   ],
 };
 
-/**
- * `/examples` — the showcase. One engine, every surface: a use-case selector
- * picks one example at a time (so a single editor is ever mounted), shown
- * side-by-side with the recipe that built it. Built to grow: add an entry to
- * the registry + a `@case` below.
- */
+/** Mount only the selected example and show its matching TypeScript recipe. */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-examples',
   imports: [
     BrnTabsImports,
     NgIcon,
+    RouterLink,
     DocsHeader,
     CodePanel,
     CommentBox,
@@ -78,18 +75,19 @@ export const routeMeta: RouteMeta = {
         <p
           class="mb-3 text-xs font-semibold uppercase tracking-[0.12em] text-accent"
         >
-          Examples
+          Live demos
         </p>
         <h1
           class="mx-auto max-w-2xl font-serif text-4xl font-medium leading-[1.1] tracking-tight sm:text-[2.75rem]"
         >
-          One engine, every surface
+          Angular rich text editor examples
         </h1>
         <p
           class="mx-auto mt-4 max-w-xl text-base leading-relaxed text-muted-foreground"
         >
-          The same Qalma editor, dressed for the job. Pick a use case — each one
-          ships with the recipe that built it.
+          Try a comment box, an email composer or a Markdown editor. Switch
+          examples to see which plugins each one uses, then copy the TypeScript
+          below the editor.
         </p>
       </section>
 
@@ -191,6 +189,17 @@ export const routeMeta: RouteMeta = {
           />
         </section>
       </div>
+      <p class="mt-10 text-center text-sm text-muted-foreground">
+        <a class="underline underline-offset-4" routerLink="/docs/quick-start"
+          >Build your first editor</a
+        >
+        or
+        <a
+          class="underline underline-offset-4"
+          routerLink="/docs/forms-integration"
+          >connect it to Angular forms</a
+        >.
+      </p>
     </main>
 
     <footer
