@@ -1,64 +1,29 @@
 ---
-title: Quick Start
-description: Build a working Qalma editor — controller, toolbar, content surface, and live HTML output — in a few minutes.
+title: Build a WYSIWYG editor in Angular
+description: Copy a standalone Angular component with a formatting toolbar, headings, lists and undo. See how the editor updates HTML through an Angular signal.
 ---
 
-# Quick Start
+# Build a WYSIWYG editor in Angular
 
-This guide builds a small but real editor: headings, text formatting, lists,
-history, a toolbar wired to commands, and a live view of the serialized HTML.
-It assumes you've finished [Installation](/docs/installation).
+Build a rich text editor with a formatting toolbar and a live HTML preview.
+To try it first, open the [live editor](/), select **Output** in the code
+panel and format some text.
 
-## 1. Create the controller
+## 1. Install Qalma
 
-Everything starts with a `QalmaEditorController`, created by
-`createQalmaEditor()`. You give it optional starting `content` and the list of
-`plugins` to enable.
+In an Angular 21 or 22 project, run the following command.
 
-```typescript
-import { ChangeDetectionStrategy, Component } from '@angular/core';
-import {
-  createQalmaEditor,
-  HeadingsPlugin,
-  HistoryPlugin,
-  ListsPlugin,
-  PlaceholderPlugin,
-  TextFormattingKit,
-} from '@qalma/editor';
-
-@Component({
-  selector: 'app-editor',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template: ``,
-})
-export class EditorComponent {
-  protected readonly editor = createQalmaEditor({
-    content: '<h2>Welcome</h2><p>Start typing to edit this document.</p>',
-    plugins: [
-      HeadingsPlugin,
-      ...TextFormattingKit,
-      ListsPlugin,
-      HistoryPlugin,
-      PlaceholderPlugin.configure({ placeholder: 'Start writing…' }),
-    ],
-  });
-}
+```bash
+npm install @qalma/editor
 ```
 
-A few things to notice:
+The [installation guide](/docs/installation) covers other package managers
+and the base styles for paragraphs, lists and headings.
 
-- `TextFormattingKit` is a bundle — it spreads into the bold, italic,
-  underline and strike plugins.
-- Configurable plugins expose `.configure(options)`, like
-  `PlaceholderPlugin.configure({ placeholder: '…' })`. Calling it returns a new
-  configured plugin; it never mutates the original.
-- The controller is a plain object — create it as a field, no `inject()`
-  needed.
+## 2. Create a standalone editor component
 
-## 2. Render the editor
-
-`&lt;qalma-editor&gt;` takes the controller as an input and provides it to everything
-projected inside it. `&lt;qalma-content&gt;` is the editable surface.
+Save this as `editor.component.ts`, add `EditorComponent` to your parent
+component's `imports` and place `&lt;app-editor /&gt;` in its template.
 
 ```typescript
 import { ChangeDetectionStrategy, Component } from '@angular/core';
@@ -67,105 +32,79 @@ import {
   HeadingsPlugin,
   HistoryPlugin,
   ListsPlugin,
-  PlaceholderPlugin,
+  QalmaCommand,
   QalmaContent,
   QalmaEditor,
+  QalmaToolbar,
   TextFormattingKit,
 } from '@qalma/editor';
 
 @Component({
   selector: 'app-editor',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [QalmaEditor, QalmaContent],
+  imports: [QalmaEditor, QalmaContent, QalmaToolbar, QalmaCommand],
   template: `
-    <qalma-editor [editor]="editor" class="block rounded-lg border">
-      <qalma-content class="block min-h-48 p-4 [&_.ProseMirror]:outline-none" />
+    <qalma-editor [editor]="editor">
+      <qalma-toolbar label="Text formatting">
+        <button type="button" qalmaCommand="toggleHeading2">H2</button>
+        <button type="button" qalmaCommand="toggleBold">Bold</button>
+        <button type="button" qalmaCommand="toggleItalic">Italic</button>
+        <button type="button" qalmaCommand="toggleBulletList">Bullet list</button>
+        <button type="button" qalmaCommand="toggleOrderedList">Numbered list</button>
+        <button type="button" qalmaCommand="undo">Undo</button>
+        <button type="button" qalmaCommand="redo">Redo</button>
+      </qalma-toolbar>
+      <qalma-content />
     </qalma-editor>
+    <pre>{{ editor.html() }}</pre>
   `,
 })
 export class EditorComponent {
   protected readonly editor = createQalmaEditor({
-    content: '<h2>Welcome</h2><p>Start typing to edit this document.</p>',
-    plugins: [
-      HeadingsPlugin,
-      ...TextFormattingKit,
-      ListsPlugin,
-      HistoryPlugin,
-      PlaceholderPlugin.configure({ placeholder: 'Start writing…' }),
-    ],
+    content: '<p>Select a word and click Bold.</p>',
+    plugins: [HeadingsPlugin, ...TextFormattingKit, ListsPlugin, HistoryPlugin],
   });
 }
 ```
 
-At this point you have a fully editable document. Typing, `Enter`, `Backspace`,
-and the plugin shortcuts (`Cmd/Ctrl + B`, `Cmd/Ctrl + Z`, `Cmd/Ctrl + Alt + 2`
-for H2…) all work already.
+The plugins define what the editor can do. `TextFormattingKit` includes
+bold, italic, underline and strike. The toolbar exposes just two of those
+commands. To add a hint when the editor is empty, import `PlaceholderPlugin`
+and add `PlaceholderPlugin.configure({ placeholder: 'Start writing…' })`
+to the plugin list. Apply the [placeholder styles](/docs/placeholder) to
+display the hint.
 
-## 3. Add a toolbar
+## 3. Check the toolbar and HTML output
 
-Toolbar buttons use the `qalmaCommand` directive. Put them **inside**
-`&lt;qalma-editor&gt;` so they pick up the editor from context. Each button
-auto-disables when its command can't run and gets a `.qalma-command-active`
-class plus `aria-pressed` when the command is active — so you only style state,
-never track it.
+Select **word** in the editor and click **Bold**. The word becomes bold and
+the preview shows the HTML below.
 
 ```html
-<qalma-editor [editor]="editor" class="block rounded-lg border">
-  <qalma-toolbar class="flex flex-wrap gap-1 border-b p-2">
-    <button type="button" qalmaCommand="toggleHeading2">H2</button>
-    <button type="button" qalmaCommand="toggleBold">Bold</button>
-    <button type="button" qalmaCommand="toggleItalic">Italic</button>
-    <button type="button" qalmaCommand="toggleBulletList">• List</button>
-    <button type="button" qalmaCommand="toggleOrderedList">1. List</button>
-    <button type="button" qalmaCommand="undo">Undo</button>
-    <button type="button" qalmaCommand="redo">Redo</button>
-  </qalma-toolbar>
-
-  <qalma-content class="block min-h-48 p-4 [&_.ProseMirror]:outline-none" />
-</qalma-editor>
+<p>Select a <strong>word</strong> and click Bold.</p>
 ```
 
-Remember to add `QalmaToolbar` and `QalmaCommand` to the component's `imports`:
+Click **Undo** to remove the formatting. The `qalmaCommand` directive keeps
+the selection when you click a toolbar button, disables unavailable commands
+and sets `aria-pressed` for toggles. See [custom toolbars](/docs/custom-toolbar)
+for styling and custom controls.
+
+## 4. Read the HTML with Angular signals
+
+`editor.html()` reads a signal. Angular updates the preview when the document
+changes. Interpolation displays the markup as text, so the preview also
+shows which tags the editor will save. You can also derive state from the
+signal. For example, add this field after `editor` and import `computed`
+from `@angular/core` to calculate the size of the HTML in bytes.
 
 ```typescript
-imports: [QalmaEditor, QalmaContent, QalmaToolbar, QalmaCommand],
-```
-
-Style the active state however you like — for example, with Tailwind on the
-button:
-
-```html
-<button
-  type="button"
-  qalmaCommand="toggleBold"
-  class="rounded px-2 py-1 [&.qalma-command-active]:bg-accent-subtle"
->
-  Bold
-</button>
-```
-
-## 4. Read and react to content
-
-The controller exposes the serialized document as the `html()` **signal**, so
-you can bind it directly in a template and it updates as the user types:
-
-```html
-<pre class="mt-3 overflow-auto rounded bg-muted p-3 text-xs"><code>{{ editor.html() }}</code></pre>
-```
-
-Because it's a signal, it also composes with `computed()` and `effect()`:
-
-```typescript
-import { computed, effect } from '@angular/core';
-
-protected readonly wordCount = computed(
-  () => this.editor.html().replace(/<[^>]+>/g, ' ').trim().split(/\s+/).filter(Boolean).length,
+protected readonly htmlBytes = computed(
+  () => new TextEncoder().encode(this.editor.html()).length,
 );
-
-constructor() {
-  effect(() => console.log('Document changed:', this.editor.html()));
-}
 ```
+
+For a required field, [bind the editor to an Angular form](/docs/forms-integration).
+For a document that you need to reopen later, see [saving and restoring
+JSON](/docs/content).
 
 ## 5. Drive the editor from code
 

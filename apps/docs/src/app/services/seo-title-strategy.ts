@@ -6,7 +6,7 @@ import { RouterStateSnapshot, TitleStrategy } from '@angular/router';
 const SITE = 'https://qalma.dev';
 const BRAND = 'Qalma';
 // Home (no route title) — targets the head query "angular rich text editor".
-const HOME_TITLE = 'Qalma — Headless rich text editor for Angular';
+const HOME_TITLE = 'Qalma — Headless Angular rich text editor';
 
 /**
  * Runs on every navigation (including SSR/prerender, so social scrapers that
@@ -39,7 +39,7 @@ export class SeoTitleStrategy extends TitleStrategy {
     const description =
       guide ??
       (path === '/'
-        ? 'Qalma is an Angular-first headless rich text editor toolkit built on ProseMirror. Compose typed plugins, signal-friendly state, and consumer-owned UI.'
+        ? 'Try a headless Angular rich text editor built on ProseMirror. Choose plugins, build a toolbar in your own template and read live HTML with Angular signals.'
         : this.meta.getTag('name="description"')?.content);
     if (description)
       this.meta.updateTag({ name: 'description', content: description });
