@@ -26,11 +26,13 @@ export const HardBreakPlugin = /* @__PURE__ */ createQalmaPlugin({
   }),
 });
 
-export const HardBreakKit: readonly QalmaPlugin[] = [HardBreakPlugin];
+export const HardBreakKit = [
+  HardBreakPlugin,
+] as const satisfies readonly QalmaPlugin[];
 
 function createInsertHardBreakCommand(
   hardBreak: NodeType,
-): QalmaCommandHandler {
+): QalmaCommandHandler<never> {
   return (state, dispatch) => {
     if (!canInsertHardBreak(state, hardBreak)) {
       return false;

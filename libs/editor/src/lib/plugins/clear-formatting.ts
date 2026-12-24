@@ -10,13 +10,13 @@ export const ClearFormattingPlugin = /* @__PURE__ */ createQalmaPlugin({
   }),
 });
 
-export const ClearFormattingKit: readonly QalmaPlugin[] = [
+export const ClearFormattingKit = [
   ClearFormattingPlugin,
-];
+] as const satisfies readonly QalmaPlugin[];
 
 function createClearFormattingCommand(
   paragraph: NodeType,
-): QalmaCommandHandler {
+): QalmaCommandHandler<never> {
   return (state, dispatch) => {
     const markRanges = getMarkRangesToClear(state);
     const hasMarksToClear =

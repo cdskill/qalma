@@ -15,13 +15,11 @@ import {
   BlockquotePlugin,
   ClearFormattingPlugin,
   CharacterCountPlugin,
-  CharacterCountState,
   CodeBlockPlugin,
   ColorPlugin,
   DragHandlePlugin,
   FileHandlerPlugin,
   FindReplacePlugin,
-  FindReplaceState,
   HardBreakPlugin,
   HeadingsPlugin,
   HighlightPlugin,
@@ -301,7 +299,7 @@ export class SandboxEditor {
   private readonly imagePreviewUrls: string[] = [];
   protected readonly characterCount = computed(
     () =>
-      this.editor.query<CharacterCountState>('characterCount') ?? {
+      this.editor.query('characterCount') ?? {
         characters: 0,
         words: 0,
         limit: null,
@@ -311,7 +309,7 @@ export class SandboxEditor {
   );
   protected readonly findReplace = computed(
     () =>
-      this.editor.query<FindReplaceState>('findReplace') ?? {
+      this.editor.query('findReplace') ?? {
         query: '',
         caseSensitive: false,
         wholeWord: false,
@@ -382,7 +380,7 @@ export class SandboxEditor {
   }
 
   protected insertImageFromUrl(): void {
-    const currentImage = this.editor.query<ImageCommandValue>('image');
+    const currentImage = this.editor.query('image');
     const src = window.prompt(
       'Image URL',
       currentImage?.src ?? SANDBOX_EXAMPLE_IMAGE_SRC,

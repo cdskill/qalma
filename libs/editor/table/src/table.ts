@@ -109,12 +109,12 @@ export const TablePlugin = /* @__PURE__ */ createConfigurableQalmaPlugin(
   },
 );
 
-export const TableKit: readonly QalmaPlugin[] = [TablePlugin];
+export const TableKit = [TablePlugin] as const satisfies readonly QalmaPlugin[];
 
 function createInsertTableCommand(
   schema: Schema,
   options: Readonly<TablePluginOptions>,
-): QalmaCommandHandler {
+): QalmaCommandHandler<InsertTableValue | undefined> {
   const tableType = schema.nodes['table'];
 
   return (state, dispatch, _view, value) => {

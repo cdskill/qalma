@@ -12,32 +12,47 @@ export interface QalmaParsedContent {
   html: string;
 }
 export type QalmaContentParser = (content: string) => QalmaParsedContent;
-export type QalmaCommandHandler = (
+// This type-only marker describes the caller's input. Handlers still receive
+// unknown at runtime because commands can also come from dynamic UI bindings.
+declare const commandInput: unique symbol;
+
+export type QalmaCommandHandler<TInput = unknown> = ((
   state: Parameters<Command>[0],
   dispatch?: Parameters<Command>[1],
   view?: Parameters<Command>[2],
   value?: QalmaCommandValue,
-) => boolean;
+) => boolean) & { readonly [commandInput]?: { value: TInput } };
 
-export interface QalmaPlugin {
+type Commands = Record<string, QalmaCommandHandler>;
+type Queries = Record<string, QalmaQuery>;
+
+export interface QalmaPlugin<
+  TCommands extends Commands = Commands,
+  TQueries extends Queries = Queries,
+> {
   key: string;
   nodes?: Record<string, NodeSpec>;
   extendNodes?: (
     nodes: Readonly<Record<string, NodeSpec>>,
   ) => Record<string, NodeSpec>;
   marks?: Record<string, MarkSpec>;
-  commands?: (schema: Schema) => Record<string, QalmaCommandHandler>;
+  commands?: (schema: Schema) => TCommands;
   commandStates?: (schema: Schema) => Record<string, QalmaStateQuery>;
-  queries?: (schema: Schema) => Record<string, QalmaQuery>;
+  queries?: (schema: Schema) => TQueries;
   contentParsers?: Record<string, QalmaContentParser>;
   shortcuts?: (schema: Schema) => Record<string, Command>;
   prosemirrorPlugins?: (schema: Schema) => ProseMirrorPlugin[];
 }
 
-export interface ConfigurableQalmaPlugin<TOptions extends object>
-  extends QalmaPlugin {
+export interface ConfigurableQalmaPlugin<
+  TOptions extends object,
+  TCommands extends Commands = Commands,
+  TQueries extends Queries = Queries,
+> extends QalmaPlugin<TCommands, TQueries> {
   readonly options: Readonly<TOptions>;
-  configure(options?: Partial<TOptions>): ConfigurableQalmaPlugin<TOptions>;
+  configure(
+    options?: Partial<TOptions>,
+  ): ConfigurableQalmaPlugin<TOptions, TCommands, TQueries>;
 }
 
 // Tree-shaking note: the library ships as a single FESM, so a bundler cannot
@@ -45,15 +60,26 @@ export interface ConfigurableQalmaPlugin<TOptions extends object>
 // is marked side-effect-free. Always prefix plugin/kit factory exports with
 // the Rollup/Terser pure-call annotation before `createQalmaPlugin(...)`
 // so editors that don't import a plugin don't pay for its code.
-export function createQalmaPlugin(plugin: QalmaPlugin): QalmaPlugin {
+export function createQalmaPlugin<
+  TCommands extends Commands = Record<never, never>,
+  TQueries extends Queries = Record<never, never>,
+>(
+  plugin: QalmaPlugin<TCommands, TQueries> & QalmaPlugin,
+): QalmaPlugin<TCommands, TQueries> {
   return plugin;
 }
 
-export function createConfigurableQalmaPlugin<TOptions extends object>(
+export function createConfigurableQalmaPlugin<
+  TOptions extends object,
+  TCommands extends Commands = Commands,
+  TQueries extends Queries = Queries,
+>(
   defaultOptions: Readonly<TOptions>,
-  createPlugin: (options: Readonly<TOptions>) => QalmaPlugin,
+  createPlugin: (
+    options: Readonly<TOptions>,
+  ) => QalmaPlugin<TCommands, TQueries>,
   options: Partial<TOptions> = {},
-): ConfigurableQalmaPlugin<TOptions> {
+): ConfigurableQalmaPlugin<TOptions, TCommands, TQueries> {
   const resolvedOptions = Object.freeze({
     ...defaultOptions,
     ...options,

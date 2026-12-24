@@ -20,7 +20,7 @@ import {
  * in a secondary entrypoint so the composite imports never retain plugins in
  * consumers that do not opt into the kit.
  */
-export const EssentialsKit: readonly QalmaPlugin[] = [
+export const EssentialsKit = [
   HeadingsPlugin,
   ...TextFormattingKit,
   InlineCodePlugin,
@@ -34,4 +34,4 @@ export const EssentialsKit: readonly QalmaPlugin[] = [
   ClearFormattingPlugin,
   PasteRulesPlugin,
   TrailingParagraphPlugin,
-];
+] as const satisfies readonly QalmaPlugin[];

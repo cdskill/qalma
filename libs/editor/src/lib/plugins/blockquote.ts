@@ -62,11 +62,13 @@ export const BlockquotePlugin = /* @__PURE__ */ createConfigurableQalmaPlugin(
   },
 );
 
-export const BlockquoteKit: readonly QalmaPlugin[] = [BlockquotePlugin];
+export const BlockquoteKit = [
+  BlockquotePlugin,
+] as const satisfies readonly QalmaPlugin[];
 
 function createToggleBlockquoteCommand(
   blockquote: NodeType,
-): QalmaCommandHandler {
+): QalmaCommandHandler<never> {
   return (state, dispatch) => {
     if (isBlockquoteActive(state, blockquote)) {
       return lift(state, dispatch);

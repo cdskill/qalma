@@ -15,9 +15,9 @@ export const TrailingParagraphPlugin = /* @__PURE__ */ createQalmaPlugin({
   ],
 });
 
-export const TrailingParagraphKit: readonly QalmaPlugin[] = [
+export const TrailingParagraphKit = [
   TrailingParagraphPlugin,
-];
+] as const satisfies readonly QalmaPlugin[];
 
 function createTrailingParagraphProseMirrorPlugin(
   paragraph: NodeType,

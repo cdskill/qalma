@@ -53,7 +53,9 @@ export const HighlightPlugin = /* @__PURE__ */ createConfigurableQalmaPlugin(
   },
 );
 
-export const HighlightKit: readonly QalmaPlugin[] = [HighlightPlugin];
+export const HighlightKit = [
+  HighlightPlugin,
+] as const satisfies readonly QalmaPlugin[];
 
 function createHighlightMark(defaultColor: string): MarkSpec {
   return {
@@ -98,7 +100,7 @@ function createHighlightMark(defaultColor: string): MarkSpec {
 function createSetHighlightCommand(
   mark: MarkType,
   defaultColor: string,
-): QalmaCommandHandler {
+): QalmaCommandHandler<HighlightCommandValue | undefined> {
   return (state, dispatch, _view, value) => {
     const color =
       value === undefined
@@ -117,7 +119,9 @@ function createSetHighlightCommand(
   };
 }
 
-function createUnsetHighlightCommand(mark: MarkType): QalmaCommandHandler {
+function createUnsetHighlightCommand(
+  mark: MarkType,
+): QalmaCommandHandler<never> {
   return (state, dispatch) => {
     if (!isHighlightActive(state, mark)) {
       return false;

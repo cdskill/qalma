@@ -113,12 +113,14 @@ export const MentionPlugin = /* @__PURE__ */ createConfigurableQalmaPlugin(
   },
 );
 
-export const MentionKit: readonly QalmaPlugin[] = [MentionPlugin];
+export const MentionKit = [
+  MentionPlugin,
+] as const satisfies readonly QalmaPlugin[];
 
 function createInsertMentionCommand(
   mention: NodeType,
   options: Readonly<MentionPluginOptions>,
-): QalmaCommandHandler {
+): QalmaCommandHandler<MentionCommandValue> {
   return (state, dispatch, _view, value) => {
     const attrs = resolveMentionAttrs(value, options);
     const range = getMentionState(state, options) ?? {

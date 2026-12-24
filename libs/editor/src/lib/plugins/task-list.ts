@@ -123,7 +123,9 @@ export const TaskListPlugin = /* @__PURE__ */ createQalmaPlugin({
   ],
 });
 
-export const TaskListKit: readonly QalmaPlugin[] = [TaskListPlugin];
+export const TaskListKit = [
+  TaskListPlugin,
+] as const satisfies readonly QalmaPlugin[];
 
 function getCheckedAttribute(node: HTMLElement): boolean {
   const checked = node.getAttribute('data-checked');
@@ -142,7 +144,7 @@ function getCheckedAttribute(node: HTMLElement): boolean {
 function createToggleTaskListCommand(
   taskList: NodeType,
   taskItem: NodeType,
-): QalmaCommandHandler {
+): QalmaCommandHandler<never> {
   return (state, dispatch) => {
     if (findClosestNode(state, [taskList])) {
       return liftProsemirrorListItem(taskItem)(state, dispatch);
@@ -154,7 +156,7 @@ function createToggleTaskListCommand(
 
 function createToggleTaskItemCheckedCommand(
   taskItem: NodeType,
-): QalmaCommandHandler {
+): QalmaCommandHandler<never> {
   return (state, dispatch) => {
     const item = findClosestNode(state, [taskItem]);
 
@@ -179,7 +181,7 @@ function createToggleTaskItemCheckedCommand(
 
 function createSetTaskItemCheckedCommand(
   taskItem: NodeType,
-): QalmaCommandHandler {
+): QalmaCommandHandler<boolean> {
   return (state, dispatch, _view, value) => {
     if (typeof value !== 'boolean') {
       return false;

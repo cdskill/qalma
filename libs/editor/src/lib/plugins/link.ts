@@ -157,7 +157,7 @@ export const LinkPlugin = /* @__PURE__ */ createConfigurableQalmaPlugin(
 function createSetLinkCommand(
   mark: MarkType,
   options: Readonly<LinkPluginOptions>,
-): QalmaCommandHandler {
+): QalmaCommandHandler<LinkCommandInput> {
   return (state, dispatch, _view, value) => {
     const attrs = resolveLinkAttrs(value, options);
 
@@ -188,7 +188,7 @@ function createSetLinkCommand(
   };
 }
 
-function createUnsetLinkCommand(mark: MarkType): QalmaCommandHandler {
+function createUnsetLinkCommand(mark: MarkType): QalmaCommandHandler<never> {
   return (state, dispatch) => {
     if (!isMarkActive(state, mark)) {
       return false;
@@ -208,7 +208,9 @@ function createUnsetLinkCommand(mark: MarkType): QalmaCommandHandler {
   };
 }
 
-function createSelectLinkCommand(mark: MarkType): QalmaCommandHandler {
+function createSelectLinkCommand(
+  mark: MarkType,
+): QalmaCommandHandler<LinkSelectionTarget | undefined> {
   return (state, dispatch, view, value) => {
     const range = resolveLinkSelectionRange(state, mark, view, value);
 

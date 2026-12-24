@@ -48,7 +48,9 @@ export const CharacterCountPlugin =
     },
   );
 
-export const CharacterCountKit: readonly QalmaPlugin[] = [CharacterCountPlugin];
+export const CharacterCountKit = [
+  CharacterCountPlugin,
+] as const satisfies readonly QalmaPlugin[];
 
 function createCharacterCountState(
   doc: ProseMirrorNode,

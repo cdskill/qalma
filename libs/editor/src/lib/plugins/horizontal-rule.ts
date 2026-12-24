@@ -61,12 +61,14 @@ export const HorizontalRulePlugin = /* @__PURE__ */ createConfigurableQalmaPlugi
   },
 );
 
-export const HorizontalRuleKit: readonly QalmaPlugin[] = [HorizontalRulePlugin];
+export const HorizontalRuleKit = [
+  HorizontalRulePlugin,
+] as const satisfies readonly QalmaPlugin[];
 
 function createInsertHorizontalRuleCommand(
   horizontalRule: NodeType,
   paragraph: NodeType,
-): QalmaCommandHandler {
+): QalmaCommandHandler<never> {
   return (state, dispatch) => {
     if (!canInsert(state, horizontalRule)) {
       return false;

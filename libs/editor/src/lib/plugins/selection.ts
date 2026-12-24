@@ -17,7 +17,9 @@ export const SelectionPlugin = /* @__PURE__ */ createQalmaPlugin({
   prosemirrorPlugins: () => [createSelectionUpdatePlugin()],
 });
 
-export const SelectionKit: readonly QalmaPlugin[] = [SelectionPlugin];
+export const SelectionKit = [
+  SelectionPlugin,
+] as const satisfies readonly QalmaPlugin[];
 
 function createSelectionState(state: EditorState): SelectionState {
   const { empty, from, to } = state.selection;

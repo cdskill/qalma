@@ -89,12 +89,21 @@ export const FindReplacePlugin = /* @__PURE__ */ createConfigurableQalmaPlugin(
   },
 );
 
-export const FindReplaceKit: readonly QalmaPlugin[] = [FindReplacePlugin];
+export const FindReplaceKit = [
+  FindReplacePlugin,
+] as const satisfies readonly QalmaPlugin[];
 
 function createFindReplaceCommands(
   pluginKey: PluginKey<InternalFindReplaceState>,
   options: Readonly<FindReplacePluginOptions>,
-): Record<string, QalmaCommandHandler> {
+): {
+  setFindQuery: QalmaCommandHandler<string | FindQueryCommandValue>;
+  findNext: QalmaCommandHandler<never>;
+  findPrevious: QalmaCommandHandler<never>;
+  replaceCurrent: QalmaCommandHandler<string | ReplaceCommandValue>;
+  replaceAll: QalmaCommandHandler<string | ReplaceCommandValue>;
+  clearFind: QalmaCommandHandler<never>;
+} {
   return {
     setFindQuery: (state, dispatch, _view, value) => {
       const query = resolveFindQuery(value, options);

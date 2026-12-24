@@ -22,4 +22,6 @@ export const MonospacePlugin = /* @__PURE__ */ createQalmaPlugin({
   }),
 });
 
-export const MonospaceKit: readonly QalmaPlugin[] = [MonospacePlugin];
+export const MonospaceKit = [
+  MonospacePlugin,
+] as const satisfies readonly QalmaPlugin[];

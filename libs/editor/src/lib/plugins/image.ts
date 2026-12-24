@@ -132,12 +132,12 @@ export const ImagePlugin = /* @__PURE__ */ createConfigurableQalmaPlugin(
   },
 );
 
-export const ImageKit: readonly QalmaPlugin[] = [ImagePlugin];
+export const ImageKit = [ImagePlugin] as const satisfies readonly QalmaPlugin[];
 
 function createInsertImageCommand(
   image: NodeType,
   options: Readonly<ImagePluginOptions>,
-): QalmaCommandHandler {
+): QalmaCommandHandler<string | ImageCommandValue> {
   return (state, dispatch, _view, value) => {
     const attrs = resolveImageAttrs(value, options);
 
@@ -166,7 +166,7 @@ function createInsertImageCommand(
 function createUpdateImageCommand(
   image: NodeType,
   options: Readonly<ImagePluginOptions>,
-): QalmaCommandHandler {
+): QalmaCommandHandler<string | ImageUpdateCommandValue> {
   return (state, dispatch, _view, value) => {
     const selectedImage = getSelectedImage(state, image);
     const attrs = resolveImageAttrs(
@@ -201,7 +201,7 @@ function createUpdateImageCommand(
   };
 }
 
-function createRemoveImageCommand(image: NodeType): QalmaCommandHandler {
+function createRemoveImageCommand(image: NodeType): QalmaCommandHandler<never> {
   return (state, dispatch) => {
     const selectedImage = getSelectedImage(state, image);
 

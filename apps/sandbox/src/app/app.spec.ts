@@ -1067,6 +1067,7 @@ describe('App', () => {
     expect(editor.query<TaskItemState>('taskItem')).toEqual({
       checked: false,
     });
+    // @ts-expect-error The value is required. Dynamic callers still get false at runtime.
     expect(editor.canExecute('setTaskItemChecked')).toBeFalse();
 
     const checkbox = host.querySelector<HTMLInputElement>(

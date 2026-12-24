@@ -65,11 +65,13 @@ export const SlashCommandPlugin = /* @__PURE__ */ createConfigurableQalmaPlugin(
   },
 );
 
-export const SlashCommandKit: readonly QalmaPlugin[] = [SlashCommandPlugin];
+export const SlashCommandKit = [
+  SlashCommandPlugin,
+] as const satisfies readonly QalmaPlugin[];
 
 function createDeleteSlashCommand(
   options: Readonly<SlashCommandPluginOptions>,
-): QalmaCommandHandler {
+): QalmaCommandHandler<never> {
   return (state, dispatch) => {
     const slashCommand = getSlashCommandState(state, options);
 
@@ -92,7 +94,7 @@ function createDeleteSlashCommand(
 
 function createDismissSlashCommand(
   options: Readonly<SlashCommandPluginOptions>,
-): QalmaCommandHandler {
+): QalmaCommandHandler<never> {
   return (state, dispatch) => {
     const slashCommand = getSlashCommandState(state, options);
 
@@ -116,7 +118,7 @@ function createDismissSlashCommand(
 // instead of transforming the line the trigger was typed on. Empty blocks are
 // left untouched (returns false) so they can be transformed in place — avoiding
 // a stray blank line above the new block.
-function createSplitSlashCommandBlock(): QalmaCommandHandler {
+function createSplitSlashCommandBlock(): QalmaCommandHandler<never> {
   return (state, dispatch, view) => {
     if (
       !state.selection.empty ||

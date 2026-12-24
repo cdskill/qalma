@@ -64,7 +64,9 @@ export const TextAlignPlugin = /* @__PURE__ */ createConfigurableQalmaPlugin(
   },
 );
 
-export const TextAlignKit: readonly QalmaPlugin[] = [TextAlignPlugin];
+export const TextAlignKit = [
+  TextAlignPlugin,
+] as const satisfies readonly QalmaPlugin[];
 
 function createTextAlignNodeExtensions(
   nodes: Readonly<Record<string, NodeSpec>>,
@@ -183,7 +185,9 @@ function createTextAlignCommands(
   schema: Schema,
   alignments: readonly TextAlignment[],
   nodes: readonly TextAlignNode[],
-): Record<string, QalmaCommandHandler> {
+): Partial<
+  Record<`setTextAlign${Capitalize<TextAlignment>}`, QalmaCommandHandler<never>>
+> {
   const nodeTypes = getNodeTypes(schema, nodes);
 
   return Object.fromEntries(
@@ -212,7 +216,7 @@ function createTextAlignCommandStates(
 function createSetTextAlignCommand(
   nodeTypes: readonly NodeType[],
   alignment: TextAlignment,
-): QalmaCommandHandler {
+): QalmaCommandHandler<never> {
   return (state, dispatch) => {
     const targets = getSelectedAlignmentTargets(state, nodeTypes);
 

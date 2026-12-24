@@ -94,9 +94,13 @@ export const HeadingsPlugin = /* @__PURE__ */ createConfigurableQalmaPlugin(
   },
 );
 
-export const HeadingsKit: readonly QalmaPlugin[] = [HeadingsPlugin];
+export const HeadingsKit = [
+  HeadingsPlugin,
+] as const satisfies readonly QalmaPlugin[];
 
-function createSetParagraphCommand(paragraph: NodeType): QalmaCommandHandler {
+function createSetParagraphCommand(
+  paragraph: NodeType,
+): QalmaCommandHandler<never> {
   return (state, dispatch) => {
     if (isParagraphActive(state)) {
       return true;
@@ -110,7 +114,7 @@ function createHeadingCommands(
   heading: NodeType,
   paragraph: NodeType,
   levels: readonly HeadingLevel[],
-): Record<string, QalmaCommandHandler> {
+): Partial<Record<`toggleHeading${HeadingLevel}`, QalmaCommandHandler<never>>> {
   return Object.fromEntries(
     levels.map((level) => [
       getHeadingCommandName(level),
@@ -123,7 +127,7 @@ function createToggleHeadingCommand(
   heading: NodeType,
   paragraph: NodeType,
   level: HeadingLevel,
-): QalmaCommandHandler {
+): QalmaCommandHandler<never> {
   return (state, dispatch) => {
     if (isHeadingActive(state, heading, level)) {
       return setBlockType(paragraph)(state, dispatch);

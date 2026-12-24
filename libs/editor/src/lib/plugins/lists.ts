@@ -144,7 +144,7 @@ export const ListsPlugin = /* @__PURE__ */ createConfigurableQalmaPlugin(
   },
 );
 
-export const ListsKit: readonly QalmaPlugin[] = [ListsPlugin];
+export const ListsKit = [ListsPlugin] as const satisfies readonly QalmaPlugin[];
 
 // `-`, `+`, `*` start a bullet list; `1.` starts an ordered list and joins a
 // preceding list only when the typed number continues its sequence.
@@ -173,7 +173,7 @@ function createToggleListCommand(
   list: NodeType,
   alternateList: NodeType,
   listItem: NodeType,
-): QalmaCommandHandler {
+): QalmaCommandHandler<never> {
   return (state, dispatch) => {
     if (isListActive(state, list)) {
       return liftProsemirrorListItem(listItem)(state, dispatch);
@@ -204,7 +204,7 @@ function createToggleListCommand(
 function createListTabCommand(
   lists: readonly NodeType[],
   command: QalmaCommandHandler,
-): QalmaCommandHandler {
+): QalmaCommandHandler<never> {
   return (state, dispatch, view) => {
     if (command(state, dispatch, view)) {
       return true;
