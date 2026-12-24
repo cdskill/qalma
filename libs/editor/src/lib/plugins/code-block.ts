@@ -103,7 +103,7 @@ export const CodeBlockPlugin = /* @__PURE__ */ createConfigurableQalmaPlugin(
           isCodeBlockActive(state, schema.nodes['codeBlock']),
       }),
       queries: (schema) => ({
-        codeBlockLanguage: (state) =>
+        codeBlockLanguage: (state): string | null =>
           getActiveCodeBlock(state, schema.nodes['codeBlock'])?.node.attrs[
             'language'
           ] ?? null,
@@ -131,13 +131,15 @@ export const CodeBlockPlugin = /* @__PURE__ */ createConfigurableQalmaPlugin(
   },
 );
 
-export const CodeBlockKit: readonly QalmaPlugin[] = [CodeBlockPlugin];
+export const CodeBlockKit = [
+  CodeBlockPlugin,
+] as const satisfies readonly QalmaPlugin[];
 
 function createToggleCodeBlockCommand(
   codeBlock: NodeType,
   paragraph: NodeType,
   options: Readonly<CodeBlockPluginOptions>,
-): QalmaCommandHandler {
+): QalmaCommandHandler<string | undefined> {
   return (state, dispatch, _view, value) => {
     if (isCodeBlockActive(state, codeBlock)) {
       return setBlockType(paragraph)(state, dispatch);
@@ -159,7 +161,7 @@ function createToggleCodeBlockCommand(
 function createSetCodeBlockLanguageCommand(
   codeBlock: NodeType,
   options: Readonly<CodeBlockPluginOptions>,
-): QalmaCommandHandler {
+): QalmaCommandHandler<string> {
   return (state, dispatch, _view, value) => {
     const language = resolveCommandLanguage(value, options);
     const activeCodeBlock = getActiveCodeBlock(state, codeBlock);

@@ -57,9 +57,13 @@ export const DragHandlePlugin = /* @__PURE__ */ createQalmaPlugin({
   prosemirrorPlugins: () => [createDragHandleDecorationPlugin()],
 });
 
-export const DragHandleKit: readonly QalmaPlugin[] = [DragHandlePlugin];
+export const DragHandleKit = [
+  DragHandlePlugin,
+] as const satisfies readonly QalmaPlugin[];
 
-function createSelectBlockCommand(): QalmaCommandHandler {
+function createSelectBlockCommand(): QalmaCommandHandler<
+  DragHandleCommandValue | undefined
+> {
   return (state, dispatch, _view, value) => {
     const target = findTargetBlock(state, value);
 
@@ -79,7 +83,9 @@ function createSelectBlockCommand(): QalmaCommandHandler {
   };
 }
 
-function createDeleteBlockCommand(): QalmaCommandHandler {
+function createDeleteBlockCommand(): QalmaCommandHandler<
+  DragHandleCommandValue | undefined
+> {
   return (state, dispatch, _view, value) => {
     const target = findTargetBlock(state, value);
 
@@ -105,7 +111,9 @@ function createDeleteBlockCommand(): QalmaCommandHandler {
   };
 }
 
-function createDuplicateBlockCommand(): QalmaCommandHandler {
+function createDuplicateBlockCommand(): QalmaCommandHandler<
+  DragHandleCommandValue | undefined
+> {
   return (state, dispatch, _view, value) => {
     const target = findTargetBlock(state, value);
 
@@ -124,7 +132,7 @@ function createDuplicateBlockCommand(): QalmaCommandHandler {
   };
 }
 
-function createMoveBlockToCommand(): QalmaCommandHandler {
+function createMoveBlockToCommand(): QalmaCommandHandler<DragHandleMoveCommandValue> {
   return (state, dispatch, _view, value) => {
     const moveValue = parseDragHandleMoveCommandValue(value);
     const target = moveValue && getTopLevelBlockAtPos(state, moveValue.pos);
@@ -160,7 +168,7 @@ function createMoveBlockToCommand(): QalmaCommandHandler {
 
 function createMoveBlockCommand(
   direction: 'up' | 'down',
-): QalmaCommandHandler {
+): QalmaCommandHandler<DragHandleCommandValue | undefined> {
   return (state, dispatch, _view, value) => {
     const target = findTargetBlock(state, value);
     const sibling =

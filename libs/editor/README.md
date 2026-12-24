@@ -70,7 +70,7 @@ Builds a `QalmaEditorController`, the headless API your components bind to:
 | `execute(command, value?)`      | Runs a registered command, e.g. `editor.execute('toggleBold')`.        |
 | `canExecute(command, value?)`   | Whether a command would currently succeed.                             |
 | `isCommandActive(command)`      | Whether a toggleable command is active for the current selection.      |
-| `query<T>(name)`                | Reads plugin-provided state, e.g. the link or image under the cursor.  |
+| `query(name)`                   | Reads plugin-provided state, e.g. the link or image under the cursor.  |
 | `getCoordinatesAtPosition(pos)` | Reads viewport coordinates for a document position, or `null`.         |
 | `setHtml(html)`                 | Replaces the document content from an HTML string.                     |
 | `getJSON()`                     | Serializes the document to ProseMirror's native, lossless JSON.        |
@@ -91,6 +91,25 @@ document node, depth, and text ceilings for short-form products. Both paths
 count the root, descendants and marks, measure depth from one at the root,
 and count UTF-16 code units in text nodes. JSON metadata has separate bounds
 on import, export and migration.
+
+### Typed interactions
+
+Keep the inferred controller type to check literal command names and values
+against the installed plugins, including configured plugins and spread kits.
+
+```ts
+import { createQalmaEditor, LinkPlugin } from '@qalma/editor';
+
+const editor = createQalmaEditor({ plugins: [LinkPlugin] });
+editor.execute('setLink', { href: '/docs' });
+const link = editor.query('link'); // LinkState | null
+```
+
+Angular checks direct controller calls with `strictTemplates`. Projected
+`qalmaCommand` inputs and names supplied as runtime strings remain dynamic.
+A plain `QalmaEditorController` or `readonly QalmaPlugin[]` also keeps the
+dynamic API. Custom plugins can declare the caller's value with
+`QalmaCommandHandler<Input>` and must validate the received value at runtime.
 
 ### Serializing content
 

@@ -45,6 +45,6 @@ export const SubscriptSuperscriptPlugin = /* @__PURE__ */ createQalmaPlugin({
   }),
 });
 
-export const SubscriptSuperscriptKit: readonly QalmaPlugin[] = [
+export const SubscriptSuperscriptKit = [
   SubscriptSuperscriptPlugin,
-];
+] as const satisfies readonly QalmaPlugin[];

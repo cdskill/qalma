@@ -34,6 +34,13 @@ import {
   createMigrationRegistry,
   migrateStoredDocument,
 } from './stored-document';
+import type {
+  CommandCall,
+  SelectedCall,
+  CompatibleQuery,
+  DynamicName,
+  QueryResults,
+} from './plugin-interactions';
 
 const EMPTY_DOCUMENT_HTML = '<p></p>';
 
@@ -57,11 +64,13 @@ export const QALMA_DEFAULT_CONTENT_LIMITS: Readonly<QalmaContentLimits> =
     maxJsonTextLength: 1_000_000,
   });
 
-export interface QalmaEditorOptions {
+export interface QalmaEditorOptions<
+  TPlugins extends readonly QalmaPlugin[] = readonly QalmaPlugin[],
+> {
   content?: string;
   contentLimits?: Partial<QalmaContentLimits>;
   editable?: boolean;
-  plugins?: readonly QalmaPlugin[];
+  plugins?: TPlugins;
   schemaVersion?: number;
   migrations?: readonly QalmaDocumentMigration[];
 }
@@ -73,7 +82,9 @@ export interface QalmaEditorCoordinates {
   bottom: number;
 }
 
-export class QalmaEditorController {
+export class QalmaEditorController<
+  const TPlugins extends readonly QalmaPlugin[] = readonly QalmaPlugin[],
+> {
   readonly html: Signal<string>;
   readonly editable: Signal<boolean>;
 
@@ -95,7 +106,7 @@ export class QalmaEditorController {
   /** Faithful document set via `setJSON` before the view is mounted. */
   private pendingDoc?: ProseMirrorNode;
 
-  constructor(options: QalmaEditorOptions = {}) {
+  constructor(options: QalmaEditorOptions<TPlugins> = {}) {
     this.contentLimits = resolveContentLimits(options.contentLimits);
     assertStringWithinLimit(
       options.content ?? EMPTY_DOCUMENT_HTML,
@@ -164,6 +175,14 @@ export class QalmaEditorController {
     this.bumpViewVersion();
   }
 
+  execute<Name extends CommandCall<TPlugins[number]>[0]>(
+    ...args: SelectedCall<CommandCall<TPlugins[number]>, Name>
+  ): boolean;
+  execute(...args: CommandCall<TPlugins[number]>): boolean;
+  execute<Name extends string>(
+    commandName: DynamicName<Name>,
+    value?: unknown,
+  ): boolean;
   execute(commandName: string, value?: QalmaCommandValue): boolean {
     const command = this.commands[commandName];
 
@@ -185,6 +204,14 @@ export class QalmaEditorController {
     return executed;
   }
 
+  canExecute<Name extends CommandCall<TPlugins[number]>[0]>(
+    ...args: SelectedCall<CommandCall<TPlugins[number]>, Name>
+  ): boolean;
+  canExecute(...args: CommandCall<TPlugins[number]>): boolean;
+  canExecute<Name extends string>(
+    commandName: DynamicName<Name>,
+    value?: unknown,
+  ): boolean;
   canExecute(commandName: string, value?: QalmaCommandValue): boolean {
     this.viewVersion();
 
@@ -214,6 +241,17 @@ export class QalmaEditorController {
     return Boolean(this.queries[queryName]);
   }
 
+  query<
+    const Args extends [
+      queryName: keyof QueryResults<TPlugins[number]> & string,
+    ],
+  >(...args: Args): QueryResults<TPlugins[number]>[Args[0]] | null;
+  query<TValue>(
+    queryName: CompatibleQuery<QueryResults<TPlugins[number]>, TValue>,
+  ): TValue | null;
+  query<const Args extends [queryName: string]>(
+    ...args: Args & [DynamicName<Args[0]>]
+  ): unknown;
   query<TValue = unknown>(queryName: string): TValue | null {
     this.viewVersion();
 
@@ -566,9 +604,9 @@ function isContentNode(node: ProseMirrorNode): boolean {
   );
 }
 
-export function createQalmaEditor(
-  options: QalmaEditorOptions = {},
-): QalmaEditorController {
+export function createQalmaEditor<
+  const TPlugins extends readonly QalmaPlugin[] = readonly QalmaPlugin[],
+>(options: QalmaEditorOptions<TPlugins> = {}): QalmaEditorController<TPlugins> {
   return new QalmaEditorController(options);
 }
 

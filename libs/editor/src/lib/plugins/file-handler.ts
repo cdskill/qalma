@@ -40,7 +40,9 @@ export const FileHandlerPlugin = /* @__PURE__ */ createConfigurableQalmaPlugin(
   },
 );
 
-export const FileHandlerKit: readonly QalmaPlugin[] = [FileHandlerPlugin];
+export const FileHandlerKit = [
+  FileHandlerPlugin,
+] as const satisfies readonly QalmaPlugin[];
 
 function createFileHandlerProseMirrorPlugin(
   options: Readonly<FileHandlerPluginOptions>,

@@ -2,6 +2,7 @@
 
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { stripVTControlCharacters } from 'node:util';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -92,7 +93,7 @@ import {
 import { EssentialsKit } from '@qalma/editor/essentials';
 import '@qalma/editor/forms';
 import '@qalma/editor/markdown';
-import '@qalma/editor/table';
+import { TablePlugin } from '@qalma/editor/table';
 import { QalmaToolbarButton } from '@qalma/kit';
 import '@qalma/kit/headless';
 
@@ -106,12 +107,18 @@ import '@qalma/kit/headless';
         icon="lucideBold"
         label="Bold"
       />
+      <button (click)="editor.execute('setLink', { href: '/docs' })">
+        {{ editor.query('link')?.href }}
+      </button>
+      <button [disabled]="!editor.canExecute('insertTable', { rows: 2 })">
+        {{ editor.query('isInTable') }}
+      </button>
       <qalma-content />
     </qalma-editor>
   \`,
 })
 export class CompatibilityFixture {
-  readonly editor = createQalmaEditor({ plugins: [...EssentialsKit] });
+  readonly editor = createQalmaEditor({ plugins: [...EssentialsKit, TablePlugin.configure({ resizable: false })] });
 }
 `,
   );
@@ -127,6 +134,49 @@ export class CompatibilityFixture {
     '-p',
     join(fixtureRoot, 'tsconfig.json'),
   ]);
+
+  // Compile the actual packed declarations with strictTemplates. A successful
+  // compile here would mean invalid calls are slipping through the public API.
+  writeFileSync(
+    join(fixtureRoot, 'fixture.ts'),
+    `import { Component } from '@angular/core';
+import { createQalmaEditor, LinkPlugin } from '@qalma/editor';
+
+@Component({ standalone: true, templateUrl: './invalid.html' })
+export class InvalidInteractions {
+  readonly editor = createQalmaEditor({ plugins: [LinkPlugin] });
+}
+`,
+  );
+  writeFileSync(
+    join(fixtureRoot, 'invalid.html'),
+    `<button (click)="editor.execute('setLink', { href: 42 })"></button>
+<button [disabled]="!editor.canExecute('insertTable')"></button>
+{{ editor.query('link')?.missingProperty }}`,
+  );
+  const invalid = spawnSync(
+    join(fixtureRoot, 'node_modules/.bin/ngc'),
+    ['-p', 'tsconfig.json'],
+    {
+      cwd: fixtureRoot,
+      encoding: 'utf8',
+    },
+  );
+  const diagnostics = stripVTControlCharacters(invalid.stdout + invalid.stderr);
+  for (const [line, code] of [
+    [1, 2769],
+    [2, 2769],
+    [3, 2339],
+  ]) {
+    if (
+      invalid.status !== 1 ||
+      !new RegExp(`invalid[.]html:${line}:.*TS${code}`).test(diagnostics)
+    ) {
+      throw new Error(
+        `Expected TS${code} on template line ${line}.\n${diagnostics}`,
+      );
+    }
+  }
 
   console.log(`Angular ${major} compatibility fixture compiled successfully.`);
 } finally {

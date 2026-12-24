@@ -12,6 +12,7 @@ headless API your Angular components keep and pass into `&lt;qalma-editor&gt;`.
 import {
   HeadingsPlugin,
   HistoryPlugin,
+  LinkPlugin,
   TextFormattingKit,
   createQalmaEditor,
 } from '@qalma/editor';
@@ -19,7 +20,7 @@ import {
 const editor = createQalmaEditor({
   content: '<p>Hello Qalma</p>',
   editable: true,
-  plugins: [HeadingsPlugin, ...TextFormattingKit, HistoryPlugin],
+  plugins: [HeadingsPlugin, ...TextFormattingKit, HistoryPlugin, LinkPlugin],
 });
 ```
 
@@ -125,9 +126,7 @@ readonly boldActive = computed(() =>
 Queries are plugin-provided read models for UI that needs more than a boolean.
 
 ```typescript
-import { LinkState } from '@qalma/editor';
-
-const link = this.editor.query<LinkState>('link');
+const link = this.editor.query('link'); // LinkState | null
 
 if (link) {
   console.log(link.href, link.text, link.from, link.to);

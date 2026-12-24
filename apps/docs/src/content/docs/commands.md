@@ -18,6 +18,51 @@ editor.execute('setTextColor', 'rgb(190, 18, 60)');
 editor is read-only, the command is not registered, the view is not mounted, or
 the command cannot apply to the current selection.
 
+## Typed commands and queries
+
+Let TypeScript infer the controller from the plugins you pass to
+`createQalmaEditor`. Configured plugins and spread kits keep their types.
+
+```typescript
+import { LinkPlugin, TextFormattingKit, createQalmaEditor } from '@qalma/editor';
+import { TablePlugin } from '@qalma/editor/table';
+
+const editor = createQalmaEditor({
+  plugins: [...TextFormattingKit, LinkPlugin, TablePlugin.configure({ resizable: false })],
+});
+
+editor.execute('setLink', { href: '/docs' });
+editor.execute('toggleBold');
+editor.canExecute('insertTable', { rows: 2, columns: 3 });
+const link = editor.query('link'); // LinkState | null
+const inTable = editor.query('isInTable'); // boolean | null
+```
+
+With strict TypeScript, a numeric `href`, a value on `toggleBold`, or a
+command from an absent plugin fails compilation. An explicit query result
+type must be compatible with the plugin's return type. Options such as the
+allowed heading levels and URL protocols are still checked at runtime.
+
+With `strictTemplates`, Angular checks direct controller calls too.
+
+```html
+<button (click)="editor.execute('setLink', { href: '/docs' })">
+  {{ editor.query('link')?.href ?? 'Add link' }}
+</button>
+```
+
+The projected `qalmaCommand` directive resolves its editor through injection.
+Its name and value inputs are independent and checked at runtime. Use direct
+calls when you need the compiler to check the pair.
+
+### Dynamic controls
+
+Names held in a runtime `string` can still be dispatched. A dynamic query
+returns `unknown`. For a generic toolbar that supplies its own query result
+types, accept a plain `QalmaEditorController`. Annotating an entire plugin list
+as `readonly QalmaPlugin[]` also opts into dynamic lookup. Use
+`as const satisfies readonly QalmaPlugin[]` to preserve names in a reusable kit.
+
 ## Template buttons
 
 For ordinary buttons inside `&lt;qalma-editor&gt;`, use `qalmaCommand`.

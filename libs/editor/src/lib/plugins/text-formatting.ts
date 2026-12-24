@@ -113,9 +113,9 @@ export const StrikePlugin = /* @__PURE__ */ createQalmaPlugin({
   }),
 });
 
-export const TextFormattingKit: readonly QalmaPlugin[] = [
+export const TextFormattingKit = [
   BoldPlugin,
   ItalicPlugin,
   UnderlinePlugin,
   StrikePlugin,
-];
+] as const satisfies readonly QalmaPlugin[];

@@ -48,7 +48,7 @@ export const ColorPlugin = /* @__PURE__ */ createQalmaPlugin({
   }),
 });
 
-export const ColorKit: readonly QalmaPlugin[] = [ColorPlugin];
+export const ColorKit = [ColorPlugin] as const satisfies readonly QalmaPlugin[];
 
 interface TextStyleAttrs {
   color: string | null;
@@ -106,7 +106,7 @@ function createTextStyleMark(): MarkSpec {
 function createSetTextStyleCommand(
   mark: MarkType,
   attribute: TextStyleAttributeName,
-): QalmaCommandHandler {
+): QalmaCommandHandler<ColorCommandValue> {
   return (state, dispatch, _view, value) => {
     const color = normalizeCommandColor(value, getCssPropertyName(attribute));
 
@@ -130,7 +130,7 @@ function createSetTextStyleCommand(
 function createUnsetTextStyleCommand(
   mark: MarkType,
   attribute: TextStyleAttributeName,
-): QalmaCommandHandler {
+): QalmaCommandHandler<never> {
   return (state, dispatch) => {
     if (!isTextStyleAttributeActive(state, mark, attribute)) {
       return false;

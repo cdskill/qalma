@@ -61,7 +61,9 @@ export const InlineCodePlugin = /* @__PURE__ */ createConfigurableQalmaPlugin(
   },
 );
 
-export const InlineCodeKit: readonly QalmaPlugin[] = [InlineCodePlugin];
+export const InlineCodeKit = [
+  InlineCodePlugin,
+] as const satisfies readonly QalmaPlugin[];
 
 function createInlineCodeInputRule(code: MarkType): InputRule {
   return new InputRule(

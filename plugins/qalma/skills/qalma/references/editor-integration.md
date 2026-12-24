@@ -51,10 +51,18 @@ Common controller members:
 - `execute(command, value?)` runs a command.
 - `canExecute(command, value?)` checks whether a command can currently run.
 - `isCommandActive(command)` reports toggle state for UI.
-- `query<T>(name)` reads plugin-provided state.
+- `query(name)` infers the registered result type and returns null when unavailable.
 - `setHtml(html)`, `getJSON()`, `setJSON(doc)`, `getStoredDocument()`,
   `setStoredDocument(doc)`, `getMarkdown()`, `setMarkdown(markdown)`,
   `setEditable(editable)`, and `focus()` cover common app integration needs.
+
+Keep the inferred controller type and use `as const satisfies readonly QalmaPlugin[]`
+for reusable kits. Literal calls to `execute`, `canExecute` and `query` are checked
+in TypeScript and strict Angular templates. Projected `qalmaCommand` bindings,
+runtime string names and plain `QalmaEditorController` references remain dynamic.
+For custom commands, declare `QalmaCommandHandler<Input>` and validate the
+unknown value inside the handler. Use `never` for no payload and
+`Input | undefined` for an optional one.
 
 Prefer the versioned stored-document envelope for durable persistence. Use raw
 JSON for lossless ProseMirror interop and HTML for rendering/interchange.

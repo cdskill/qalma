@@ -28,15 +28,43 @@ const editor = createQalmaEditor({
   plugins: [WordCountPlugin],
 });
 
-const words = editor.query<number>('wordCount');
+const words = editor.query('wordCount'); // number | null
 ```
+
+## Typed command values
+
+Declare the input on the handler and let the factory infer the command name.
+Use `never` for no value and include `undefined` for an optional value. The
+handler still receives `unknown` because a dynamic caller can pass any value.
+Validate it before updating the document.
+
+```typescript
+import { createQalmaPlugin, type QalmaCommandHandler } from '@qalma/editor';
+
+const insertTicket: QalmaCommandHandler<number> = (state, dispatch, _view, value) => {
+  if (typeof value !== 'number' || !Number.isSafeInteger(value) || value <= 0) {
+    return false;
+  }
+  dispatch?.(state.tr.insertText('#' + value));
+  return true;
+};
+
+export const TicketPlugin = createQalmaPlugin({
+  key: 'ticket',
+  commands: () => ({ insertTicket }),
+});
+```
+
+An editor with this plugin accepts `editor.execute('insertTicket', 42)`.
+Passing a string fails type checking. Keep the factory's inferred return type
+so that consumers retain the command and query names.
 
 ## Plugin shape
 
 ```typescript
 import { QalmaPlugin } from '@qalma/editor';
 
-export const MyPlugin: QalmaPlugin = {
+export const MyPlugin = {
   key: 'myPlugin',
   nodes: {},
   marks: {},
@@ -46,7 +74,7 @@ export const MyPlugin: QalmaPlugin = {
   queries: (schema) => ({}),
   shortcuts: (schema) => ({}),
   prosemirrorPlugins: (schema) => [],
-};
+} satisfies QalmaPlugin;
 ```
 
 Only `key` is required. Add the sections your feature needs.
@@ -58,7 +86,7 @@ Only `key` is required. Add the sections your feature needs.
 | `extendNodes` | Add attributes or DOM serialization to nodes that already exist. |
 | `commands` | Actions exposed through `editor.execute()` and `qalmaCommand`. |
 | `commandStates` | Boolean active state for commands. |
-| `queries` | Read models exposed through `editor.query&lt;T&gt;()`. |
+| `queries` | Read models exposed through `editor.query()`. |
 | `shortcuts` | ProseMirror keymap entries. |
 | `prosemirrorPlugins` | Decorations, event handlers, node views, append transactions, and other engine behavior. |
 

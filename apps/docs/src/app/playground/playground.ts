@@ -413,7 +413,7 @@ export class Playground {
   }
 
   protected insertImageFromUrl(): void {
-    const currentImage = this.editor.query<ImageCommandValue>('image');
+    const currentImage = this.editor.query('image');
     const src = window.prompt(
       'Image URL',
       currentImage?.src ?? PLAYGROUND_EXAMPLE_IMAGE_SRC,

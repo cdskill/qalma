@@ -31,7 +31,9 @@ export const PlaceholderPlugin = /* @__PURE__ */ createConfigurableQalmaPlugin(
   },
 );
 
-export const PlaceholderKit: readonly QalmaPlugin[] = [PlaceholderPlugin];
+export const PlaceholderKit = [
+  PlaceholderPlugin,
+] as const satisfies readonly QalmaPlugin[];
 
 function createPlaceholderProseMirrorPlugin(
   options: Readonly<PlaceholderPluginOptions>,

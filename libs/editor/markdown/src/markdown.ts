@@ -14,4 +14,6 @@ export const MarkdownPlugin = /* @__PURE__ */ createQalmaPlugin({
   },
 });
 
-export const MarkdownKit: readonly QalmaPlugin[] = [MarkdownPlugin];
+export const MarkdownKit = [
+  MarkdownPlugin,
+] as const satisfies readonly QalmaPlugin[];

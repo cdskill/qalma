@@ -59,7 +59,9 @@ export const UniqueIdPlugin = /* @__PURE__ */ createConfigurableQalmaPlugin(
   },
 );
 
-export const UniqueIdKit: readonly QalmaPlugin[] = [UniqueIdPlugin];
+export const UniqueIdKit = [
+  UniqueIdPlugin,
+] as const satisfies readonly QalmaPlugin[];
 
 function extendConfiguredNodes(
   nodes: Readonly<Record<string, NodeSpec>>,
