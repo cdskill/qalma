@@ -81,10 +81,26 @@ base keymaps.
 
 ### Content limits
 
-All import paths and live document transactions enforce configurable complexity
-limits. Defaults allow 1,000,000 HTML/Markdown characters, 50,000 JSON values
-or document nodes/marks, 100 levels of nesting, and 1,000,000 aggregate JSON or
-document text characters.
+HTML and Markdown imports each allow 1,000,000 characters by default.
+Raw JSON, stored documents, migrations and live editing use the same units
+for the document limits.
+
+| Option | Default | What counts |
+| ------ | ------- | ----------- |
+| `maxJsonNodes` | 50,000 | The root, all descendant nodes and each mark on each node |
+| `maxJsonDepth` | 100 | Node depth, starting at 1 for the root |
+| `maxJsonTextLength` | 1,000,000 | The sum of text node lengths in UTF-16 code units |
+
+A paragraph with one bold word in an otherwise empty document uses four
+units of `maxJsonNodes` and has depth three. JSON arrays, type names and
+link URLs do not consume the document text allowance.
+
+Qalma separately bounds metadata on JSON import and export, including
+node types, attributes, mark data and extra fields. Across the document,
+metadata can contain up to 16 times `maxJsonNodes` values and up to the
+larger of 1,000,000 and `maxJsonTextLength` characters in keys and string
+values. Metadata depth is limited to 100. Cycles are rejected. These checks
+also run before each migration.
 
 ```typescript
 const editor = createQalmaEditor({

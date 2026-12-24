@@ -57,6 +57,7 @@ export function migrateStoredDocument(
   storedDocument: QalmaStoredDocument,
   currentSchemaVersion: number,
   migrations: ReadonlyMap<number, QalmaDocumentMigration>,
+  validate: (document: QalmaDocument) => void,
 ): QalmaDocument {
   assertStoredDocument(storedDocument);
 
@@ -66,6 +67,7 @@ export function migrateStoredDocument(
     );
   }
 
+  validate(storedDocument.document);
   let document = cloneDocument(storedDocument.document);
 
   for (
@@ -81,8 +83,14 @@ export function migrateStoredDocument(
       );
     }
 
-    document = migration.migrate(cloneDocument(document));
+    document = migration.migrate(document);
     assertDocument(document);
+    // The controller validates the final output when it calls setJSON.
+    // Check intermediate results before cloning them for the next migration.
+    if (version + 1 < currentSchemaVersion) {
+      validate(document);
+      document = cloneDocument(document);
+    }
   }
 
   return document;

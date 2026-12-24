@@ -41,6 +41,8 @@ test('opens and completes the slash command menu on mobile Safari', async ({
 
   await expect(slashMenu).toBeVisible();
   await page.keyboard.press('Enter');
+  await expect(slashMenu).toBeHidden();
+  await expect(editor).toBeFocused();
   await page.keyboard.insertText('Mobile heading');
 
   await expect(

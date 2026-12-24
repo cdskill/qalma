@@ -3,9 +3,11 @@ import { vi } from 'vitest';
 
 import {
   BlockquotePlugin,
+  BoldPlugin,
   HardBreakPlugin,
   HorizontalRulePlugin,
   ImagePlugin,
+  LinkPlugin,
   ListsPlugin,
   createQalmaEditor,
 } from '../../index';
@@ -202,6 +204,74 @@ describe('QalmaEditorController.isEmpty', () => {
 });
 
 describe('QalmaEditorController versioned persistence', () => {
+  it('reopens 9,000 paragraphs exported under the default limits', () => {
+    const source = createQalmaEditor({ content: '<p>texte</p>'.repeat(9_000) });
+    const saved = source.getStoredDocument();
+    const target = createQalmaEditor();
+
+    expect(saved.document.content).toHaveLength(9_000);
+    target.setStoredDocument(JSON.parse(JSON.stringify(saved)));
+    expect(target.getJSON()).toEqual(saved.document);
+  });
+
+  it('counts nodes, marks, document depth and text equally on every path', () => {
+    const options = {
+      plugins: [BlockquotePlugin, BoldPlugin, LinkPlugin],
+      contentLimits: { maxJsonNodes: 6, maxJsonDepth: 4, maxJsonTextLength: 2 },
+    };
+    const source = mountEditor({
+      ...options,
+      content:
+        '<blockquote><p><strong><a href="/long-url">ab</a></strong></p></blockquote>',
+    });
+    const target = mountEditor(options);
+
+    try {
+      const saved = source.editor.getStoredDocument();
+      target.editor.setJSON(saved.document);
+      expect(target.editor.getJSON()).toEqual(saved.document);
+      target.editor.setStoredDocument(saved);
+      expect(target.editor.getJSON()).toEqual(saved.document);
+
+      const smaller = createQalmaEditor({
+        ...options,
+        contentLimits: { ...options.contentLimits, maxJsonNodes: 5 },
+      });
+      expect(() => smaller.setStoredDocument(saved)).toThrow(/limit of 5/);
+    } finally {
+      source.unmount();
+      target.unmount();
+    }
+  });
+
+  it('bounds intermediate migration results before calling the next migration', () => {
+    const stored = createQalmaEditor({
+      content: '<p>ok</p>',
+    }).getStoredDocument();
+    const second = vi.fn(() => stored.document);
+    const editor = createQalmaEditor({
+      contentLimits: { maxJsonTextLength: 2 },
+      schemaVersion: 3,
+      migrations: [
+        {
+          fromVersion: 1,
+          toVersion: 2,
+          migrate: () => ({
+            type: 'doc',
+            content: [
+              { type: 'paragraph', content: [{ type: 'text', text: 'long' }] },
+            ],
+          }),
+        },
+        { fromVersion: 2, toVersion: 3, migrate: second },
+      ],
+    });
+
+    expect(() => editor.setStoredDocument(stored)).toThrow(/text limit of 2/);
+    expect(second).not.toHaveBeenCalled();
+    expect(editor.html()).toBe('<p></p>');
+  });
+
   it('round-trips a stored document with its schema contract', () => {
     const source = createQalmaEditor({
       content: '<blockquote><p>Draft</p></blockquote>',
@@ -391,7 +461,7 @@ describe('QalmaEditorController content limits', () => {
       createQalmaEditor({ contentLimits: { maxJsonNodes: 2 } }).setJSON(
         document,
       ),
-    ).toThrow(/limit of 2 values/);
+    ).toThrow(/limit of 2 nodes and marks/);
     expect(() =>
       createQalmaEditor({ contentLimits: { maxJsonDepth: 2 } }).setJSON(
         document,
@@ -402,6 +472,40 @@ describe('QalmaEditorController content limits', () => {
         document,
       ),
     ).toThrow(/text limit of 3 characters/);
+  });
+
+  it('accepts shared metadata but rejects cycles and excessive metadata before cloning', () => {
+    const editor = createQalmaEditor();
+    const stored = editor.getStoredDocument();
+    const shared = { label: 'same' };
+    stored.document['metadata'] = [shared, shared];
+    editor.setStoredDocument(stored);
+
+    stored.document['metadata'] = stored.document;
+    expect(() => editor.setStoredDocument(stored)).toThrow(/cycles/);
+    stored.document['metadata'] = new Array(1_000_000);
+    expect(() => editor.setStoredDocument(stored)).toThrow(RangeError);
+    stored.document['metadata'] = 'x'.repeat(1_000_001);
+    expect(() => editor.setStoredDocument(stored)).toThrow(RangeError);
+    let nested: unknown = 'end';
+    for (let index = 0; index < 101; index++) {
+      nested = [nested];
+    }
+    stored.document['metadata'] = nested;
+    expect(() => editor.setStoredDocument(stored)).toThrow(/metadata/);
+  });
+
+  it('rejects a cycle in the document content before a migration runs', () => {
+    const stored = createQalmaEditor().getStoredDocument();
+    stored.document.content = [stored.document];
+    const migrate = vi.fn(() => stored.document);
+    const editor = createQalmaEditor({
+      schemaVersion: 2,
+      migrations: [{ fromVersion: 1, toVersion: 2, migrate }],
+    });
+
+    expect(() => editor.setStoredDocument(stored)).toThrow(/cycles/);
+    expect(migrate).not.toHaveBeenCalled();
   });
 
   it('validates configured limits', () => {

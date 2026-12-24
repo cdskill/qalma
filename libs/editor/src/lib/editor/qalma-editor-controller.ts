@@ -40,8 +40,11 @@ const EMPTY_DOCUMENT_HTML = '<p></p>';
 export interface QalmaContentLimits {
   maxHtmlLength: number;
   maxMarkdownLength: number;
+  /** Document nodes (including the root) plus marks on those nodes. */
   maxJsonNodes: number;
+  /** Node depth, starting at one for the document root. */
   maxJsonDepth: number;
+  /** Aggregate length of text nodes in UTF-16 code units. */
   maxJsonTextLength: number;
 }
 
@@ -189,9 +192,9 @@ export class QalmaEditorController {
 
     return Boolean(
       this.editable() &&
-        command &&
-        this.editorState &&
-        command(this.editorState, undefined, this.editorView, value),
+      command &&
+      this.editorState &&
+      command(this.editorState, undefined, this.editorView, value),
     );
   }
 
@@ -257,7 +260,10 @@ export class QalmaEditorController {
    * lossless format to persist and later restore with `setJSON`.
    */
   getJSON(): QalmaDocument {
-    return serializeJsonDocument(this.currentDoc());
+    const json = serializeJsonDocument(this.currentDoc());
+    // Custom attributes must also fit the bounds applied on reloading.
+    assertDocumentWithinLimits(json, this.contentLimits);
+    return json;
   }
 
   /** Replaces the document content from a JSON document produced by `getJSON`. */
@@ -304,12 +310,11 @@ export class QalmaEditorController {
    * before parsing it with the current editor schema.
    */
   setStoredDocument(storedDocument: QalmaStoredDocument): void {
-    assertDocumentWithinLimits(storedDocument?.document, this.contentLimits);
-
     const document = migrateStoredDocument(
       storedDocument,
       this.schemaVersion,
       this.migrations,
+      (input) => assertDocumentWithinLimits(input, this.contentLimits),
     );
     const availableSchemaPlugins = new Set(this.schemaPluginKeys());
     const missingPlugins = storedDocument.schemaPlugins.filter(
@@ -602,75 +607,133 @@ function assertStringWithinLimit(
   }
 }
 
-function assertDocumentWithinLimits(
-  document: unknown,
-  limits: Readonly<QalmaContentLimits>,
-): void {
-  const pending: Array<{ value: unknown; depth: number }> = [
-    { value: document, depth: 1 },
-  ];
-  const visited = new WeakSet<object>();
-  let nodeCount = 0;
+// Use the same units on both sides of serialization, including before a
+// migration or ProseMirror's recursive JSON parser can inspect the input.
+function createDocumentCounter(limits: Readonly<QalmaContentLimits>) {
+  let nodes = 0;
   let textLength = 0;
 
-  while (pending.length > 0) {
-    const current = pending.pop();
+  return (depth: number, marks: number, text: number) => {
+    nodes += 1 + marks;
+    textLength += text;
 
-    if (!current) {
-      continue;
-    }
-
-    nodeCount += 1;
-
-    if (nodeCount > limits.maxJsonNodes) {
+    if (nodes > limits.maxJsonNodes) {
       throw new RangeError(
-        `QALMA JSON document exceeds the configured limit of ${limits.maxJsonNodes} values.`,
+        `QALMA document exceeds the configured limit of ${limits.maxJsonNodes} nodes and marks.`,
       );
     }
-
-    if (typeof current.value === 'string') {
-      textLength += current.value.length;
-
-      if (textLength > limits.maxJsonTextLength) {
-        throw new RangeError(
-          `QALMA JSON document exceeds the configured text limit of ${limits.maxJsonTextLength} characters.`,
-        );
-      }
-
-      continue;
+    if (depth > limits.maxJsonDepth) {
+      throw new RangeError(
+        `QALMA document exceeds the configured depth limit of ${limits.maxJsonDepth}.`,
+      );
     }
-
-    if (typeof current.value !== 'object' || current.value === null) {
-      continue;
+    if (textLength > limits.maxJsonTextLength) {
+      throw new RangeError(
+        `QALMA document exceeds the configured text limit of ${limits.maxJsonTextLength} characters.`,
+      );
     }
+  };
+}
 
-    if (visited.has(current.value)) {
+// Allow room for the type, attributes and nested values of first-party nodes
+// (e.g. table cells with column widths). The budget is shared across the tree.
+const METADATA_VALUES_PER_NODE = 16;
+
+function assertDocumentWithinLimits(
+  document: QalmaDocument,
+  limits: Readonly<QalmaContentLimits>,
+): void {
+  const count = createDocumentCounter(limits);
+  // Attribute bags, mark payloads and unknown fields are untrusted too. Bound
+  // them separately so that a short text limit still permits e.g. a long URL.
+  const maxMetadataDepth = QALMA_DEFAULT_CONTENT_LIMITS.maxJsonDepth;
+  let remainingValues = limits.maxJsonNodes * METADATA_VALUES_PER_NODE;
+  let remainingCharacters = Math.max(
+    QALMA_DEFAULT_CONTENT_LIMITS.maxJsonTextLength,
+    limits.maxJsonTextLength,
+  );
+  const ancestors = new WeakSet<object>();
+
+  function enter(value: object): void {
+    // Siblings may share the same default ProseMirror attributes.
+    if (ancestors.has(value)) {
       throw new RangeError('QALMA JSON document must not contain cycles.');
     }
-
-    visited.add(current.value);
-
-    if (current.depth > limits.maxJsonDepth) {
-      throw new RangeError(
-        `QALMA JSON document exceeds the configured depth limit of ${limits.maxJsonDepth}.`,
-      );
-    }
-
-    for (const value of Object.values(current.value)) {
-      pending.push({ value, depth: current.depth + 1 });
-    }
+    ancestors.add(value);
   }
+
+  function metadata(value: unknown, depth: number): void {
+    if (typeof value === 'string') {
+      remainingCharacters -= value.length;
+    }
+    if (
+      --remainingValues < 0 ||
+      remainingCharacters < 0 ||
+      depth > maxMetadataDepth
+    ) {
+      throw new RangeError('QALMA JSON metadata exceeds the safety limit.');
+    }
+    if (typeof value !== 'object' || value === null) {
+      return;
+    }
+    enter(value);
+    if (Array.isArray(value)) {
+      if (value.length > remainingValues) {
+        throw new RangeError('QALMA JSON metadata exceeds the safety limit.');
+      }
+      for (const child of value) {
+        metadata(child, depth + 1);
+      }
+    } else {
+      for (const key in value) {
+        if (Object.prototype.hasOwnProperty.call(value, key)) {
+          remainingCharacters -= key.length;
+          metadata((value as Record<string, unknown>)[key], depth + 1);
+        }
+      }
+    }
+    ancestors.delete(value);
+  }
+
+  function visit(node: QalmaDocument, depth: number): void {
+    if (!node || typeof node !== 'object' || Array.isArray(node)) {
+      throw new RangeError('Invalid QALMA document node.');
+    }
+    enter(node);
+    const text =
+      node.type === 'text' && typeof node.text === 'string'
+        ? node.text
+        : undefined;
+    count(
+      depth,
+      Array.isArray(node.marks) ? node.marks.length : 0,
+      text?.length ?? 0,
+    );
+    for (const key in node) {
+      if (!Object.prototype.hasOwnProperty.call(node, key)) {
+        continue;
+      }
+      if (key === 'content' && Array.isArray(node.content)) {
+        for (const child of node.content) {
+          visit(child, depth + 1);
+        }
+      } else if (key !== 'text' || text === undefined) {
+        remainingCharacters -= key.length;
+        metadata(node[key], 1);
+      }
+    }
+    ancestors.delete(node);
+  }
+
+  visit(document, 1);
 }
 
 function assertProseMirrorDocumentWithinLimits(
   document: ProseMirrorNode,
   limits: Readonly<QalmaContentLimits>,
 ): void {
-  const pending: Array<{ node: ProseMirrorNode; depth: number }> = [
-    { node: document, depth: 1 },
-  ];
-  let nodeCount = 0;
-  let textLength = 0;
+  const count = createDocumentCounter(limits);
+  const pending = [{ node: document, depth: 1 }];
 
   while (pending.length > 0) {
     const current = pending.pop();
@@ -679,32 +742,11 @@ function assertProseMirrorDocumentWithinLimits(
       continue;
     }
 
-    nodeCount += 1 + current.node.marks.length;
-    textLength += current.node.isText ? (current.node.text?.length ?? 0) : 0;
+    const { node, depth } = current;
+    count(depth, node.marks.length, node.text?.length ?? 0);
 
-    if (nodeCount > limits.maxJsonNodes) {
-      throw new RangeError(
-        `QALMA document exceeds the configured limit of ${limits.maxJsonNodes} nodes and marks.`,
-      );
-    }
-
-    if (current.depth > limits.maxJsonDepth) {
-      throw new RangeError(
-        `QALMA document exceeds the configured depth limit of ${limits.maxJsonDepth}.`,
-      );
-    }
-
-    if (textLength > limits.maxJsonTextLength) {
-      throw new RangeError(
-        `QALMA document exceeds the configured text limit of ${limits.maxJsonTextLength} characters.`,
-      );
-    }
-
-    for (let index = 0; index < current.node.childCount; index += 1) {
-      pending.push({
-        node: current.node.child(index),
-        depth: current.depth + 1,
-      });
+    for (let index = 0; index < node.childCount; index += 1) {
+      pending.push({ node: node.child(index), depth: depth + 1 });
     }
   }
 }

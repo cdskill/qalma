@@ -36,20 +36,86 @@ export const PasteRulesPlugin = /* @__PURE__ */ createConfigurableQalmaPlugin(
   },
 );
 
+/** Counts of structured elements replaced during HTML clipboard cleanup. */
+export interface PasteLossDetail {
+  readonly tables: number;
+  readonly images: number;
+}
+
 function createPasteRulesPlugin(
   schema: Schema,
   options: Readonly<PasteRulesPluginOptions>,
 ): ProseMirrorPlugin {
   return new ProseMirrorPlugin({
     props: {
-      handlePaste: (view, event) => {
-        const clipboardData = event.clipboardData;
+      // Clean before ProseMirror builds its slice. Table editing needs that
+      // slice to paste into a cell selection, regardless of plugin order.
+      transformPastedHTML: (html, view) => {
+        if (!options.cleanHtml) {
+          return html;
+        }
 
-        if (!clipboardData) {
+        const { container, losses } = cleanPastedHtml(html, schema, options);
+        if (losses.images || losses.tables) {
+          view.dom.dispatchEvent(
+            new CustomEvent<PasteLossDetail>('qalma-paste-loss', {
+              bubbles: true,
+              detail: losses,
+            }),
+          );
+        }
+
+        return container.innerHTML;
+      },
+      handlePaste: (view, event, slice, forcedPlain) => {
+        const data = event.clipboardData;
+        if (
+          !data ||
+          forcedPlain ||
+          view.state.selection.$from.parent.type.spec.code
+        ) {
           return false;
         }
 
-        const html = createPasteHtml(clipboardData, schema, options);
+        const text = data.getData('text/plain');
+        const hasHtml = Boolean(data.getData('text/html'));
+        if (hasHtml && !options.cleanHtml) {
+          return false;
+        }
+        // A rejected image with no alternative text must not erase a selection.
+        if (hasHtml && !slice.size) {
+          return true;
+        }
+
+        if (!schema.marks['link']) {
+          return false;
+        }
+
+        let html: string | null = null;
+        if (hasHtml) {
+          const href = getClipboardHref(data, options);
+          if (!href) {
+            return false;
+          }
+
+          let structured = false;
+          slice.content.descendants((node) => {
+            if (
+              node.type === schema.nodes['table'] ||
+              node.type === schema.nodes['image'] ||
+              schema.marks['link'].isInSet(node.marks)
+            ) {
+              structured = true;
+            }
+            return !structured;
+          });
+          const visible = slice.content.textBetween(0, slice.content.size, ' ');
+          if (!structured && normalizeText(visible) === normalizeText(text)) {
+            html = createLinkedTextHtml(text, href);
+          }
+        } else if (options.autolink) {
+          html = createAutolinkHtml(text, options);
+        }
 
         if (!html) {
           return false;
@@ -57,180 +123,153 @@ function createPasteRulesPlugin(
 
         const container = document.createElement('div');
         container.innerHTML = html;
-
-        event.preventDefault();
+        const linked = ProseMirrorDOMParser.fromSchema(schema).parseSlice(
+          container,
+          {
+            preserveWhitespace: true,
+          },
+        );
         view.dispatch(
           view.state.tr
-            .replaceSelection(
-              ProseMirrorDOMParser.fromSchema(view.state.schema).parseSlice(
-                container,
-                { preserveWhitespace: true },
-              ),
-            )
+            .replaceSelection(linked)
+            .setMeta('paste', true)
+            .setMeta('uiEvent', 'paste')
             .scrollIntoView(),
         );
-
         return true;
       },
     },
   });
 }
 
-function createPasteHtml(
-  clipboardData: DataTransfer,
-  schema: Schema,
-  options: Readonly<PasteRulesPluginOptions>,
-): string | null {
-  const html = clipboardData.getData('text/html');
-  const text = clipboardData.getData('text/plain');
-
-  if (html && !options.cleanHtml) {
-    return null;
-  }
-
-  if (html) {
-    const cleanedHtml = cleanPastedHtml(html, options);
-    const clipboardHref = getClipboardHref(clipboardData, options);
-
-    if (
-      schema.marks['link'] &&
-      clipboardHref &&
-      !hasAnchor(cleanedHtml) &&
-      hasEquivalentText(cleanedHtml, text)
-    ) {
-      return createLinkedTextHtml(text, clipboardHref);
-    }
-
-    return cleanedHtml;
-  }
-
-  if (!options.autolink || !schema.marks['link']) {
-    return null;
-  }
-
-  return createAutolinkHtml(text, options);
-}
-
 function cleanPastedHtml(
   html: string,
+  schema: Schema,
   options: Readonly<PasteRulesPluginOptions>,
-): string {
-  const source = document.implementation.createHTMLDocument('');
-  const target = document.createElement('div');
-
-  source.body.innerHTML = html;
-
-  for (const child of Array.from(source.body.childNodes)) {
-    appendCleanNode(target, child, options);
-  }
-
-  return target.innerHTML;
-}
-
-function appendCleanNode(
-  parent: Node,
-  source: Node,
-  options: Readonly<PasteRulesPluginOptions>,
-): void {
-  const cleanNode = createCleanNode(source, options);
-
-  if (cleanNode) {
-    parent.appendChild(cleanNode);
-  }
-}
-
-function createCleanNode(
-  source: Node,
-  options: Readonly<PasteRulesPluginOptions>,
-): Node | null {
-  if (source.nodeType === Node.TEXT_NODE) {
-    return document.createTextNode(source.textContent ?? '');
-  }
-
-  if (!(source instanceof HTMLElement)) {
-    return null;
-  }
-
-  const tagName = source.tagName.toLowerCase();
-
-  if (tagName === 'script' || tagName === 'style') {
-    return null;
-  }
-
-  if (tagName === 'br') {
-    return document.createElement('br');
-  }
-
-  if (tagName === 'a') {
-    return createCleanLink(source, options);
-  }
-
-  if (shouldUnwrapElement(tagName)) {
-    return createCleanFragment(source, options);
-  }
-
-  if (!isAllowedElement(tagName)) {
-    return createCleanFragment(source, options);
-  }
-
-  const element = document.createElement(tagName);
-
-  for (const child of Array.from(source.childNodes)) {
-    appendCleanNode(element, child, options);
-  }
-
-  return element;
-}
-
-function createCleanLink(
-  source: HTMLElement,
-  options: Readonly<PasteRulesPluginOptions>,
-): Node {
-  const href = normalizeHref(source.getAttribute('href') ?? '', options);
-
-  if (!href) {
-    return createCleanFragment(source, options);
-  }
-
-  const link = document.createElement('a');
-  link.setAttribute('href', href);
-
-  for (const child of Array.from(source.childNodes)) {
-    appendCleanNode(link, child, options);
-  }
-
-  if (!link.textContent) {
-    link.textContent = href;
-  }
-
-  return link;
-}
-
-function createCleanFragment(
-  source: HTMLElement,
-  options: Readonly<PasteRulesPluginOptions>,
-): DocumentFragment {
-  const fragment = document.createDocumentFragment();
-
-  for (const child of Array.from(source.childNodes)) {
-    appendCleanNode(fragment, child, options);
-  }
-
-  return fragment;
-}
-
-function shouldUnwrapElement(tagName: string): boolean {
-  return (
-    tagName === 'html' ||
-    tagName === 'body' ||
-    tagName === 'span' ||
-    tagName === 'font'
+) {
+  // Detached documents keep discarded image sources from fetching resources.
+  const doc = document.implementation.createHTMLDocument('');
+  // A body would discard orphan rows and cells copied from spreadsheets.
+  const template = doc.createElement('template');
+  template.innerHTML = html;
+  const fragment = template.content;
+  const first = Array.from(fragment.children).find(
+    (element) => !element.matches('meta, style, link'),
   );
+  if (first?.matches('thead, tbody, tfoot, tr, td, th')) {
+    const table = doc.createElement('table');
+    const target = first.matches('td, th') ? table.insertRow() : table;
+    target.append(fragment);
+    fragment.append(table);
+  }
+  const container = doc.createElement('div');
+  const losses = { images: 0, tables: 0 };
+  const hasTables = Boolean(schema.nodes['table']);
+
+  function appendChildren(
+    parent: HTMLElement,
+    source: HTMLElement | DocumentFragment,
+  ) {
+    for (const child of Array.from(source.childNodes)) {
+      if (child.nodeType === Node.TEXT_NODE) {
+        parent.append(child.textContent ?? '');
+      } else if (child instanceof HTMLElement) {
+        appendElement(parent, child);
+      }
+    }
+  }
+
+  function appendElement(parent: HTMLElement, source: HTMLElement) {
+    const tag = source.localName;
+    if (tag === 'script' || tag === 'style') {
+      return;
+    }
+
+    if (tag === 'img') {
+      const image = doc.createElement('img');
+      for (const name of ['src', 'alt', 'title']) {
+        const value = source.getAttribute(name);
+        if (value !== null) {
+          image.setAttribute(name, value);
+        }
+      }
+      // Apply the configured ImagePlugin URL policy, including relative URLs.
+      const wrapper = doc.createElement('div');
+      wrapper.append(image);
+      if (
+        schema.nodes['image'] &&
+        ProseMirrorDOMParser.fromSchema(schema).parseSlice(wrapper).content
+          .firstChild?.type === schema.nodes['image']
+      ) {
+        parent.append(image);
+      } else {
+        losses.images++;
+        parent.append(source.getAttribute('alt') ?? '');
+      }
+      return;
+    }
+
+    if (tag === 'a') {
+      const href = normalizeHref(source.getAttribute('href') ?? '', options);
+      if (!href) {
+        appendChildren(parent, source);
+        return;
+      }
+      const link = doc.createElement('a');
+      link.setAttribute('href', href);
+      appendChildren(link, source);
+      if (!link.textContent && !link.querySelector('img')) {
+        link.textContent = href;
+      }
+      parent.append(link);
+      return;
+    }
+
+    if (!hasTables && tag === 'table') {
+      losses.tables++;
+    }
+    if (!hasTables && tag === 'tr') {
+      const row = doc.createElement('div');
+      appendChildren(row, source);
+      parent.append(row);
+      return;
+    }
+    if (
+      !hasTables &&
+      (tag === 'td' || tag === 'th') &&
+      source.previousElementSibling
+    ) {
+      parent.append(' | ');
+    }
+    const tableElement =
+      hasTables &&
+      ['table', 'thead', 'tbody', 'tfoot', 'tr', 'td', 'th'].includes(tag);
+    if (!tableElement && !isAllowedElement(tag)) {
+      appendChildren(parent, source);
+      return;
+    }
+
+    const element = doc.createElement(tag);
+    if (tag === 'td' || tag === 'th') {
+      for (const name of ['colspan', 'rowspan']) {
+        const value = source.getAttribute(name);
+        if (value && /^[1-9]\d{0,2}$/.test(value)) {
+          element.setAttribute(name, value);
+        }
+      }
+    }
+    appendChildren(element, source);
+    parent.append(element);
+  }
+
+  appendChildren(container, fragment);
+  return { container, losses };
 }
 
 function isAllowedElement(tagName: string): boolean {
   return [
     'blockquote',
+    'br',
     'code',
     'del',
     'em',
@@ -254,20 +293,6 @@ function isAllowedElement(tagName: string): boolean {
     'u',
     'ul',
   ].includes(tagName);
-}
-
-function hasAnchor(html: string): boolean {
-  const container = document.createElement('div');
-  container.innerHTML = html;
-
-  return Boolean(container.querySelector('a[href]'));
-}
-
-function hasEquivalentText(html: string, text: string): boolean {
-  const container = document.createElement('div');
-  container.innerHTML = html;
-
-  return normalizeText(container.textContent) === normalizeText(text);
 }
 
 function normalizeText(value: string | null): string {
