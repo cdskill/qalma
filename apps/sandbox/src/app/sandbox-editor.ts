@@ -48,6 +48,7 @@ import {
   TrailingParagraphPlugin,
   UniqueIdPlugin,
 } from '@qalma/editor';
+import { TablePlugin } from '@qalma/editor/table';
 import {
   LinkPopoverController,
   QalmaLinkPopover,
@@ -266,6 +267,7 @@ export class SandboxEditor {
       }),
       SlashCommandPlugin,
       PasteRulesPlugin,
+      TablePlugin.configure({ resizable: false }),
       ListsPlugin,
       TaskListPlugin,
       BlockquotePlugin,

@@ -35,6 +35,41 @@ test('autolinks plain text URLs on paste', async ({ page }) => {
   );
 });
 
+test('preserves pasted cells and images through undo and redo', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const editor = page.locator('.ProseMirror');
+  await editor.click();
+  await page.keyboard.press('ControlOrMeta+a');
+  await editor.evaluate((element, src) => {
+    const data = new DataTransfer();
+    data.setData('text/plain', 'A\tB\nC\tD');
+    data.setData(
+      'text/html',
+      '<table><tr><td>A</td><td>B</td></tr>' +
+        '<tr><td>C</td><td>D</td></tr></table>' +
+        `<p>Before<img src="${src}" alt="Pasted logo" onerror="bad()">After</p>`,
+    );
+    const event = new Event('paste', { bubbles: true, cancelable: true });
+    Object.defineProperty(event, 'clipboardData', { value: data });
+    element.dispatchEvent(event);
+  }, exampleImageSrc);
+
+  const cells = editor.locator('td');
+  const image = editor.getByRole('img', { name: 'Pasted logo' });
+  await expect(cells).toHaveText(['A', 'B', 'C', 'D']);
+  await expect(image).toHaveAttribute('src', exampleImageSrc);
+  await expect(serializedHtml(page)).not.toContainText('onerror');
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect(cells).toHaveCount(0);
+  await expect(image).toHaveCount(0);
+  await page.keyboard.press('ControlOrMeta+Shift+z');
+  await expect(cells).toHaveText(['A', 'B', 'C', 'D']);
+  await expect(image).toHaveAttribute('src', exampleImageSrc);
+  await expect(editor).toBeFocused();
+});
+
 test('cleans pasted HTML links', async ({ page }) => {
   await page.goto('/');
 

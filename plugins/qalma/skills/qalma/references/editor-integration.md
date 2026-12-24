@@ -62,7 +62,8 @@ Markdown export is built in; Markdown import requires `MarkdownPlugin` from the
 optional `@qalma/editor/markdown` entrypoint. Set `schemaVersion` and a complete
 one-version-at-a-time `migrations` chain when the persisted schema evolves.
 Use `contentLimits` to set product-appropriate ceilings for HTML, Markdown,
-JSON values/depth/text, and the live ProseMirror document.
+document nodes including marks, node depth (root is 1), and text node length
+in UTF-16 units. JSON metadata has separate bounds on import, export and migration.
 
 ## Security Boundary
 
@@ -179,6 +180,11 @@ Select only the capabilities the user needs. Common public plugins include:
   `PlaceholderPlugin`, `SelectionPlugin`, `SlashCommandPlugin`,
   `DragHandlePlugin`, `TextAlignPlugin`, `CharacterCountPlugin`,
   `FileHandlerPlugin`, `FindReplacePlugin`, `UniqueIdPlugin`.
+
+For HTML clipboard cleanup, pair `PasteRulesPlugin` with `TablePlugin` and
+`ImagePlugin` to preserve supported tables and images. Listen for bubbling
+`qalma-paste-loss` events with `PasteLossDetail` to present counts of flattened
+tables and omitted images. File uploads remain application-owned.
 
 If the exact options or commands matter, inspect the installed package types or
 the current docs before coding.

@@ -1,11 +1,19 @@
+import { TablePlugin } from '@qalma/editor/table';
 import {
+  BoldPlugin,
+  ImagePlugin,
+  HistoryPlugin,
   ColorPlugin,
   LINK_PLUGIN_DEFAULT_OPTIONS,
   LinkPlugin,
   PASTE_RULES_PLUGIN_DEFAULT_OPTIONS,
   PasteRulesPlugin,
 } from '../../index';
-import { mountEditor, pasteClipboard } from '../../../testing/editor-test-utils';
+import {
+  mountEditor,
+  pasteClipboard,
+  selectEditorRange,
+} from '../../../testing/editor-test-utils';
 
 describe('PasteRulesPlugin', () => {
   it('autolinks plain text URLs when the link mark is available', () => {
@@ -90,6 +98,147 @@ describe('PasteRulesPlugin', () => {
       expect(textMounted.editor.html()).toBe('<p>https://angular.dev</p>');
     } finally {
       textMounted.unmount();
+    }
+  });
+
+  // Reduced and anonymized clipboard structures. See testing/paste-samples.md.
+  it.each([
+    [
+      'Word',
+      '<table class="MsoTableGrid"><tr><td><p class="MsoNormal">A<o:p></o:p></p></td><td><p class="MsoNormal">B</p></td></tr></table>',
+    ],
+    [
+      'Google Docs',
+      '<b id="docs-internal-guid-example" style="font-weight: normal"><div dir="ltr"><table><colgroup><col width="150"><col width="150"></colgroup><tbody><tr><td><p dir="ltr"><span>A</span></p></td><td><p dir="ltr"><span>B</span></p></td></tr></tbody></table></div></b>',
+    ],
+    [
+      'Excel',
+      '<html><head><style>.xl65{font-weight:700}</style></head><body><table border="0"><!--StartFragment--><col span="2"><tr height="20"><td class="xl65">A</td><td class="xl65">B</td></tr><!--EndFragment--></table></body></html>',
+    ],
+  ])('keeps the cells from %s without importing presentation', (_, html) => {
+    const { editor, unmount } = mountEditor({
+      plugins: [PasteRulesPlugin, TablePlugin, BoldPlugin],
+    });
+    try {
+      pasteClipboard(editor, { text: 'A\tB', html });
+      expect(editor.html()).toBe(
+        '<table><tbody><tr><td><p>A</p></td><td><p>B</p></td></tr></tbody></table>',
+      );
+    } finally {
+      unmount();
+    }
+  });
+
+  it('keeps standalone clipboard rows when pasting into an existing cell', () => {
+    const { editor, host, unmount } = mountEditor({
+      plugins: [PasteRulesPlugin, TablePlugin],
+      content: '<table><tr><td>Before</td><td>After</td></tr></table>',
+    });
+    try {
+      selectEditorRange(editor, 4, 4);
+      pasteClipboard(editor, {
+        html: '<meta charset="utf-8"><tr><td>A</td><td>B</td></tr>',
+        text: 'A\tB',
+      });
+      expect(host.querySelectorAll('table')).toHaveLength(1);
+      expect(editor.html()).toBe(
+        '<table><tbody><tr><td><p>A</p></td><td><p>B</p></td></tr></tbody></table>',
+      );
+    } finally {
+      unmount();
+    }
+  });
+
+  it('uses the schema for images and preserves safe merged header cells through history', () => {
+    const { editor, host, unmount } = mountEditor({
+      plugins: [
+        TablePlugin,
+        PasteRulesPlugin,
+        ImagePlugin,
+        LinkPlugin,
+        HistoryPlugin,
+      ],
+    });
+    try {
+      const losses: unknown[] = [];
+      host.addEventListener('qalma-paste-loss', (event) =>
+        losses.push((event as CustomEvent).detail),
+      );
+      pasteClipboard(editor, {
+        html: '<table onclick="bad()"><thead><tr><th colspan="2" style="color:red">AB</th></tr></thead><tbody><tr><td rowspan="-5" colspan="1e9"><a href="/page"><img src="/safe.png" alt="Photo" title="First" onerror="bad()" srcset="/other.png"></a></td><td>D</td></tr></tbody></table>',
+        text: 'AB D',
+        uriList: 'https://example.com',
+      });
+      const saved = editor.html();
+      expect(saved).toContain('<th colspan="2"><p>AB</p></th>');
+      expect(saved).toContain(
+        '<img src="/safe.png" alt="Photo" title="First">',
+      );
+      expect(saved).not.toMatch(
+        /onclick|onerror|srcset|bad|style|1e9|rowspan|example.com/,
+      );
+      expect(losses).toEqual([]);
+      expect(editor.execute('undo')).toBe(true);
+      expect(editor.html()).toBe('<p></p>');
+      expect(editor.execute('redo')).toBe(true);
+      expect(editor.html()).toBe(saved);
+    } finally {
+      unmount();
+    }
+  });
+
+  it('keeps row and cell boundaries and alt text when schema plugins are missing', () => {
+    const { editor, host, unmount } = mountEditor({
+      plugins: [PasteRulesPlugin],
+    });
+    try {
+      const losses: unknown[] = [];
+      host.addEventListener('qalma-paste-loss', (event) =>
+        losses.push((event as CustomEvent).detail),
+      );
+      pasteClipboard(editor, {
+        html: '<table><tr><td>A</td><td>B</td></tr><tr><td>C</td><td><img src="/d.png" alt="D"></td></tr></table>',
+        text: 'ABCD',
+      });
+      expect(editor.html()).toBe('<p>A | B</p><p>C | D</p>');
+      expect(losses).toEqual([{ tables: 1, images: 1 }]);
+    } finally {
+      unmount();
+    }
+  });
+
+  it('honors configured image policies and never replaces an active selection with an empty paste', () => {
+    const { editor, host, unmount } = mountEditor({
+      content: '<p>Keep</p>',
+      plugins: [
+        PasteRulesPlugin,
+        ImagePlugin.configure({
+          allowRelativeImages: false,
+          allowedProtocols: ['https'],
+        }),
+      ],
+    });
+    try {
+      const losses: unknown[] = [];
+      host.addEventListener('qalma-paste-loss', (event) =>
+        losses.push((event as CustomEvent).detail),
+      );
+      selectEditorRange(editor, 1, 5);
+      pasteClipboard(editor, {
+        text: '',
+        html: '<img src="javascript:bad()"><img src="/bad"><img src="http://example.org/bad">',
+      });
+      expect(editor.html()).toBe('<p>Keep</p>');
+      expect(losses).toEqual([{ tables: 0, images: 3 }]);
+      pasteClipboard(editor, {
+        text: '',
+        html: '<img src="https://example.org/ok" alt="Good">',
+      });
+      expect(editor.html()).toBe(
+        '<p><img src="https://example.org/ok" alt="Good"></p>',
+      );
+    } finally {
+      unmount();
     }
   });
 

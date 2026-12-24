@@ -341,3 +341,20 @@ qalma-content .ProseMirror .sandbox-code-block .hljs-type {
 qalma-content .ProseMirror .sandbox-code-block .hljs-variable {
   color: #0369a1;
 }
+
+qalma-content .ProseMirror table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+qalma-content .ProseMirror :is(td, th) {
+  border: 1px solid var(--border);
+  padding: 0.4rem 0.6rem;
+  overflow-wrap: anywhere;
+  vertical-align: top;
+}
+
+qalma-content .ProseMirror :is(th, .selectedCell) {
+  background: var(--secondary);
+}

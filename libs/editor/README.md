@@ -87,7 +87,10 @@ accepts the list of `QalmaPlugin`s that define the schema, commands, and
 behavior available to the editor. Set `schemaVersion` and `migrations` when
 persisted documents must evolve across schema changes. Use
 `options.contentLimits` to lower the default HTML/Markdown length and JSON/live
-document node, depth, and text ceilings for short-form products.
+document node, depth, and text ceilings for short-form products. Both paths
+count the root, descendants and marks, measure depth from one at the root,
+and count UTF-16 code units in text nodes. JSON metadata has separate bounds
+on import, export and migration.
 
 ### Serializing content
 
@@ -188,13 +191,19 @@ main-entrypoint bundles.
 | `ClearFormattingPlugin`                                                               | `clearFormatting`                                                                                                          |
 | `HardBreakPlugin`                                                                     | `insertHardBreak`                                                                                                          |
 | `HistoryPlugin`                                                                       | `undo`, `redo` (`Mod-z`, `Shift-Mod-z`, `Mod-y`)                                                                           |
-| `PasteRulesPlugin`                                                                    | normalizes pasted content                                                                                                  |
+| `PasteRulesPlugin`                                                                    | cleans HTML, preserves supported tables and images, reports replacements via `qalma-paste-loss`                              |
 | `PlaceholderPlugin`                                                                   | shows placeholder text in an empty document                                                                                |
 | `TrailingParagraphPlugin`                                                             | keeps a trailing empty paragraph at the end of the document                                                                |
 | `CharacterCountPlugin`                                                                | None (`query('characterCount')`; optional hard limit)                                                                      |
 | `FileHandlerPlugin`                                                                   | None (typed paste/drop file callbacks)                                                                                     |
 | `FindReplacePlugin`                                                                   | `setFindQuery`, `findNext`, `findPrevious`, `replaceCurrent`, `replaceAll`, `clearFind`                                    |
 | `UniqueIdPlugin`                                                                      | None (`query('uniqueId')`; stable configured-node IDs)                                                                     |
+
+With HTML cleanup enabled, add `TablePlugin` from `@qalma/editor/table` to
+preserve tables and `ImagePlugin` for images. Without those plugins, cells
+are separated as text and images fall back to alt text. The bubbling
+`qalma-paste-loss` event carries `PasteLossDetail` with `tables` and `images`
+counts, including images rejected by the configured URL policy.
 
 Read each plugin's source under `src/lib/plugins` for configuration options
 (e.g. `HeadingsPlugin.configure({ levels: [1, 2, 3] })`,
