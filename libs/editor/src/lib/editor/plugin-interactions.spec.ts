@@ -89,6 +89,23 @@ describe('plugin interaction types', () => {
     createQalmaEditor({ plugins: [] }).execute('toggleBold');
   });
 
+  it('ignores absent registries on plugins declared with satisfies', () => {
+    const engineOnly = {
+      key: 'engineOnly',
+      prosemirrorPlugins: () => [],
+    } satisfies QalmaPlugin;
+    const editor = createQalmaEditor({ plugins: [LinkPlugin, engineOnly] });
+
+    editor.execute('setLink', '/docs');
+    expectTypeOf(editor.query('link')).toEqualTypeOf<LinkState | null>();
+    // @ts-expect-error a plugin without commands cannot widen link inputs
+    editor.execute('setLink', { href: 42 });
+    // @ts-expect-error no other command was installed
+    editor.canExecute('notInstalled', true);
+    // @ts-expect-error no other query was installed
+    editor.query('notInstalled');
+  });
+
   it('supports third-party commands and inferred query results', () => {
     const setTicket: QalmaCommandHandler<{ id: number }> = (
       _state,

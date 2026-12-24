@@ -25,7 +25,9 @@ type Calls<Commands> = {
 }[keyof Commands & string];
 
 export type CommandCall<Plugin> = Plugin extends QalmaPlugin
-  ? Calls<ReturnType<NonNullable<Plugin['commands']>>>
+  ? 'commands' extends keyof Plugin
+    ? Calls<ReturnType<NonNullable<Plugin['commands']>>>
+    : never
   : never;
 
 // Narrow object completions to the chosen command. The controller also
@@ -43,7 +45,9 @@ type QueryEntries<Queries> = {
 }[keyof Queries & string];
 
 type Entries<Plugin> = Plugin extends QalmaPlugin
-  ? QueryEntries<ReturnType<NonNullable<Plugin['queries']>>>
+  ? 'queries' extends keyof Plugin
+    ? QueryEntries<ReturnType<NonNullable<Plugin['queries']>>>
+    : never
   : never;
 
 export type QueryResults<Plugin> = {
