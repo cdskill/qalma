@@ -9,6 +9,23 @@ This page mirrors the canonical package changelog at
 `libs/editor/CHANGELOG.md`. It is regenerated from that file on every release —
 do not edit it by hand.
 
+## 2.0.0 (2026-12-30)
+
+### Migration from 1.x
+
+- Inferred controllers check command names, arguments and query results against the installed plugins. Calls that TypeScript accepted in 1.x can now fail to compile. See [#66](https://github.com/cdskill/qalma/pull/66).
+- For a fixed plugin list, keep the inferred controller type. Use `editor.query('link')` to obtain `LinkState | null` and omit the extra argument on toggles such as `editor.execute('toggleBold')`. Declare reusable link values with `satisfies LinkCommandValue` to preserve the literal target.
+- For a toolbar that receives arbitrary names and supplies its own result types, accept a plain `QalmaEditorController` and keep calls such as `editor.query<LinkState>(name)`. Validate values from dynamic controls at runtime.
+- The stored document format is unchanged. Angular 21 and 22 remain supported.
+
+### Command composition
+
+Use `editor.chain().focus().toggleBold().setLink('/docs').run()` to apply both commands to the selection in one edit. A rejected step discards the staged changes. With `HistoryPlugin`, undo reverses the action separately from adjacent typing. Use `execute()` for commands that depend on the live view, plugin state or transaction metadata. See [#67](https://github.com/cdskill/qalma/pull/67).
+
+### Document reliability
+
+Saving and restoring documents now use consistent node, mark, depth and text limits. Supported tables and images survive HTML paste, and `qalma-paste-loss` reports replacements when content falls back to text. See [#65](https://github.com/cdskill/qalma/pull/65).
+
 ## 1.0.1 (2026-12-22)
 
 - Raised the minimum versions of several ProseMirror packages, `marked` and `tslib` to match the versions tested with Qalma. The public API and Angular 21 and 22 support are unchanged.
