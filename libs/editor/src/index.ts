@@ -1,4 +1,5 @@
 export * from './lib/editor/command';
+export type { QalmaCommandChain } from './lib/editor/command-chain';
 export * from './lib/editor/content';
 export * from './lib/editor/editor';
 export * from './lib/editor/qalma-editor-controller';

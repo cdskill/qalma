@@ -1,4 +1,5 @@
 import { Signal, WritableSignal, signal } from '@angular/core';
+import { closeHistory } from 'prosemirror-history';
 import { Node as ProseMirrorNode, Schema } from 'prosemirror-model';
 import { EditorState, Transaction } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
@@ -26,6 +27,11 @@ import {
 } from '../prosemirror/plugins';
 import { createQalmaSchema } from '../prosemirror/schema';
 import { createQalmaState } from '../prosemirror/state';
+import {
+  composeCommands,
+  createCommandChain,
+  QalmaCommandChain,
+} from './command-chain';
 import {
   QALMA_STORED_DOCUMENT_FORMAT,
   QALMA_STORED_DOCUMENT_FORMAT_VERSION,
@@ -101,6 +107,7 @@ export class QalmaEditorController<
   private readonly schemaVersion: number;
   private readonly migrations: ReadonlyMap<number, QalmaDocumentMigration>;
   private editorState?: EditorState;
+  private separateNextEdit = false;
   private editorView?: EditorView;
   private host?: HTMLElement;
   /** Faithful document set via `setJSON` before the view is mounted. */
@@ -171,8 +178,28 @@ export class QalmaEditorController<
     this.editorView?.destroy();
     this.editorView = undefined;
     this.editorState = undefined;
+    this.separateNextEdit = false;
     this.host = undefined;
     this.bumpViewVersion();
+  }
+
+  /** Queue synchronous document commands for a single atomic edit. */
+  chain(): QalmaCommandChain<TPlugins> {
+    return createCommandChain<TPlugins>((actions, focus) => {
+      if (!this.editable() || !this.editorState) return false;
+
+      const transaction = composeCommands(
+        this.editorState,
+        this.commands,
+        actions,
+      );
+      if (!transaction || !this.dispatchTransaction(transaction, true)) {
+        return false;
+      }
+
+      if (focus) this.focus();
+      return true;
+    });
   }
 
   execute<Name extends CommandCall<TPlugins[number]>[0]>(
@@ -288,6 +315,7 @@ export class QalmaEditorController<
     });
     assertProseMirrorDocumentWithinLimits(nextState.doc, this.contentLimits);
     this.editorState = nextState;
+    this.separateNextEdit = false;
     this.editorView.updateState(nextState);
     this.syncHtmlFromEditorState();
     this.bumpViewVersion();
@@ -318,6 +346,7 @@ export class QalmaEditorController<
       return;
     }
 
+    this.separateNextEdit = false;
     this.editorState = createQalmaState({
       doc,
       plugins: this.plugins,
@@ -455,15 +484,23 @@ export class QalmaEditorController<
     }
   }
 
-  private dispatchTransaction(transaction: Transaction): void {
-    if (!this.editorState) {
-      return;
-    }
+  private dispatchTransaction(
+    transaction: Transaction,
+    chained = false,
+  ): boolean {
+    if (!this.editorState) return false;
 
     const previousDoc = this.editorState.doc;
-    const nextState = this.editorState.apply(transaction);
+    // Delimit both sides of the action, even for adjacent rapid typing.
+    if (transaction.docChanged && (chained || this.separateNextEdit)) {
+      closeHistory(transaction);
+    }
+    const { state: nextState, transactions } =
+      this.editorState.applyTransaction(transaction);
+    if (!transactions.length) return false;
 
     assertProseMirrorDocumentWithinLimits(nextState.doc, this.contentLimits);
+    if (transaction.docChanged) this.separateNextEdit = chained;
     this.editorState = nextState;
     this.editorView?.updateState(nextState);
 
@@ -472,6 +509,7 @@ export class QalmaEditorController<
     }
 
     this.bumpViewVersion();
+    return true;
   }
 
   private currentDoc(): ProseMirrorNode {

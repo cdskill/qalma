@@ -113,6 +113,7 @@ import '@qalma/kit/headless';
       <button [disabled]="!editor.canExecute('insertTable', { rows: 2 })">
         {{ editor.query('isInTable') }}
       </button>
+      <button (click)="editor.chain().focus().toggleBold().setLink('/docs').run()">Apply</button>
       <qalma-content />
     </qalma-editor>
   \`,
@@ -152,7 +153,9 @@ export class InvalidInteractions {
     join(fixtureRoot, 'invalid.html'),
     `<button (click)="editor.execute('setLink', { href: 42 })"></button>
 <button [disabled]="!editor.canExecute('insertTable')"></button>
-{{ editor.query('link')?.missingProperty }}`,
+{{ editor.query('link')?.missingProperty }}
+<button (click)="editor.chain().setLink({ href: 42 }).run()"></button>
+<button (click)="editor.chain().toggleBold().run()"></button>`,
   );
   const invalid = spawnSync(
     join(fixtureRoot, 'node_modules/.bin/ngc'),
@@ -167,6 +170,8 @@ export class InvalidInteractions {
     [1, 2769],
     [2, 2769],
     [3, 2339],
+    [4, 2322],
+    [5, 2339],
   ]) {
     if (
       invalid.status !== 1 ||

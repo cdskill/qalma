@@ -300,7 +300,9 @@ function resolveLinkSelectionRange(
     return hasLinkBetween(state, mark, value.from, value.to) ? value : null;
   }
 
-  if (isLinkElementTarget(value) && view) {
+  if (isLinkElementTarget(value)) {
+    if (!view) return null;
+
     const position = getElementDocumentPosition(view, value.element);
 
     if (position === null) {

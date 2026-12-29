@@ -49,14 +49,13 @@ function pickHeading1() {
 }
 ```
 
-Inline commands should stay at the slash position instead of splitting the
-block:
+For inline code, remove the trigger and toggle the mark in one edit. If the
+command is unavailable, the user keeps the typed trigger and can try another
+option.
 
 ```typescript
 function pickInlineCode() {
-  if (editor.execute('deleteSlashCommand')) {
-    editor.execute('toggleInlineCode');
-  }
+  return editor.chain().focus().deleteSlashCommand().toggleInlineCode().run();
 }
 ```
 

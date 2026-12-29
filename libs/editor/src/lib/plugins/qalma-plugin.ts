@@ -60,12 +60,13 @@ export interface ConfigurableQalmaPlugin<
 // is marked side-effect-free. Always prefix plugin/kit factory exports with
 // the Rollup/Terser pure-call annotation before `createQalmaPlugin(...)`
 // so editors that don't import a plugin don't pay for its code.
+// Infer registries from the definition alone, even inside a plugins array.
 export function createQalmaPlugin<
   TCommands extends Commands = Record<never, never>,
   TQueries extends Queries = Record<never, never>,
 >(
   plugin: QalmaPlugin<TCommands, TQueries> & QalmaPlugin,
-): QalmaPlugin<TCommands, TQueries> {
+): QalmaPlugin<NoInfer<TCommands>, NoInfer<TQueries>> {
   return plugin;
 }
 

@@ -49,6 +49,13 @@ Common controller members:
 - `html()` is a signal with the serialized HTML.
 - `editable()` reports whether editing is enabled.
 - `execute(command, value?)` runs a command.
+- `chain().focus().toggleBold().setLink('/docs').run()` queues one atomic
+  document edit. Focus is optional and deferred until success. With
+  `HistoryPlugin`, a document edit undoes in one step. Use `.command(name, value)`
+  on a plain controller or for dynamic names. Check the boolean from `run()`.
+  Use synchronous commands that rely only on document state and dispatch at
+  most one transaction without metadata. Keep undo, redo and operations that
+  need plugin state or a live view on `execute()`.
 - `canExecute(command, value?)` checks whether a command can currently run.
 - `isCommandActive(command)` reports toggle state for UI.
 - `query(name)` infers the registered result type and returns null when unavailable.
