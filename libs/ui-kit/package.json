@@ -1,6 +1,6 @@
 {
   "name": "@qalma/kit",
-  "version": "1.0.1",
+  "version": "2.0.0",
   "description": "Tailwind-first, themeable UI components for the Qalma editor.",
   "license": "MIT",
   "sideEffects": false,

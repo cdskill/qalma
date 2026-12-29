@@ -1,3 +1,7 @@
+## 2.0.0 (2026-12-30)
+
+The package follows the editor's 2.0.0 release. Component APIs are unchanged. Applications using inferred editor controllers should follow the [editor migration notes](https://github.com/cdskill/qalma/releases/tag/v2.0.0).
+
 ## 1.0.1 (2026-12-22)
 
 - Updated `tailwind-merge` to `^3.7.3` and `tslib` to `^2.9.1` while keeping the existing Angular and Ng Icons peer ranges. See [#60](https://github.com/cdskill/qalma/pull/60).

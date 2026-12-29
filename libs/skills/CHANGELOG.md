@@ -1,3 +1,7 @@
+## 2.0.0 (2026-12-30)
+
+Updated integration guidance for typed commands and queries, atomic command chains, clipboard fallback events and document limits. The CLI is unchanged.
+
 ## 1.0.1 (2026-12-22)
 
 - Aligned the package version with `@qalma/editor` and `@qalma/kit`. The CLI and bundled skills are unchanged.
