@@ -68,6 +68,7 @@ Builds a `QalmaEditorController`, the headless API your components bind to:
 | `html: Signal<string>`          | Serialized HTML of the current document, kept in sync with every edit. |
 | `editable: Signal<boolean>`     | Whether the document can be edited.                                    |
 | `execute(command, value?)`      | Runs a registered command, e.g. `editor.execute('toggleBold')`.        |
+| `chain()`                       | Queues synchronous document commands for one atomic edit.              |
 | `canExecute(command, value?)`   | Whether a command would currently succeed.                             |
 | `isCommandActive(command)`      | Whether a toggleable command is active for the current selection.      |
 | `query(name)`                   | Reads plugin-provided state, e.g. the link or image under the cursor.  |
@@ -110,6 +111,22 @@ Angular checks direct controller calls with `strictTemplates`. Projected
 A plain `QalmaEditorController` or `readonly QalmaPlugin[]` also keeps the
 dynamic API. Custom plugins can declare the caller's value with
 `QalmaCommandHandler<Input>` and must validate the received value at runtime.
+
+### Atomic edits
+
+With `BoldPlugin`, `LinkPlugin` and `HistoryPlugin`, apply both changes to the
+current selection and undo them in one step.
+
+```ts
+const applied = editor.chain().focus().toggleBold().setLink('/docs').run();
+```
+
+Only `run()` commits the edit. A rejected step returns `false` and discards
+the pending changes. Focus is opt-in and happens after success. Use
+`.command(name, value)` for dynamic commands. Chained commands run without a
+live view or plugin state and may dispatch at most one transaction without
+metadata. Use `execute()` for history operations and plugin-specific actions
+such as find and replace.
 
 ### Serializing content
 

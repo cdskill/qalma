@@ -180,26 +180,35 @@ export class SandboxSlashCommandController {
   }
 
   insert(option: QalmaSlashCommandOption): void {
+    if (option.placement === 'inline') {
+      const applied = this.editor
+        .chain()
+        .focus()
+        .command('deleteSlashCommand')
+        .command(option.command, option.value)
+        .run();
+      if (applied) this.hide();
+      return;
+    }
+
     if (!this.editor.execute('deleteSlashCommand')) {
       return;
     }
 
-    if (option.placement !== 'inline') {
-      // Notion/Plate-style: the block renders on its own new line instead of
-      // transforming the line the trigger was typed on. Empty blocks transform
-      // in place (no split) to avoid leaving a stray blank line.
-      if (this.isInList()) {
-        // Keep the current item; split off a fresh one and lift it out of the list.
-        this.editor.execute('splitListItem');
+    // Notion/Plate-style: the block renders on its own new line instead of
+    // transforming the line the trigger was typed on. Empty blocks transform
+    // in place (no split) to avoid leaving a stray blank line.
+    if (this.isInList()) {
+      // Keep the current item; split off a fresh one and lift it out of the list.
+      this.editor.execute('splitListItem');
 
-        for (let guard = 0; guard < 20 && this.isInList(); guard += 1) {
-          if (!this.editor.execute('liftListItem')) {
-            break;
-          }
+      for (let guard = 0; guard < 20 && this.isInList(); guard += 1) {
+        if (!this.editor.execute('liftListItem')) {
+          break;
         }
-      } else {
-        this.editor.execute('splitSlashCommandBlock');
       }
+    } else {
+      this.editor.execute('splitSlashCommandBlock');
     }
 
     this.editor.execute(option.command, option.value);

@@ -89,6 +89,23 @@ describe('PlaygroundSlashCommandController.insert', () => {
     editor.unmount(host);
   });
 
+  it('keeps the typed trigger when an inline action is unavailable', () => {
+    const { editor, host } = mountEditor('<p>Use /code</p>', [
+      SlashCommandPlugin,
+      HistoryPlugin,
+    ]);
+    try {
+      selectRange(editor, 10, 10);
+      new PlaygroundSlashCommandController(editor).insert(
+        option('toggleInlineCode', 'inline'),
+      );
+      expect(editor.html()).toBe('<p>Use /code</p>');
+      expect(editor.canExecute('undo')).toBe(false);
+    } finally {
+      editor.unmount(host);
+    }
+  });
+
   it('keeps inline commands at the slash position', () => {
     const { editor, host } = mountEditor('<p>Use /code</p>', [
       SlashCommandPlugin,

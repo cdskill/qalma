@@ -168,6 +168,29 @@ test('runs block commands from the consumer-owned slash menu', async ({
   await expect(serializedHtml(page)).toContainText('<h1>Roadmap</h1>');
 });
 
+test('undo restores the inline slash trigger separately from the next keystroke', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const editor = page.locator('.ProseMirror');
+  await editor.click();
+  await page.keyboard.press('ControlOrMeta+a');
+  await page.keyboard.press('Backspace');
+  await editor.pressSequentially('/inline');
+  const menu = page.getByRole('listbox', { name: 'Slash command suggestions' });
+  await expect(
+    menu.getByRole('option', { name: /Inline code/, selected: true }),
+  ).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect(menu).toBeHidden();
+  await page.keyboard.type('x');
+  await expect(editor.locator('code')).toHaveText('x');
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect(editor).toHaveText('');
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect(editor).toHaveText('/inline');
+});
+
 test('applies formatting shortcuts in the real editor surface', async ({
   page,
 }) => {

@@ -63,6 +63,50 @@ types, accept a plain `QalmaEditorController`. Annotating an entire plugin list
 as `readonly QalmaPlugin[]` also opts into dynamic lookup. Use
 `as const satisfies readonly QalmaPlugin[]` to preserve names in a reusable kit.
 
+## Chain commands in one edit
+
+Use `chain()` for a synchronous action with several steps. For example, a
+toolbar button can toggle bold and apply a link to the same selection.
+
+```typescript
+import { BoldPlugin, HistoryPlugin, LinkPlugin, createQalmaEditor } from '@qalma/editor';
+
+const editor = createQalmaEditor({
+  plugins: [BoldPlugin, LinkPlugin, HistoryPlugin],
+});
+
+function applyLink(href: string) {
+  return editor.chain().focus().toggleBold().setLink({ href }).run();
+}
+```
+
+- `run()` reads the current selection and executes the queued commands in
+  order. Each command sees the document, selection and stored marks left by
+  the preceding command. A chain runs once.
+- `focus()` requests focus after success. Without it, the chain leaves focus
+  with the current control.
+- The editor submits one transaction to its plugins. With `HistoryPlugin`,
+  a document change undoes in one step, separately from adjacent typing.
+  Changes to the cursor or stored marks alone create no undo entry.
+- An empty chain, missing command, rejected step, read-only editor, unmounted
+  editor or rejected transaction returns `false`. A blocked link URL, for
+  example, leaves the original bold state intact. Content limit errors still
+  throw before the editor installs the change.
+
+Use `chain().command(name, value).run()` for a runtime name or a plain
+`QalmaEditorController`. This form also reaches plugin commands named
+`command`, `run`, `focus` or `then`.
+
+### Which commands can be chained?
+
+Chain document commands that use the supplied state and dispatch at most one
+transaction without metadata. Staging uses a temporary document state without
+plugin state or a live view. Use `execute()` for undo, redo, find and replace,
+DOM targets and other operations that require plugin state or metadata.
+A command that dispatches twice or attaches metadata rejects the chain.
+Keep custom handlers synchronous and free of external side effects. Qalma
+can discard staged document changes but cannot undo application side effects.
+
 ## Template buttons
 
 For ordinary buttons inside `&lt;qalma-editor&gt;`, use `qalmaCommand`.
