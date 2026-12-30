@@ -1,5 +1,13 @@
 import {
   ApplicationRef,
+  Binding,
+  EventEmitter,
+  computed,
+  inputBinding,
+  InputSignalWithTransform,
+  OutputRef,
+  outputBinding,
+  untracked,
   createComponent,
   EnvironmentInjector,
   InputSignal,
@@ -12,7 +20,11 @@ import { NodeSpec } from 'prosemirror-model';
 import { NodeSelection } from 'prosemirror-state';
 
 import { blockView, BlockPlugin } from '../editor/block-view';
-import { createQalmaPlugin, QalmaCommandHandler } from './qalma-plugin';
+import {
+  createQalmaPlugin,
+  QalmaCommandHandler,
+  QalmaPlugin,
+} from './qalma-plugin';
 
 export interface QalmaBlock<T> {
   readonly attrs: Signal<Readonly<T>>;
@@ -20,23 +32,91 @@ export interface QalmaBlock<T> {
   readonly editable: Signal<boolean>;
   /** Apply one undoable change. Returns false for stale, invalid or unchanged edits. */
   update(patch: Partial<T>): boolean;
+  /** Remove this block at its current position in one undoable edit. */
+  remove(): boolean;
 }
 
-export interface AngularBlockOptions<Name extends string, T> {
+interface BlockDefinition<Name extends string, T> {
   name: Name;
-  component: Type<{
-    readonly block: InputSignal<QalmaBlock<T>> | QalmaBlock<T>;
-  }>;
   attributes: { [K in keyof T]-?: (value: string) => value is T[K] & string };
   text: (attrs: Readonly<T>) => string;
 }
+
+export interface AngularBlockOptions<
+  Name extends string,
+  T,
+> extends BlockDefinition<Name, T> {
+  component: Type<{
+    readonly block: InputSignal<QalmaBlock<T>> | QalmaBlock<T>;
+  }>;
+  inputs?: never;
+  outputs?: never;
+}
+
+type InputValue<V> =
+  V extends Signal<infer Read>
+    ? V extends InputSignalWithTransform<Read, infer Write>
+      ? Write
+      : never
+    : V extends OutputRef<unknown> | ((...args: never[]) => unknown)
+      ? never
+      : V;
+
+type Inputs<C> = {
+  [K in keyof C as [InputValue<C[K]>] extends [never] ? never : K]?: InputValue<
+    C[K]
+  >;
+};
+type Outputs<C> = {
+  [
+    K in keyof C as C[K] extends OutputRef<unknown> ? K : never
+  ]?: C[K] extends EventEmitter<infer E>
+    ? (value: E) => void
+    : C[K] extends OutputRef<infer Event>
+      ? (value: Event) => void
+      : never;
+};
+
+// Preserve contextual typing for output callbacks while rejecting extra keys.
+type Exact<Shape, Actual> = Shape &
+  Actual &
+  NoInfer<Record<Exclude<keyof Actual, keyof Shape>, never>>;
+
+export interface MappedAngularBlockOptions<
+  Name extends string,
+  T,
+  C,
+  I extends Inputs<C> = Inputs<C>,
+  O extends object = Outputs<C>,
+> extends BlockDefinition<Name, T> {
+  component: Type<C>;
+  inputs: (block: QalmaBlock<T>) => Exact<Inputs<C>, I>;
+  outputs?: (block: QalmaBlock<T>) => Exact<Outputs<C>, O>;
+}
+
+type BlockResult<Name extends string, T> = QalmaPlugin<
+  Record<`insert${Capitalize<Name>}`, QalmaCommandHandler<T>>,
+  Record<never, never>
+>;
 
 /** A selectable leaf block with a typed insert command and a plain HTML fallback. */
 export function createAngularBlock<
   const Name extends string,
   T extends Record<keyof T, string>,
->(options: AngularBlockOptions<Name, T>) {
-  const { name, component } = options;
+>(options: AngularBlockOptions<Name, T>): BlockResult<Name, T>;
+export function createAngularBlock<
+  const Name extends string,
+  T extends Record<keyof T, string>,
+  C,
+  I extends Inputs<C>,
+  O extends object,
+>(options: MappedAngularBlockOptions<Name, T, C, I, O>): BlockResult<Name, T>;
+export function createAngularBlock<
+  const Name extends string,
+  T extends Record<keyof T, string>,
+>(options: BlockDefinition<Name, T> & ViewOptions<T>) {
+  const { name } = options;
+  const bindings = blockBindings(options);
   const data = blockData(options);
   const spec = blockSpec(name, options.text, data);
   const command = ('insert' +
@@ -72,7 +152,9 @@ export function createAngularBlock<
     },
   });
 
-  Object.assign(plugin, { [blockView]: createBlockView(component, data) });
+  Object.assign(plugin, {
+    [blockView]: createBlockView(options.component, bindings, data),
+  });
   return plugin;
 }
 
@@ -82,18 +164,8 @@ interface BlockData<T> {
   read(attrs: Record<string, unknown>): Readonly<T>;
 }
 
-function blockData<T>(options: AngularBlockOptions<string, T>): BlockData<T> {
-  const { name, component, text } = options;
-  if (
-    typeof component !== 'function' ||
-    !reflectComponentType(component)?.inputs.some(
-      (input) => input.templateName === 'block' && input.propName === 'block',
-    )
-  ) {
-    throw new TypeError(
-      'Angular blocks require a component with a block input.',
-    );
-  }
+function blockData<T>(options: BlockDefinition<string, T>): BlockData<T> {
+  const { name, text } = options;
   const fields = Object.entries<(value: string) => boolean>(options.attributes);
   if (
     typeof name !== 'string' ||
@@ -183,8 +255,87 @@ function blockSpec<T>(
   };
 }
 
+interface ViewOptions<T> {
+  component: Type<unknown>;
+  inputs?: (block: QalmaBlock<T>) => object;
+  outputs?: (block: QalmaBlock<T>) => object;
+}
+
+type BindBlock<T> = (block: QalmaBlock<T>, active: () => boolean) => Binding[];
+
+function blockBindings<T>({
+  component,
+  inputs,
+  outputs,
+}: ViewOptions<T>): BindBlock<T> {
+  const mirror =
+    typeof component === 'function' && reflectComponentType(component);
+  if (!mirror)
+    throw new TypeError(
+      'Expected an Angular component with mappings or a block input.',
+    );
+  if (inputs === undefined) {
+    if (
+      outputs !== undefined ||
+      !mirror.inputs.some(
+        (i) => i.propName === 'block' && i.templateName === 'block',
+      )
+    ) {
+      throw new TypeError(
+        'Angular blocks require an inputs mapping or a block input.',
+      );
+    }
+    return (block) => [inputBinding('block', () => block)];
+  }
+  if (
+    typeof inputs !== 'function' ||
+    (outputs !== undefined && typeof outputs !== 'function')
+  ) {
+    throw new TypeError('Angular block mappings must be functions.');
+  }
+  const names = (
+    entries: readonly { propName: string; templateName: string }[],
+  ) => new Map(entries.map((e) => [e.propName, e.templateName]));
+  const inputNames = names(mirror.inputs);
+  const outputNames = names(mirror.outputs);
+  return (block, active) => {
+    // Angular fixes the bindings when the host view is created. Only their
+    // values may change. Recompute once across inputs, including host signals.
+    const keys: string[] = [];
+    const values = computed(() => {
+      const mapped = inputs(block) as Record<string, unknown>;
+      if (
+        keys.length &&
+        (Object.keys(mapped).length !== keys.length ||
+          keys.some((k) => !Object.prototype.hasOwnProperty.call(mapped, k)))
+      ) {
+        throw new TypeError('Angular block input keys must stay stable.');
+      }
+      return mapped;
+    });
+    keys.push(...Object.keys(untracked(values)));
+    const bindings = keys.map((key) => {
+      const name = inputNames.get(key);
+      if (!name) throw new TypeError('Unknown Angular input ' + key);
+      return inputBinding(name, () => values()[key]);
+    });
+    for (const [key, handle] of Object.entries(outputs?.(block) ?? {})) {
+      const name = outputNames.get(key);
+      if (!name || typeof handle !== 'function')
+        throw new TypeError('Invalid Angular output ' + key);
+      bindings.push(
+        outputBinding(name, (event) => {
+          if (active() && block.editable()) handle(event);
+        }),
+      );
+    }
+    return bindings;
+  };
+}
+
 function createBlockView<T>(
-  component: AngularBlockOptions<string, T>['component'],
+  component: Type<unknown>,
+  bindings: BindBlock<T>,
   { fields, valid, read }: BlockData<T>,
 ): NonNullable<BlockPlugin[typeof blockView]> {
   return (injector, editable, commit) => (node, view, getPos) => {
@@ -192,25 +343,38 @@ function createBlockView<T>(
     dom.contentEditable = 'false';
     const attrs = signal(read(node.attrs));
     const selected = signal(false);
-    let destroyed = false;
+    // Ignore initialization and teardown events while ProseMirror builds its view.
+    let active = false;
+    function target() {
+      if (!active || !editable()) return;
+      const pos = getPos();
+      if (pos === undefined) return;
+      const { state } = view;
+      const current = state.doc.nodeAt(pos);
+      if (current?.type === node.type) return { state, current, pos };
+      return;
+    }
     const block: QalmaBlock<T> = {
       attrs: attrs.asReadonly(),
       selected: selected.asReadonly(),
       editable,
+      remove() {
+        const live = target();
+        if (!live) return false;
+        const { state, pos, current } = live;
+        const tr = state.tr.delete(pos, pos + current.nodeSize);
+        return tr.docChanged && commit(tr);
+      },
       update(patch) {
+        const live = target();
         if (
-          destroyed ||
-          !editable() ||
+          !live ||
           !patch ||
           typeof patch !== 'object' ||
           Array.isArray(patch)
         )
           return false;
-        const pos = getPos();
-        if (pos === undefined) return false;
-        const state = view.state;
-        const current = state.doc.nodeAt(pos);
-        if (current?.type !== node.type) return false;
+        const { state, pos, current } = live;
         const next = { ...read(current.attrs), ...patch };
         if (
           !valid(next) ||
@@ -234,13 +398,15 @@ function createBlockView<T>(
       environmentInjector: injector.get(EnvironmentInjector),
       elementInjector: injector,
       hostElement: dom,
+      bindings: bindings(block, () => active),
     });
     const app = injector.get(ApplicationRef);
     try {
-      ref.setInput('block', block);
       app.attachView(ref.hostView);
       ref.changeDetectorRef.detectChanges();
+      active = true;
     } catch (error) {
+      active = false;
       ref.destroy();
       throw error;
     }
@@ -268,7 +434,7 @@ function createBlockView<T>(
       },
       ignoreMutation: () => true,
       destroy() {
-        destroyed = true;
+        active = false;
         ref.destroy();
       },
     };

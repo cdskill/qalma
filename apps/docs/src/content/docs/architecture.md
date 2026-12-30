@@ -27,7 +27,8 @@ components built on top of the public controller API.
 | ProseMirror | Internal engine | Parses, validates, edits, and serializes the document model. |
 
 [Angular blocks](/docs/angular-blocks) use the injector of `QalmaContent`.
-Each mounted block owns an Angular view. The document stores validated strings
+Bind an existing component through `inputs` and `outputs` or provide a dedicated
+component with a `block` input. Each mounted block owns an Angular view. The document stores validated strings
 and the application supplies the component, services, and styles.
 
 ## Editor creation

@@ -46,5 +46,6 @@ export * from './lib/plugins/unique-id';
 export {
   createAngularBlock,
   type AngularBlockOptions,
+  type MappedAngularBlockOptions,
   type QalmaBlock,
 } from './lib/plugins/angular-block';

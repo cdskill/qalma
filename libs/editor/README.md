@@ -132,11 +132,16 @@ such as find and replace.
 
 Use `createAngularBlock({ name: 'ticket', component, attributes, text })` for
 a selectable card. Register the returned plugin in `plugins` and call
-`editor.execute('insertTicket', ticket)`. The component receives a `block`
-input of type `QalmaBlock<Ticket>`. Read `attrs()`, `selected()` and `editable()`
-on this context and call `update({ status: 'Done' })` to commit a change.
-The [ticket example](https://qalma.dev/docs/angular-blocks) covers string
-validators, injection, read-only rendering and persistence.
+`editor.execute('insertTicket', ticket)`. Choose one of two ways to connect the component.
+
+- For an existing component, return its input values from `inputs` and event
+  handlers from `outputs`. Use the component's TypeScript property names.
+- For a dedicated component, omit both mappings and declare
+  `block = input.required<QalmaBlock<Ticket>>()`.
+
+Both modes share `attrs()`, `selected()`, `editable()`, `update(patch)` and
+`remove()`. The [ticket guide](https://qalma.dev/docs/angular-blocks) covers
+typed mappings, required inputs, aliases, undo and persistence.
 
 ### Serializing content
 

@@ -84,7 +84,7 @@ try {
   );
   writeFileSync(
     join(fixtureRoot, 'ticket.ts'),
-    `import { Component, input } from '@angular/core';
+    `import { Component, input, output } from '@angular/core';
 import { createAngularBlock, QalmaBlock } from '@qalma/editor';
 
 @Component({ standalone: true, template: '{{ block().attrs().id }}' })
@@ -98,12 +98,48 @@ export const ticket = createAngularBlock({
   attributes: { id: (v): v is string => v.length > 0 },
   text: ({ id }) => id,
 });
+
+@Component({ standalone: true, template: '{{ ticketId() }}' })
+class ExistingCard {
+  readonly ticketId = input.required<string>({ alias: 'itemId' });
+  readonly quantity = input(0, {transform: (v: string) => Number(v)});
+  readonly changed = output<string>({ alias: 'itemChanged' });
+  readonly deleted = output<void>();
+}
+const base = {
+  name: 'card' as const,
+  component: ExistingCard,
+  attributes: { id: (v: string): v is string => !!v },
+  text: ({ id }: { id: string }) => id,
+};
+export const card = createAngularBlock({
+  ...base,
+  inputs: block => ({ ticketId: block.attrs().id, quantity: '2' }),
+  outputs: block => ({
+    changed: id => {
+      // @ts-expect-error inferred output payload is a string
+      id.toFixed();
+      block.update({ id });
+    },
+    deleted: () => block.remove(),
+  }),
+});
+
+// @ts-expect-error transformed input expects its write type
+createAngularBlock({ ...base, inputs: () => ({ quantity: 2 }) });
+// @ts-expect-error unknown input next to a valid input
+createAngularBlock({ ...base, inputs: () => ({ticketId:'ok', missing:1}) });
+// @ts-expect-error output bindings use the property name
+createAngularBlock({ ...base, inputs: () => ({}), outputs: () => ({ deleted: () => {}, itemChanged: () => {} }) });
+// @ts-expect-error handler cannot take a number
+createAngularBlock({ ...base, inputs: () => ({}), outputs: () => ({ changed: (n: number) => {} }) });
+
 `,
   );
   writeFileSync(
     join(fixtureRoot, 'fixture.ts'),
     `import { Component } from '@angular/core';
-import { ticket } from './ticket';
+import { card, ticket } from './ticket';
 import {
   QalmaContent,
   QalmaEditor,
@@ -134,12 +170,13 @@ import '@qalma/kit/headless';
       </button>
       <button (click)="editor.chain().focus().toggleBold().setLink('/docs').run()">Apply</button>
       <button (click)="editor.execute('insertTicket', { id: 'QA-1' })">Ticket</button>
+      <button (click)="editor.chain().insertCard({ id: 'QA-2' }).run()">Card</button>
       <qalma-content />
     </qalma-editor>
   \`,
 })
 export class CompatibilityFixture {
-  readonly editor = createQalmaEditor({ plugins: [ticket, ...EssentialsKit, TablePlugin.configure({ resizable: false })] });
+  readonly editor = createQalmaEditor({ plugins: [card, ticket, ...EssentialsKit, TablePlugin.configure({ resizable: false })] });
 }
 `,
   );
@@ -161,12 +198,12 @@ export class CompatibilityFixture {
   writeFileSync(
     join(fixtureRoot, 'fixture.ts'),
     `import { Component } from '@angular/core';
-import { ticket } from './ticket';
+import { card, ticket } from './ticket';
 import { createQalmaEditor, LinkPlugin } from '@qalma/editor';
 
 @Component({ standalone: true, templateUrl: './invalid.html' })
 export class InvalidInteractions {
-  readonly editor = createQalmaEditor({ plugins: [ticket, LinkPlugin] });
+  readonly editor = createQalmaEditor({ plugins: [card, ticket, LinkPlugin] });
 }
 `,
   );
@@ -177,7 +214,8 @@ export class InvalidInteractions {
 {{ editor.query('link')?.missingProperty }}
 <button (click)="editor.chain().setLink({ href: 42 }).run()"></button>
 <button (click)="editor.chain().toggleBold().run()"></button>
-<button (click)="editor.execute('insertTicket', { id: 42 })"></button>`,
+<button (click)="editor.execute('insertTicket', { id: 42 })"></button>
+<button (click)="editor.execute('insertCard', { id: false })"></button>`,
   );
   const invalid = spawnSync(
     join(fixtureRoot, 'node_modules/.bin/ngc'),
@@ -195,6 +233,7 @@ export class InvalidInteractions {
     [4, 2322],
     [5, 2339],
     [6, 2769],
+    [7, 2769],
   ]) {
     if (
       invalid.status !== 1 ||

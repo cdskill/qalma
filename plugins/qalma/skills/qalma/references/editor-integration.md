@@ -214,8 +214,11 @@ not use forms.
 
 Register `createAngularBlock({ name: 'ticket', component, attributes, text })`
 in the plugin array. Call `editor.execute('insertTicket', ticket)` or use the
-same command on a toolbar button. The app supplies an Angular component with
-`block = input.required<QalmaBlock<Ticket>>()`. Use the context's `attrs()`,
+same command on a toolbar button. For existing components supply `inputs`
+and optional `outputs` mapping functions using component property names.
+Keep input keys stable, supply required values and route events through
+`block.update(patch)` or `block.remove()`. For a dedicated Angular component
+omit mappings and use `block = input.required<QalmaBlock<Ticket>>()`. Use the context's `attrs()`,
 `editable()` and `selected()` signals and call `update(patch)` for changes.
 Store the versioned JSON with the same schema plugin available on restore.
 See [Angular blocks](https://qalma.dev/docs/angular-blocks).

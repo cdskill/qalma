@@ -3,6 +3,9 @@ import {
   ApplicationRef,
   Component,
   DestroyRef,
+  EventEmitter,
+  Output,
+  signal,
   Injector,
   InjectionToken,
   inject,
@@ -44,6 +47,27 @@ class Card {
     inject(DestroyRef).onDestroy(() => this.destroyed++);
   }
 }
+const widgets = new InjectionToken<Widget[]>('widgets');
+
+@Component({
+  selector: 'qalma-test-widget',
+  template: '<button [disabled]="disabled">{{ label }}</button>',
+})
+class Widget {
+  // eslint-disable-next-line @angular-eslint/no-input-rename -- exercise aliased third-party fields
+  @Input('caption') label = '';
+  @Input() disabled = false;
+  @Input() selected = false;
+  @Input() theme = 'original';
+  // eslint-disable-next-line @angular-eslint/no-output-rename -- exercise aliased third-party events
+  @Output('changed') rename = new EventEmitter<string>();
+  @Output() deleted = new EventEmitter<void>();
+  internal = 'not an input';
+  constructor() {
+    inject(widgets).push(this);
+  }
+}
+
 const definition = {
   name: 'issue' as const,
   component: Card,
@@ -61,13 +85,18 @@ const make = () =>
 describe('Angular blocks', () => {
   let editor: ReturnType<typeof make>;
   let instances: Card[];
+  let mounted: Widget[];
   beforeAll(() => {
     setupTestBed();
   });
   beforeEach(() => {
     instances = [];
+    mounted = [];
     TestBed.configureTestingModule({
-      providers: [{ provide: cards, useValue: instances }],
+      providers: [
+        { provide: cards, useValue: instances },
+        { provide: widgets, useValue: mounted },
+      ],
     });
     editor = make();
     editor.mount(document.createElement('div'), TestBed.inject(Injector));
@@ -75,6 +104,197 @@ describe('Angular blocks', () => {
   afterEach(() => {
     editor.unmount();
     TestBed.resetTestingModule();
+  });
+
+  describe('mapping a component with its own API', () => {
+    const prefix = signal('Issue');
+    const config = {
+      ...definition,
+      name: 'widget' as const,
+      component: Widget,
+    };
+    const changes: string[] = [];
+    const plugin = createAngularBlock({
+      ...config,
+      inputs: (b) => ({
+        label: prefix() + ': ' + b.attrs().title,
+        disabled: !b.editable(),
+        selected: b.selected(),
+      }),
+      outputs: (b) => ({
+        rename: (value) => {
+          expectTypeOf(value).toEqualTypeOf<string>();
+          changes.push(value);
+          b.update({ title: value });
+        },
+        deleted: () => b.remove(),
+      }),
+    });
+    const create = () =>
+      createQalmaEditor({ plugins: [plugin, HistoryPlugin, DragHandlePlugin] });
+    let mapped = create();
+    beforeEach(() => {
+      changes.length = 0;
+      prefix.set('Issue');
+      mapped = create();
+      mapped.mount(document.createElement('div'), TestBed.inject(Injector));
+      expect(mapped.execute('insertWidget', example)).toBe(true);
+    });
+    afterEach(() => mapped.unmount());
+
+    it('uses property names for aliases, preserves defaults and reacts to selection and host signals', () => {
+      const card = mounted[0];
+      expect(card.label).toBe('Issue: Fix');
+      expect(card.theme).toBe('original');
+      expect(card.selected).toBe(false);
+      prefix.set('Task');
+      mapped.execute('selectBlock', { pos: 0 });
+      TestBed.tick();
+      expect(card.label).toBe('Task: Fix');
+      expect(card.selected).toBe(true);
+      expect(mapped.html()).not.toContain('Task');
+      expect(mapped.getJSON().content?.[0].attrs).toEqual(example);
+    });
+
+    it('updates and undoes without creating a second instance or subscription', () => {
+      const card = mounted[0];
+      card.rename.emit('Review');
+      TestBed.tick();
+      expect(card.label).toBe('Issue: Review');
+      expect(mapped.execute('undo')).toBe(true);
+      TestBed.tick();
+      expect(card.label).toBe('Issue: Fix');
+      card.rename.emit('Next');
+      expect(mounted).toHaveLength(1);
+      expect(changes).toEqual(['Review', 'Next']);
+      expect(mapped.html()).toContain('Next open');
+    });
+
+    it('rejects invalid patches and ignores outputs while read-only', () => {
+      const card = mounted[0];
+      card.rename.emit(' ');
+      expect(mapped.html()).toContain('Fix open');
+      mapped.setEditable(false);
+      TestBed.tick();
+      expect(card.disabled).toBe(true);
+      card.rename.emit('Hidden');
+      card.deleted.emit();
+      expect(changes).toEqual([' ']);
+      expect(mapped.html()).toContain('Fix open');
+      mapped.setEditable(true);
+      card.rename.emit('Valid');
+      expect(mapped.html()).toContain('Valid open');
+    });
+
+    it('removes only the emitting widget after a position shift, detaches listeners and restores on undo', () => {
+      const card = mounted[0];
+      const view = getEditorView(mapped);
+      view.dispatch(
+        view.state.tr.insert(
+          0,
+          view.state.schema.nodes['paragraph'].create(
+            null,
+            view.state.schema.text('Keep'),
+          ),
+        ),
+      );
+      card.deleted.emit();
+      expect(mapped.html()).toBe('<p>Keep</p>');
+      expect(card.rename.observed).toBe(false);
+      expect(card.deleted.observed).toBe(false);
+      mapped.execute('undo');
+      expect(mapped.html()).toContain('Fix open');
+      card.rename.emit('Stale');
+      expect(changes).toEqual([]);
+      expect(mounted).toHaveLength(2);
+      mapped.unmount();
+      expect(mounted[1].rename.observed).toBe(false);
+    });
+
+    it('isolates two widgets and ignores events from the previous document', () => {
+      const initial = mapped.getStoredDocument();
+      const first = mounted[0];
+      const view = getEditorView(mapped);
+      const second = view.state.schema.nodes['widget'].create({
+        ...example,
+        title: 'Second',
+      });
+      view.dispatch(view.state.tr.insert(view.state.doc.content.size, second));
+      const other = mounted[1];
+      other.rename.emit('Updated');
+      expect(mapped.getJSON().content?.map((n) => n.attrs?.['title'])).toEqual([
+        'Fix',
+        'Updated',
+      ]);
+      mapped.setStoredDocument(initial);
+      expect(other.rename.observed).toBe(false);
+      other.deleted.emit();
+      other.rename.emit('Late');
+      expect(mapped.getJSON()).toEqual(initial.document);
+      expect(changes).toEqual(['Updated']);
+      expect(first.label).toBe('Issue: Fix');
+    });
+
+    it('supports a mapping with default inputs and no outputs', () => {
+      const minimal = createAngularBlock({ ...config, inputs: () => ({}) });
+      const other = createQalmaEditor({ plugins: [minimal] });
+      other.setJSON(mapped.getJSON());
+      other.mount(document.createElement('div'), TestBed.inject(Injector));
+      try {
+        expect(mounted[1].theme).toBe('original');
+        expect(mounted[1].rename.observed).toBe(false);
+        expect(other.html()).toBe(mapped.html());
+      } finally {
+        other.unmount();
+      }
+    });
+
+    it('can remove the only block and undo it', () => {
+      mounted[0].deleted.emit();
+      expect(mapped.html()).toBe('<p></p>');
+      expect(mapped.execute('undo')).toBe(true);
+      expect(mapped.html()).toContain('Fix open');
+    });
+
+    it('rejects public properties that are not Angular inputs before attaching a view', () => {
+      const invalid = createAngularBlock({
+        ...config,
+        inputs: () => ({ internal: 'bad' }),
+      });
+      const other = createQalmaEditor({ plugins: [invalid] });
+      other.setJSON(mapped.getJSON());
+      const app = TestBed.inject(ApplicationRef);
+      const count = app.viewCount;
+      expect(() =>
+        other.mount(document.createElement('div'), TestBed.inject(Injector)),
+      ).toThrow('Unknown Angular input internal');
+      expect(app.viewCount).toBe(count);
+      other.unmount();
+    });
+
+    it('checks mapping names and values at compile time', () => {
+      // @ts-expect-error the mapped command still checks the status union
+      mapped.chain().insertWidget({ title: 'name', state: 'bad' });
+      // @ts-expect-error a numeric label is not accepted
+      createAngularBlock({ ...config, inputs: () => ({ label: 42 }) });
+      // @ts-expect-error unexpected input alongside a valid key
+      createAngularBlock({
+        ...config,
+        inputs: () => ({ label: 'ok', extra: true }),
+      });
+      createAngularBlock({
+        ...config,
+        inputs: () => ({}),
+        // @ts-expect-error output aliases are resolved from property names
+        outputs: () => ({ deleted: () => true, changed: () => true }),
+      });
+      createAngularBlock({
+        ...config,
+        inputs: () => ({}),
+        // @ts-expect-error event is a string
+        outputs: () => ({ rename: (n: number) => n }),
+      });
+    });
   });
 
   it('rejects unsafe names, missing inputs and collisions before mounting', () => {

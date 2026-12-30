@@ -10,11 +10,113 @@ to mark the ticket done, then choose **Undo**. Click the ticket ID to select
 the whole card. The editor treats the card as one block. The title has no
 editable child document.
 
+## Connect an existing component
+
+The playground uses a regular Angular card. Its inputs describe the ticket
+and its outputs report user actions. It has no dependency on Qalma. Here is
+a minimal version you can copy into `ticket-card.ts`.
+
+```typescript
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+
+export interface Ticket {
+  id: string;
+  title: string;
+  status: 'Open' | 'Done';
+}
+
+@Component({
+  selector: 'app-ticket-card',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <article [class.selected]="selected()">
+      <strong>{{ ticketId() }}</strong> {{ title() }}
+      @if (disabled()) {
+        <span>{{ status() }}</span>
+      } @else {
+        <button type="button"
+          (click)="statusChanged.emit(status() === 'Open' ? 'Done' : 'Open')">
+          {{ status() }}
+        </button>
+      }
+    </article>
+  `,
+})
+export class TicketCard {
+  readonly ticketId = input.required<string>();
+  readonly title = input.required<string>();
+  readonly status = input.required<Ticket['status']>();
+  readonly selected = input(false);
+  readonly disabled = input(false);
+  readonly statusChanged = output<Ticket['status']>();
+}
+```
+
+Define the mapping in your application, for example in `ticket-block.ts`.
+The object returned from `inputs` connects the document and UI state to
+the component. The `outputs` callback connects events to document edits.
+
+```typescript
+import { createAngularBlock } from '@qalma/editor';
+import { Ticket, TicketCard } from './ticket-card';
+
+export const exampleTicket: Ticket = {
+  id: 'QA-42',
+  title: 'Review the release notes',
+  status: 'Open',
+};
+
+export const TicketPlugin = createAngularBlock({
+  name: 'ticket',
+  component: TicketCard,
+  attributes: {
+    id: (v): v is string => /^QA-[0-9]{1,6}$/.test(v),
+    title: (v): v is string => !!v.trim() && v.length <= 120,
+    status: (v): v is Ticket['status'] => v === 'Open' || v === 'Done',
+  },
+  inputs: (block) => ({
+    ticketId: block.attrs().id,
+    title: block.attrs().title,
+    status: block.attrs().status,
+    disabled: !block.editable(),
+    selected: block.selected(),
+  }),
+  outputs: (block) => ({
+    statusChanged: (status) => block.update({ status }),
+  }),
+  text: ({ id, title, status }) => `${id} · ${title} (${status})`,
+});
+```
+
+Register `TicketPlugin` in the editor's plugin list and call
+`editor.execute('insertTicket', exampleTicket)`. Clicking the status emits a
+typed event. Only the validated status is persisted. Selection and read-only
+state are computed for each view.
+
+### Mapping rules
+
+- Use the TypeScript property names. Qalma looks up public Angular aliases
+  at mount time. Both signal bindings and decorator-based inputs and outputs work.
+- Supply all required inputs. TypeScript checks the values you supply, including
+  the write type of transformed signal inputs. It cannot infer which inputs
+  Angular marked required. A plain public property can resemble a decorated
+  input in TypeScript. Qalma checks the Angular metadata when mounting.
+- Keep the set of input keys stable. Read signals inside `inputs` to update
+  their values. Omit optional keys to keep component defaults.
+- `outputs` is optional and runs once per component instance. Read current
+  attributes inside the event handler. Qalma ignores mapped events during
+  initialization, in read-only mode and after teardown. Angular cleans up
+  subscriptions when the component is destroyed.
+- A component that emits a deletion request can bind it to
+  `deleted: () => block.remove()`. Removal targets the current position
+  of the emitting card. With `HistoryPlugin`, undo restores the card.
+
 ## Build a ticket card
 
-The component receives a required input named `block`. Its context provides
-three read-only signals and an `update` method. Keep the status in the document
-so that undo, redo and reload all use the same value.
+Alternatively, a component designed for the editor can receive the entire
+context via a required `block` input. Omit both mappings for this mode.
+The following standalone example uses the same schema and command name.
+Register one version of the ticket plugin per editor.
 
 ```typescript
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
