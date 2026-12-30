@@ -107,6 +107,7 @@ export const DOCS_NAV: readonly DocsNavGroup[] = [
   {
     title: 'Guides',
     items: [
+      { title: 'Angular Blocks', href: '/docs/angular-blocks' },
       { title: 'Building a Custom Plugin', href: '/docs/custom-plugin' },
       { title: 'Building a Custom Toolbar', href: '/docs/custom-toolbar' },
       { title: 'Forms Integration', href: '/docs/forms-integration' },

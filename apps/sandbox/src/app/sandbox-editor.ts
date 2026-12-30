@@ -34,6 +34,7 @@ import {
   MonospacePlugin,
   PasteRulesPlugin,
   PlaceholderPlugin,
+  QalmaStoredDocument,
   QalmaContent,
   QalmaEditor,
   SelectionPlugin,
@@ -70,6 +71,7 @@ import {
 } from './sandbox-image';
 import { SandboxSlashCommandController } from './sandbox-slash-command';
 import { SandboxToolbar } from './sandbox-toolbar';
+import { TicketPlugin } from './ticket-block';
 
 @Component({
   imports: [
@@ -216,6 +218,50 @@ import { SandboxToolbar } from './sandbox-toolbar';
       (scheduleHide)="linkPopover.scheduleHide()"
     />
 
+    <section
+      class="mt-3 flex flex-wrap items-center gap-2 text-sm"
+      aria-label="Document controls"
+    >
+      <button
+        type="button"
+        class="rounded border px-3 py-1 disabled:opacity-40"
+        [disabled]="!editor.canExecute('moveBlockUp')"
+        (click)="editor.execute('moveBlockUp')"
+      >
+        Move block up
+      </button>
+      <button
+        type="button"
+        class="rounded border px-3 py-1 disabled:opacity-40"
+        [disabled]="!editor.canExecute('moveBlockDown')"
+        (click)="editor.execute('moveBlockDown')"
+      >
+        Move block down
+      </button>
+      <button
+        type="button"
+        class="rounded border px-3 py-1"
+        (click)="snapshot = editor.getStoredDocument()"
+      >
+        Save snapshot
+      </button>
+      <button
+        type="button"
+        class="rounded border px-3 py-1 disabled:opacity-40"
+        [disabled]="!snapshot || !editor.editable()"
+        (click)="snapshot && editor.setStoredDocument(snapshot)"
+      >
+        Restore snapshot
+      </button>
+      <button
+        type="button"
+        class="rounded border px-3 py-1"
+        [attr.aria-pressed]="!editor.editable()"
+        (click)="editor.setEditable(!editor.editable())"
+      >
+        Read only
+      </button>
+    </section>
     <section class="mt-3" aria-label="Serialized HTML">
       <h2 class="mb-2.5 text-lg font-bold text-slate-900">Serialized HTML</h2>
       <pre
@@ -225,6 +271,7 @@ import { SandboxToolbar } from './sandbox-toolbar';
   `,
 })
 export class SandboxEditor {
+  protected snapshot?: QalmaStoredDocument;
   private readonly destroyRef = inject(DestroyRef);
   private readonly zone = inject(NgZone);
   private readonly mentionSurface =
@@ -274,6 +321,7 @@ export class SandboxEditor {
         defaultLanguage: SANDBOX_DEFAULT_CODE_BLOCK_LANGUAGE,
       }),
       HardBreakPlugin,
+      TicketPlugin,
       HorizontalRulePlugin,
       ClearFormattingPlugin,
       TrailingParagraphPlugin,

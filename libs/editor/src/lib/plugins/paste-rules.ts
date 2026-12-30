@@ -185,6 +185,26 @@ function cleanPastedHtml(
       return;
     }
 
+    if (tag === 'div' && source.hasAttribute('data-qalma-block')) {
+      const name = source.getAttribute('data-qalma-block') ?? '';
+      const fields: readonly string[] | undefined =
+        schema.nodes[name]?.spec?.['qalmaBlockFields'];
+      if (fields) {
+        // Let the schema validate these values. Ignore event handlers, style
+        // and undeclared data. Keep the label if the parser rejects the card.
+        const card = doc.createElement('div');
+        card.setAttribute('data-qalma-block', name);
+        for (const key of fields) {
+          const attr = 'data-field-' + key;
+          const value = source.getAttribute(attr);
+          if (value !== null) card.setAttribute(attr, value);
+        }
+        appendChildren(card, source);
+        parent.append(card);
+        return;
+      }
+    }
+
     if (tag === 'img') {
       const image = doc.createElement('img');
       for (const name of ['src', 'alt', 'title']) {

@@ -1,8 +1,8 @@
-import { Signal, WritableSignal, signal } from '@angular/core';
+import { Injector, Signal, WritableSignal, signal } from '@angular/core';
 import { closeHistory } from 'prosemirror-history';
 import { Node as ProseMirrorNode, Schema } from 'prosemirror-model';
 import { EditorState, Transaction } from 'prosemirror-state';
-import { EditorView } from 'prosemirror-view';
+import { EditorView, NodeViewConstructor } from 'prosemirror-view';
 
 import {
   QalmaCommandHandler,
@@ -27,6 +27,7 @@ import {
 } from '../prosemirror/plugins';
 import { createQalmaSchema } from '../prosemirror/schema';
 import { createQalmaState } from '../prosemirror/state';
+import { blockView, BlockPlugin } from './block-view';
 import {
   composeCommands,
   createCommandChain,
@@ -94,7 +95,7 @@ export class QalmaEditorController<
   readonly html: Signal<string>;
   readonly editable: Signal<boolean>;
 
-  private readonly plugins: readonly QalmaPlugin[];
+  private readonly plugins: readonly BlockPlugin[];
   private readonly schema: Schema;
   private readonly htmlState: WritableSignal<string>;
   private readonly editableState: WritableSignal<boolean>;
@@ -139,7 +140,7 @@ export class QalmaEditorController<
     this.editable = this.editableState.asReadonly();
   }
 
-  mount(host: HTMLElement): void {
+  mount(host: HTMLElement, injector?: Injector): void {
     if (this.host === host && this.editorView) {
       return;
     }
@@ -159,7 +160,19 @@ export class QalmaEditorController<
     );
     this.pendingDoc = undefined;
     this.host = host;
+    const nodeViews: Record<string, NodeViewConstructor> = {};
+    if (injector) {
+      for (const plugin of this.plugins) {
+        const factory = plugin[blockView];
+        if (factory) {
+          nodeViews[plugin.key] = factory(injector, this.editable, (tr) =>
+            this.dispatchTransaction(tr, true),
+          );
+        }
+      }
+    }
     this.editorView = new EditorView(host, {
+      nodeViews,
       state: this.editorState,
       editable: () => this.editable(),
       attributes: this.createEditorAttributes(),
@@ -486,13 +499,13 @@ export class QalmaEditorController<
 
   private dispatchTransaction(
     transaction: Transaction,
-    chained = false,
+    isolateHistory = false,
   ): boolean {
     if (!this.editorState) return false;
 
     const previousDoc = this.editorState.doc;
     // Delimit both sides of the action, even for adjacent rapid typing.
-    if (transaction.docChanged && (chained || this.separateNextEdit)) {
+    if (transaction.docChanged && (isolateHistory || this.separateNextEdit)) {
       closeHistory(transaction);
     }
     const { state: nextState, transactions } =
@@ -500,7 +513,7 @@ export class QalmaEditorController<
     if (!transactions.length) return false;
 
     assertProseMirrorDocumentWithinLimits(nextState.doc, this.contentLimits);
-    if (transaction.docChanged) this.separateNextEdit = chained;
+    if (transaction.docChanged) this.separateNextEdit = isolateHistory;
     this.editorState = nextState;
     this.editorView?.updateState(nextState);
 

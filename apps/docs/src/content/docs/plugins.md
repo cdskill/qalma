@@ -38,6 +38,7 @@ smaller or differently configured schema.
 
 | Plugin               | What it adds                                          | Commands                                                                                      |
 | -------------------- | ----------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| [`createAngularBlock`](/docs/angular-blocks) | Selectable cards with Angular controls | Typed insertion command derived from the name, e.g. `insertTicket` |
 | `LinkPlugin`         | Links with protocol validation                        | `setLink`, `selectLink`, `unsetLink`                                                          |
 | `ImagePlugin`        | Inline images with alt/title metadata                 | `insertImage`, `updateImage`, `removeImage`                                                   |
 | `MentionPlugin`      | Inline mention nodes and trigger state                | `insertMention`                                                                               |

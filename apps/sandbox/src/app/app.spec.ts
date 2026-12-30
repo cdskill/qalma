@@ -69,8 +69,9 @@ describe('App', () => {
       'ProseMirror editor foundation',
     );
     expect(compiled.querySelectorAll('[role="toolbar"] button')).toHaveLength(
-      46,
+      47,
     );
+    expect(compiled.querySelector('[aria-label="Insert ticket"]')).not.toBeNull();
     expect(
       compiled.querySelector('[aria-label="Clear formatting"]'),
     ).not.toBeNull();

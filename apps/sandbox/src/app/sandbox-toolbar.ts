@@ -6,7 +6,11 @@ import {
   input,
   output,
 } from '@angular/core';
-import { QalmaEditorController, QalmaToolbar } from '@qalma/editor';
+import {
+  QalmaCommand,
+  QalmaEditorController,
+  QalmaToolbar,
+} from '@qalma/editor';
 import {
   QALMA_TOOLBAR_ALIGN,
   QALMA_TOOLBAR_CLEAR_FORMATTING,
@@ -24,6 +28,7 @@ import {
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideHighlighter,
+  lucideTicket,
   lucideImage,
   lucideImageUp,
   lucideLink,
@@ -37,6 +42,7 @@ import {
   SANDBOX_EXAMPLE_IMAGE_ALT,
   SANDBOX_EXAMPLE_IMAGE_SRC,
 } from './sandbox-image';
+import { exampleTicket } from './ticket-block';
 
 const HIGHLIGHT_ITEM: ToolbarCommandItem = {
   command: 'setHighlight',
@@ -51,11 +57,12 @@ const UNSET_HIGHLIGHT_ITEM: ToolbarCommandItem = {
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgIcon, QalmaToolbar, QalmaToolbarRegistry],
+  imports: [QalmaCommand, NgIcon, QalmaToolbar, QalmaToolbarRegistry],
   providers: [
     provideQalmaToolbarIcons(),
     provideIcons({
       lucideHighlighter,
+      lucideTicket,
       lucideImage,
       lucideImageUp,
       lucideLink,
@@ -67,6 +74,16 @@ const UNSET_HIGHLIGHT_ITEM: ToolbarCommandItem = {
       class="flex w-fit max-w-full flex-wrap items-center gap-0.5 border-b border-border bg-secondary/40 px-1.5 py-1.5"
     >
       <ng-template #imageControls>
+        <button
+          type="button"
+          [class]="commandClass"
+          qalmaCommand="insertTicket"
+          [qalmaCommandValue]="ticket"
+          aria-label="Insert ticket"
+          title="Insert ticket"
+        >
+          <ng-icon [class]="iconClass" name="lucideTicket" aria-hidden="true" />
+        </button>
         <button
           type="button"
           [class]="commandClass"
@@ -233,6 +250,7 @@ const UNSET_HIGHLIGHT_ITEM: ToolbarCommandItem = {
   `,
 })
 export class SandboxToolbar {
+  protected readonly ticket = exampleTicket;
   readonly editor = input.required<QalmaEditorController>();
   readonly requestLink = output<MouseEvent>();
   readonly requestImageLink = output<void>();

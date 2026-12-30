@@ -5,6 +5,8 @@ description: Create a QalmaPlugin with commands, queries, shortcuts, ProseMirror
 
 # Building a Custom Plugin
 
+For an interactive card that users select as a unit, start with [Angular blocks](/docs/angular-blocks).
+
 A `QalmaPlugin` is the extension unit Qalma composes into an editor. A plugin
 can contribute schema nodes or marks, commands, command states, queries,
 shortcuts, and ProseMirror plugins.

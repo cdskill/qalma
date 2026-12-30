@@ -43,3 +43,8 @@ export * from './lib/plugins/text-align';
 export * from './lib/plugins/text-formatting';
 export * from './lib/plugins/trailing-paragraph';
 export * from './lib/plugins/unique-id';
+export {
+  createAngularBlock,
+  type AngularBlockOptions,
+  type QalmaBlock,
+} from './lib/plugins/angular-block';

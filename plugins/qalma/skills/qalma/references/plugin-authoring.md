@@ -51,8 +51,12 @@ A node plugin usually needs:
 4. Keyboard behavior that composes with the base editor behavior.
 5. Tests for schema validity, parsing, serialization, and user-visible editing.
 
-Avoid Angular node views until the feature genuinely needs Angular-specific
-interactive rendering.
+For a selectable Angular card use `createAngularBlock` from `@qalma/editor`.
+Choose a unique camelCase name. Each lowercase field needs a string predicate.
+Supply a plain `text` label for HTML and Markdown. Expose a `block` input on the
+component, use `block().update(patch)` for validated edits and honor
+`block().editable()`. Test invalid imports, history, cleanup and moving the card.
+Use a schema plugin for editable child content.
 
 ## Configurable Plugins
 

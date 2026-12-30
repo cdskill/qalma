@@ -26,6 +26,10 @@ components built on top of the public controller API.
 | Consumer UI | Your Angular components | Render buttons, selects, popovers, menus, uploads, validation, and app-specific styles. |
 | ProseMirror | Internal engine | Parses, validates, edits, and serializes the document model. |
 
+[Angular blocks](/docs/angular-blocks) use the injector of `QalmaContent`.
+Each mounted block owns an Angular view. The document stores validated strings
+and the application supplies the component, services, and styles.
+
 ## Editor creation
 
 `createQalmaEditor()` builds a controller from initial HTML, an optional

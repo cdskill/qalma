@@ -83,8 +83,27 @@ try {
     ),
   );
   writeFileSync(
+    join(fixtureRoot, 'ticket.ts'),
+    `import { Component, input } from '@angular/core';
+import { createAngularBlock, QalmaBlock } from '@qalma/editor';
+
+@Component({ standalone: true, template: '{{ block().attrs().id }}' })
+class Ticket {
+  readonly block = input.required<QalmaBlock<{ id: string }>>();
+}
+
+export const ticket = createAngularBlock({
+  name: 'ticket',
+  component: Ticket,
+  attributes: { id: (v): v is string => v.length > 0 },
+  text: ({ id }) => id,
+});
+`,
+  );
+  writeFileSync(
     join(fixtureRoot, 'fixture.ts'),
     `import { Component } from '@angular/core';
+import { ticket } from './ticket';
 import {
   QalmaContent,
   QalmaEditor,
@@ -114,12 +133,13 @@ import '@qalma/kit/headless';
         {{ editor.query('isInTable') }}
       </button>
       <button (click)="editor.chain().focus().toggleBold().setLink('/docs').run()">Apply</button>
+      <button (click)="editor.execute('insertTicket', { id: 'QA-1' })">Ticket</button>
       <qalma-content />
     </qalma-editor>
   \`,
 })
 export class CompatibilityFixture {
-  readonly editor = createQalmaEditor({ plugins: [...EssentialsKit, TablePlugin.configure({ resizable: false })] });
+  readonly editor = createQalmaEditor({ plugins: [ticket, ...EssentialsKit, TablePlugin.configure({ resizable: false })] });
 }
 `,
   );
@@ -141,11 +161,12 @@ export class CompatibilityFixture {
   writeFileSync(
     join(fixtureRoot, 'fixture.ts'),
     `import { Component } from '@angular/core';
+import { ticket } from './ticket';
 import { createQalmaEditor, LinkPlugin } from '@qalma/editor';
 
 @Component({ standalone: true, templateUrl: './invalid.html' })
 export class InvalidInteractions {
-  readonly editor = createQalmaEditor({ plugins: [LinkPlugin] });
+  readonly editor = createQalmaEditor({ plugins: [ticket, LinkPlugin] });
 }
 `,
   );
@@ -155,7 +176,8 @@ export class InvalidInteractions {
 <button [disabled]="!editor.canExecute('insertTable')"></button>
 {{ editor.query('link')?.missingProperty }}
 <button (click)="editor.chain().setLink({ href: 42 }).run()"></button>
-<button (click)="editor.chain().toggleBold().run()"></button>`,
+<button (click)="editor.chain().toggleBold().run()"></button>
+<button (click)="editor.execute('insertTicket', { id: 42 })"></button>`,
   );
   const invalid = spawnSync(
     join(fixtureRoot, 'node_modules/.bin/ngc'),
@@ -172,6 +194,7 @@ export class InvalidInteractions {
     [3, 2339],
     [4, 2322],
     [5, 2339],
+    [6, 2769],
   ]) {
     if (
       invalid.status !== 1 ||

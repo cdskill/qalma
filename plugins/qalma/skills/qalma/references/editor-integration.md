@@ -209,3 +209,13 @@ the current docs before coding.
 Use `QalmaControlValueAccessor` from `@qalma/editor/forms` only when the app
 needs Angular forms integration. Keep `@angular/forms` optional for apps that do
 not use forms.
+
+## Angular cards
+
+Register `createAngularBlock({ name: 'ticket', component, attributes, text })`
+in the plugin array. Call `editor.execute('insertTicket', ticket)` or use the
+same command on a toolbar button. The app supplies an Angular component with
+`block = input.required<QalmaBlock<Ticket>>()`. Use the context's `attrs()`,
+`editable()` and `selected()` signals and call `update(patch)` for changes.
+Store the versioned JSON with the same schema plugin available on restore.
+See [Angular blocks](https://qalma.dev/docs/angular-blocks).
