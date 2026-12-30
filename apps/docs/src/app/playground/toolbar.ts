@@ -6,7 +6,11 @@ import {
   input,
   output,
 } from '@angular/core';
-import { QalmaEditorController, QalmaToolbar } from '@qalma/editor';
+import {
+  QalmaCommand,
+  QalmaEditorController,
+  QalmaToolbar,
+} from '@qalma/editor';
 import {
   QALMA_TOOLBAR_ALIGN,
   QALMA_TOOLBAR_CLEAR_FORMATTING,
@@ -25,6 +29,7 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideBaseline,
   lucideHighlighter,
+  lucideTicket,
   lucideImage,
   lucideImageUp,
   lucideLink,
@@ -40,15 +45,23 @@ import {
   PLAYGROUND_EXAMPLE_IMAGE_ALT,
   PLAYGROUND_EXAMPLE_IMAGE_SRC,
 } from './image';
+import { exampleTicket } from './ticket-block';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgIcon, QalmaToolbar, QalmaToolbarRegistry, PlaygroundColorPicker],
+  imports: [
+    QalmaCommand,
+    NgIcon,
+    QalmaToolbar,
+    QalmaToolbarRegistry,
+    PlaygroundColorPicker,
+  ],
   providers: [
     provideQalmaToolbarIcons(),
     provideIcons({
       lucideBaseline,
       lucideHighlighter,
+      lucideTicket,
       lucideImage,
       lucideImageUp,
       lucideLink,
@@ -116,6 +129,16 @@ import {
         <button
           type="button"
           [class]="commandClass"
+          qalmaCommand="insertTicket"
+          [qalmaCommandValue]="ticket"
+          aria-label="Insert ticket"
+          title="Insert ticket"
+        >
+          <ng-icon [class]="iconClass" name="lucideTicket" aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          [class]="commandClass"
           [class.qalma-command-active]="imageActive()"
           [attr.aria-pressed]="imageActive()"
           [disabled]="!canInsertImage()"
@@ -165,6 +188,7 @@ import {
   `,
 })
 export class PlaygroundToolbar {
+  protected readonly ticket = exampleTicket;
   readonly editor = input.required<QalmaEditorController>();
   readonly requestLink = output<MouseEvent>();
   readonly requestImageLink = output<void>();

@@ -128,6 +128,21 @@ live view or plugin state and may dispatch at most one transaction without
 metadata. Use `execute()` for history operations and plugin-specific actions
 such as find and replace.
 
+### Angular blocks
+
+Use `createAngularBlock({ name: 'ticket', component, attributes, text })` for
+a selectable card. Register the returned plugin in `plugins` and call
+`editor.execute('insertTicket', ticket)`. Choose one of two ways to connect the component.
+
+- For an existing component, return its input values from `inputs` and event
+  handlers from `outputs`. Use the component's TypeScript property names.
+- For a dedicated component, omit both mappings and declare
+  `block = input.required<QalmaBlock<Ticket>>()`.
+
+Both modes share `attrs()`, `selected()`, `editable()`, `update(patch)` and
+`remove()`. The [ticket guide](https://qalma.dev/docs/angular-blocks) covers
+typed mappings, required inputs, aliases, undo and persistence.
+
 ### Serializing content
 
 The controller can read and write the document in three formats:
@@ -211,6 +226,7 @@ main-entrypoint bundles.
 | `HeadingsPlugin`                                                                      | `setParagraph`, `toggleHeading1`…`toggleHeading6` (configurable levels)                                                    |
 | `BlockquotePlugin`                                                                    | `toggleBlockquote`                                                                                                         |
 | `TablePlugin` from `@qalma/editor/table`                                              | `insertTable`, `addRow*`/`addColumn*`, `deleteRow`/`deleteColumn`/`deleteTable`, `mergeCells`/`splitCell`, `toggleHeader*` |
+| [`createAngularBlock`](https://qalma.dev/docs/angular-blocks) | Creates an atomic Angular card with a typed insertion command such as `insertTicket` |
 | `HorizontalRulePlugin`                                                                | `insertHorizontalRule`                                                                                                     |
 | `ListsPlugin`                                                                         | `toggleBulletList`, `toggleOrderedList`, `splitListItem`, `liftListItem`, `sinkListItem`                                   |
 | `TaskListPlugin`                                                                      | `toggleTaskList`, `toggleTaskItemChecked`, `setTaskItemChecked`, `splitTaskItem`, `liftTaskItem`, `sinkTaskItem`           |

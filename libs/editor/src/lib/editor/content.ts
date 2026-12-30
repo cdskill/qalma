@@ -3,6 +3,7 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  Injector,
   afterNextRender,
   inject,
   viewChild,
@@ -20,6 +21,7 @@ import { QALMA_EDITOR_CONTEXT } from './editor-context';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class QalmaContent {
+  private readonly injector = inject(Injector);
   private readonly context = inject(QALMA_EDITOR_CONTEXT);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -32,7 +34,7 @@ export class QalmaContent {
     afterNextRender(() => {
       const host = this.editorHost().nativeElement;
 
-      this.context.editor().mount(host);
+      this.context.editor().mount(host, this.injector);
       this.mountedHost = host;
     });
 

@@ -33,6 +33,10 @@
 The public barrel intentionally exposes:
 
 - Editor primitives and `createQalmaEditor`.
+- `createAngularBlock` for selectable leaf blocks. Bind consumer components to
+  the content injector at mount time. Keep view factories private and persist
+  only validated string fields. A manual mount without an injector renders
+  the schema HTML fallback.
 - The `QalmaPlugin` and configurable-plugin contracts.
 - First-party plugins and focused kits, plus `EssentialsKit` from the optional
   `@qalma/editor/essentials` entrypoint.

@@ -275,7 +275,10 @@ test('renders the configured plugin toolbar', async ({ page }) => {
   const redo = toolbar.getByRole('button', { name: 'Redo' });
 
   await expect(page.locator('qalma-editor > button')).toHaveCount(0);
-  await expect(toolbar.getByRole('button')).toHaveCount(46);
+  await expect(toolbar.getByRole('button')).toHaveCount(47);
+  await expect(
+    toolbar.getByRole('button', { name: 'Insert ticket' }),
+  ).toBeEnabled();
   await expect(paragraph).toHaveAttribute('title', 'Paragraph');
   await expect(heading1).toHaveAttribute('title', 'Heading 1');
   await expect(heading2).toHaveAttribute('title', 'Heading 2');
@@ -569,3 +572,47 @@ test('renders the configured plugin toolbar', async ({ page }) => {
 function serializedHtml(page: Page): Locator {
   return page.getByRole('region', { name: 'Serialized HTML' }).locator('pre');
 }
+
+test('edits an Angular ticket, moves it and restores a read-only snapshot', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const surface = page.locator('.ProseMirror');
+  const button = (name: string) =>
+    page.getByRole('button', { name, exact: true });
+  await surface.press('ControlOrMeta+Home');
+  await button('Insert ticket').click();
+  const ticket = surface.getByRole('region', { name: 'Ticket QA-42' });
+  await expect(ticket).toBeVisible();
+  await button('Mark QA-42 done').press('Enter');
+  await expect(button('Mark QA-42 open')).toHaveText('Done');
+  await expect(serializedHtml(page)).toContainText(
+    'Review the release notes (Done)',
+  );
+  await button('Undo').click();
+  await expect(button('Mark QA-42 done')).toBeVisible();
+  await button('Redo').click();
+  await expect(button('Mark QA-42 open')).toBeVisible();
+  await button('Save snapshot').click();
+  await ticket.getByText('QA-42', { exact: true }).click();
+  await expect(surface.locator('.ProseMirror-selectednode')).toContainText(
+    'QA-42',
+  );
+  const order = () =>
+    ticket.evaluate((el) => {
+      const root = el.closest('.ProseMirror');
+      if (!root || !el.parentElement) throw new Error('Ticket is detached');
+      return Array.from(root.children).indexOf(el.parentElement);
+    });
+  const before = await order();
+  await button('Move block down').click();
+  await expect.poll(order).toBe(before + 1);
+  await button('Mark QA-42 open').click();
+  await button('Restore snapshot').click();
+  await expect.poll(order).toBe(before);
+  await expect(button('Mark QA-42 open')).toBeVisible();
+  await button('Read only').click();
+  await expect(ticket).toContainText('Done');
+  await expect(ticket.getByRole('button')).toHaveCount(0);
+  await expect(button('Insert ticket')).toBeDisabled();
+});

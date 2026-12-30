@@ -79,6 +79,7 @@ import {
 } from './mention';
 import { PlaygroundSlashCommandController } from './slash-command';
 import { PlaygroundToolbar } from './toolbar';
+import { TicketPlugin } from './ticket-block';
 import { PosthogService } from '../services/posthog.service';
 
 type PlaygroundOutputFormat = 'html' | 'json' | 'markdown';
@@ -299,6 +300,7 @@ export class Playground {
       ListsPlugin,
       TaskListPlugin,
       BlockquotePlugin,
+      TicketPlugin,
       HorizontalRulePlugin,
       TablePlugin,
       CodeBlockPlugin.configure({
