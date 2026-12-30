@@ -4,6 +4,7 @@ import { undoInputRule } from 'prosemirror-inputrules';
 import { Schema } from 'prosemirror-model';
 import { Command, Plugin as ProseMirrorPlugin } from 'prosemirror-state';
 
+import type { QalmaContentLimits } from '../editor/content-limits';
 import {
   QalmaCommandHandler,
   QalmaContentParser,
@@ -53,12 +54,13 @@ export function createContentParserRegistry(
 export function createCommandRegistry(
   schema: Schema,
   qalmaPlugins: readonly QalmaPlugin[],
+  limits?: Readonly<QalmaContentLimits>,
 ): Record<string, QalmaCommandHandler> {
   const commands: Record<string, QalmaCommandHandler> = {};
 
   for (const plugin of qalmaPlugins) {
     for (const [name, command] of Object.entries(
-      plugin.commands?.(schema) ?? {},
+      plugin.commands?.(schema, limits) ?? {},
     )) {
       if (commands[name]) {
         throw new Error(

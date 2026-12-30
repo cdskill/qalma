@@ -285,6 +285,7 @@ type FocusDirection = 'next' | 'previous';
 
 const focusableSelector = [
   'a[href]',
+  'details > summary:first-of-type',
   'button:not([disabled])',
   'input:not([disabled])',
   'select:not([disabled])',
@@ -321,6 +322,17 @@ function findAdjacentFocusable(
 function isFocusable(element: HTMLElement): boolean {
   if (element.hidden || element.closest('[inert]')) {
     return false;
+  }
+
+  // Closed disclosures keep their controls in the DOM. Only the first
+  // summary and its descendants remain reachable.
+  for (
+    let details = element.closest('details:not([open])');
+    details;
+    details = details.parentElement?.closest('details:not([open])') ?? null
+  ) {
+    if (!details.querySelector(':scope > summary')?.contains(element))
+      return false;
   }
 
   const style = getComputedStyle(element);

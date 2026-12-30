@@ -57,7 +57,7 @@ const SEED = `<h2>Release notes</h2>
 
       <qalma-editor [editor]="editor">
         <qalma-content
-          class="block max-h-72 overflow-y-auto px-4 py-3 [&_.ProseMirror]:min-h-40 [&_.ProseMirror]:break-words [&_.ProseMirror]:outline-none"
+          class="site-document block max-h-72 overflow-y-auto px-4 py-3 [&_.ProseMirror]:min-h-40 [&_.ProseMirror]:break-words [&_.ProseMirror]:outline-none"
         />
       </qalma-editor>
 

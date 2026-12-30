@@ -141,6 +141,7 @@ createAngularBlock({ ...base, inputs: () => ({}), outputs: () => ({ changed: (n:
     `import { Component } from '@angular/core';
 import { card, ticket } from './ticket';
 import {
+  EditingPlugin,
   QalmaContent,
   QalmaEditor,
   createQalmaEditor,
@@ -171,12 +172,13 @@ import '@qalma/kit/headless';
       <button (click)="editor.chain().focus().toggleBold().setLink('/docs').run()">Apply</button>
       <button (click)="editor.execute('insertTicket', { id: 'QA-1' })">Ticket</button>
       <button (click)="editor.chain().insertCard({ id: 'QA-2' }).run()">Card</button>
+      <button (click)="editor.chain(editor.captureSelection()).replaceSelection('Hello').toggleBold().run()">Replace</button>
       <qalma-content />
     </qalma-editor>
   \`,
 })
 export class CompatibilityFixture {
-  readonly editor = createQalmaEditor({ plugins: [card, ticket, ...EssentialsKit, TablePlugin.configure({ resizable: false })] });
+  readonly editor = createQalmaEditor({ plugins: [card, ticket, EditingPlugin, ...EssentialsKit, TablePlugin.configure({ resizable: false })] });
 }
 `,
   );
@@ -199,11 +201,11 @@ export class CompatibilityFixture {
     join(fixtureRoot, 'fixture.ts'),
     `import { Component } from '@angular/core';
 import { card, ticket } from './ticket';
-import { createQalmaEditor, LinkPlugin } from '@qalma/editor';
+import { createQalmaEditor, EditingPlugin, LinkPlugin } from '@qalma/editor';
 
 @Component({ standalone: true, templateUrl: './invalid.html' })
 export class InvalidInteractions {
-  readonly editor = createQalmaEditor({ plugins: [card, ticket, LinkPlugin] });
+  readonly editor = createQalmaEditor({ plugins: [card, ticket, EditingPlugin, LinkPlugin] });
 }
 `,
   );
@@ -215,7 +217,9 @@ export class InvalidInteractions {
 <button (click)="editor.chain().setLink({ href: 42 }).run()"></button>
 <button (click)="editor.chain().toggleBold().run()"></button>
 <button (click)="editor.execute('insertTicket', { id: 42 })"></button>
-<button (click)="editor.execute('insertCard', { id: false })"></button>`,
+<button (click)="editor.execute('insertCard', { id: false })"></button>
+<button (click)="editor.chain(editor.captureSelection()).replaceSelection(42).run()"></button>
+<button (click)="editor.chain(editor.captureRange({ from: 1, to: 2 })).toggleItalic().run()"></button>`,
   );
   const invalid = spawnSync(
     join(fixtureRoot, 'node_modules/.bin/ngc'),
@@ -234,6 +238,8 @@ export class InvalidInteractions {
     [5, 2339],
     [6, 2769],
     [7, 2769],
+    [8, 2345],
+    [9, 2339],
   ]) {
     if (
       invalid.status !== 1 ||

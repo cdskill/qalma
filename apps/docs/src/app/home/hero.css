@@ -16,7 +16,7 @@ h1 {
 }
 p {
   margin: 18px 0 24px;
-  color: var(--home-muted);
+  color: var(--muted-foreground);
   max-width: 470px;
   line-height: 1.5;
   letter-spacing: -0.014em;
@@ -40,7 +40,7 @@ a {
   gap: 16px;
   white-space: nowrap;
   height: 42px;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   background: var(--foreground);
   color: var(--background);
   padding: 0 17px;

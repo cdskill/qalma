@@ -23,7 +23,7 @@ as the configurable engine-plugin example.
 | `nodes`                      | Add optional ProseMirror node specs to the editor schema. |
 | `extendNodes(nodes)`         | Return amended specs for existing schema nodes.           |
 | `marks`                      | Add optional ProseMirror mark specs to the editor schema. |
-| `commands(schema)`           | Register consumer-executable named commands.              |
+| `commands(schema, limits?)` | Register named commands. Check input sizes against the resolved read-only content limits before parsing. |
 | `commandStates(schema)`      | Report meaningful active state for named commands.        |
 | `queries(schema)`            | Expose read-only plugin state for consumer-composed UI.   |
 | `contentParsers`             | Add an opt-in content format parser returning HTML.       |

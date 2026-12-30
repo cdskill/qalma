@@ -24,6 +24,7 @@ the corresponding HTML page.
 - [Commands](https://qalma.dev/docs/commands.md): Execute commands and read their state.
 - [Content](https://qalma.dev/docs/content.md): JSON, HTML, Markdown and migrations.
 - [Custom toolbar](https://qalma.dev/docs/custom-toolbar.md): Build Angular controls.
+- [Targeted edits](https://qalma.dev/docs/targeted-edits.md) covers delayed edits, conflicts and typed command chains.
 - [Angular blocks](https://qalma.dev/docs/angular-blocks.md) shows how to embed a selectable Angular card.
 - [Custom plugin](https://qalma.dev/docs/custom-plugin.md): Extend the editor.
 - [Forms](https://qalma.dev/docs/forms-integration.md): Bind Angular forms.

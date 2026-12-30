@@ -1,4 +1,5 @@
-import { EditorState, Transaction } from 'prosemirror-state';
+import type { Mark } from 'prosemirror-model';
+import { EditorState, TextSelection, Transaction } from 'prosemirror-state';
 
 import type { QalmaCommandHandler, QalmaPlugin } from '../plugins/qalma-plugin';
 import type { CommandCall, DynamicName } from './plugin-interactions';
@@ -21,7 +22,7 @@ type Chain<Call extends Action> = {
     name: DynamicName<Name>,
     value?: unknown,
   ): Chain<Call>;
-  /** Run once against the current selection. */
+  /** Run once against the current selection or the supplied target. */
   run(): boolean;
 } & (string extends Call[0] ? unknown : ChainMethods<Call>);
 
@@ -70,9 +71,16 @@ export function composeCommands(
   state: EditorState,
   commands: Record<string, QalmaCommandHandler>,
   actions: readonly Action[],
+  target?: { selection: TextSelection; marks: readonly Mark[] | null },
 ): Transaction | null {
   let draft = state.reconfigure({ plugins: [] });
   const combined = state.tr;
+  const preserveCursor = target && !state.selection.eq(target.selection);
+  if (target) {
+    draft = draft.apply(
+      draft.tr.setSelection(target.selection).setStoredMarks(target.marks),
+    );
+  }
 
   for (const [name, value] of actions) {
     if (!Object.prototype.hasOwnProperty.call(commands, name)) return null;
@@ -93,9 +101,17 @@ export function composeCommands(
 
     draft = draft.apply(tr);
     for (const step of tr.steps) combined.step(step);
-    if (tr.scrolledIntoView) combined.scrollIntoView();
+    if (!preserveCursor && tr.scrolledIntoView) combined.scrollIntoView();
   }
 
+  if (target && !combined.docChanged) return null;
+  if (preserveCursor) {
+    // Leave the user's live selection mapped through the steps. Do not copy
+    // stored marks or scroll requests from the temporary command selection.
+    if (state.storedMarks && combined.selection.empty)
+      combined.setStoredMarks(state.storedMarks);
+    return combined;
+  }
   // Replaying the steps creates equivalent, distinct document instances.
   // Resolve the final selection against the document that will be installed.
   if (!combined.selection.eq(draft.selection)) {

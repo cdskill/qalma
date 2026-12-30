@@ -86,6 +86,7 @@ you need custom disabled state.
 The plugin registers a small accessibility behavior for `Escape`. When focus is
 inside the editor and the user presses `Escape`, Qalma looks for the next
 focusable element outside the editor. With `Shift+Escape`, it looks backward.
+A collapsed disclosure exposes its summary and skips controls hidden inside it.
 If no adjacent focusable element exists, it blurs the editor.
 
 This behavior is especially useful when a long list has focus and the next

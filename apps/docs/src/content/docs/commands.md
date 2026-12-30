@@ -97,6 +97,10 @@ Use `chain().command(name, value).run()` for a runtime name or a plain
 `QalmaEditorController`. This form also reaches plugin commands named
 `command`, `run`, `focus` or `then`.
 
+Use `chain(target)` to run a chain against a previously captured selection.
+See [targeted edits](/docs/targeted-edits) for delayed changes, conflict handling
+and examples with formatting, links and tables.
+
 ### Which commands can be chained?
 
 Chain document commands that use the supplied state and dispatch at most one
@@ -199,6 +203,7 @@ plugins expose active state for their relevant commands.
 
 | Plugin                       | Commands                                                                                                         |
 | ---------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `EditingPlugin` | `insertText`, `replaceSelection`, `deleteSelection`, `insertContent` |
 | `TextFormattingKit`          | `toggleBold`, `toggleItalic`, `toggleUnderline`, `toggleStrike`                                                  |
 | `InlineCodePlugin`           | `toggleInlineCode`                                                                                               |
 | `MonospacePlugin`            | `toggleMonospace`                                                                                                |

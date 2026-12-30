@@ -16,7 +16,7 @@ import type { Sample } from './samples';
         <div class="meta">Comment on <span>The morning visitor</span></div>
       }
     }
-    <div class="paper" [class.article]="label() === 'Article'">
+    <div class="paper" [class.site-document]="label() !== 'Comment'" [class.article]="label() === 'Article'">
       <div class="min-w-0">
         @if (label() === 'Article') {
           <div class="rubric">Field notes &nbsp; / &nbsp; 07 May</div>
@@ -62,7 +62,7 @@ import type { Sample } from './samples';
     }
     .rubric {
       color: var(--accent);
-      font: 11px/1.35 var(--home-mono);
+      font: 11px/1.35 var(--font-mono);
       letter-spacing: 0.065em;
       text-transform: uppercase;
       margin-bottom: 12px;
@@ -82,17 +82,17 @@ import type { Sample } from './samples';
       mix-blend-mode: screen;
     }
     figcaption {
-      font: italic 13px var(--home-serif);
-      color: var(--home-muted);
+      font: italic 13px var(--font-serif);
+      color: var(--muted-foreground);
       margin-top: 13px;
     }
     figcaption a:hover {
       color: var(--accent);
     }
     .meta {
-      border-bottom: 1px solid var(--home-line);
+      border-bottom: 1px solid var(--border);
       padding: 15px 6%;
-      color: var(--home-muted);
+      color: var(--muted-foreground);
     }
     .meta span {
       margin-left: 16px;

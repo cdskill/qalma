@@ -56,6 +56,14 @@ Common controller members:
   Use synchronous commands that rely only on document state and dispatch at
   most one transaction without metadata. Keep undo, redo and operations that
   need plugin state or a live view on `execute()`.
+- Capture a text range or caret with `captureSelection()` or `captureRange(range)`
+  before awaiting a result. Check `target.status()`, run `chain(target)` once
+  and release unused targets in `finally`. Never fall back to the live cursor
+  after a conflict. Any chainable plugin command can participate. Allowlist
+  actions and validate model output in the application before applying it.
+  See [targeted edits](https://qalma.dev/docs/targeted-edits).
+- Install `EditingPlugin` for `insertText` at a caret, `replaceSelection` or
+  `deleteSelection` on a text range, and `insertContent` for schema-parsed HTML.
 - `canExecute(command, value?)` checks whether a command can currently run.
 - `isCommandActive(command)` reports toggle state for UI.
 - `query(name)` infers the registered result type and returns null when unavailable.

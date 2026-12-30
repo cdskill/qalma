@@ -1,0 +1,178 @@
+/* Qalma website only. The package entry points never import these tokens. */
+@font-face {
+  font-family: Geist;
+  src: url('/fonts/geist-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Geist Mono';
+  src: url('/fonts/geist-mono-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Source Serif 4';
+  src: url('/fonts/source-serif-4-latin.woff2') format('woff2');
+  font-weight: 200 900;
+  font-display: swap;
+}
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --radius: 0.5rem;
+  --type-ui: 0.875rem/1.5 var(--font-sans);
+  --type-document: 1.125rem/1.5 var(--font-serif);
+  --type-table: 0.875rem/1.45 var(--font-sans);
+  --type-table-heading: 550 0.8125rem/1.45 var(--font-sans);
+  --document-gap: 0.875rem;
+  --cell-padding: 0.4375rem 1rem;
+  --panel-shadow: 0 12px 30px -20px #32220733;
+  --control-shadow: 0 1px 3px #24180022;
+
+  /* A permanent ink surface for the assistant transcript. */
+  --inverse: #24221f;
+  --inverse-foreground: #fffaf0;
+  --inverse-muted: #c9c1b6;
+  --inverse-accent: #f3be7c;
+  --inverse-line: #ffffff20;
+  --inverse-border: #ffffff45;
+  --inverse-track: #ffffff30;
+  --inverse-selected: #f9ba6a13;
+  --inverse-glow: #9954213d;
+  --inverse-hover: #ffffff1a;
+  --edit-highlight: #f6e5c9;
+  --edit-cursor: #a15b21;
+  color-scheme: light;
+
+  /* paper / ink surfaces */
+  --background: #faf8f3;
+  --foreground: #1c1917;
+  --card: #fffefa;
+  --card-foreground: #1c1917;
+  --popover: #ffffff;
+  --popover-foreground: #1c1917;
+
+  /* ink is the primary action color in light mode */
+  --primary: #1c1917;
+  --primary-foreground: #faf8f3;
+  --secondary: #f3eadb;
+  --secondary-foreground: #44403c;
+  --muted: #f6f4ee;
+  --muted-foreground: #655f57;
+
+  /* sepia accent — the calligraphic ink */
+  --accent: #8c5a2b;
+  --accent-foreground: #ffffff;
+  --accent-subtle: #f0e2c8;
+
+  --destructive: #b91c1c;
+  --border: #dedbd3;
+  --input: #dedbd3;
+  --ring: #8c5a2b;
+
+  /* syntax-highlight palette (light) */
+  --hl-attr: #1d4ed8;
+  --hl-builtin: #0f766e;
+  --hl-comment: var(--muted-foreground);
+  --hl-keyword: #7c3aed;
+  --hl-number: #c2410c;
+  --hl-meta: #57534e;
+  --hl-string: #15803d;
+  --hl-title: #b45309;
+  --hl-type: #0e7490;
+  --hl-variable: #0369a1;
+}
+
+.dark {
+  color-scheme: dark;
+  --edit-highlight: #49341f;
+  --edit-cursor: #ffc180;
+  --background: #100f0d;
+  --foreground: #ede7db;
+  --card: #191815;
+  --card-foreground: #ede7db;
+  --popover: #191815;
+  --popover-foreground: #ede7db;
+
+  --primary: #ede7db;
+  --primary-foreground: #100f0d;
+  --secondary: #251e14;
+  --secondary-foreground: #d6ccbc;
+  --muted: #141310;
+  --muted-foreground: #b6afa4;
+
+  --accent: #d9a45b;
+  --accent-foreground: #1c1917;
+  --accent-subtle: #3a2e1c;
+
+  --destructive: #f0997b;
+  --border: #393734;
+  --input: #393734;
+  --ring: #d9a45b;
+
+  /* syntax-highlight palette (dark) */
+  --hl-attr: #7dd3fc;
+  --hl-builtin: #5eead4;
+  --hl-comment: var(--muted-foreground);
+  --hl-keyword: #c4b5fd;
+  --hl-number: #fdba74;
+  --hl-meta: #a8a29e;
+  --hl-string: #86efac;
+  --hl-title: #fcd34d;
+  --hl-type: #67e8f9;
+  --hl-variable: #7dd3fc;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-subtle: var(--accent-subtle);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
+/* The same scale powers Tailwind utilities and component stylesheets. */
+@theme static {
+  --font-sans: Geist, 'Helvetica Neue', Arial, sans-serif;
+  --font-serif: 'Source Serif 4', Georgia, serif;
+  --font-mono: 'Geist Mono', ui-monospace, Menlo, monospace;
+
+  --spacing: 0.25rem;
+  --radius-sm: calc(var(--radius) - 0.25rem);
+  --radius-md: calc(var(--radius) - 0.125rem);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 0.25rem);
+  --radius-2xl: calc(var(--radius) + 0.5rem);
+}
+
+@media (max-width: 1000px) {
+  :root {
+    --type-document: 1rem/1.5 var(--font-serif);
+  }
+}
+
+@media (max-width: 760px) {
+  :root {
+    --type-document: 1rem/1.4 var(--font-serif);
+    --type-table: 0.8125rem/1.45 var(--font-sans);
+    --type-table-heading: 550 0.75rem/1.45 var(--font-sans);
+    --document-gap: 0.6875rem;
+    --cell-padding: 0.3125rem 0.625rem;
+  }
+}

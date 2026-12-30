@@ -86,6 +86,13 @@ export class DocumentEditor {
 If the same controller is mounted into the same host twice, it returns early.
 If it mounts into a different host, it unmounts the previous view first.
 
+## Targeted edits
+
+Capture a local handle with `captureSelection()` or `captureRange({ from, to })`.
+Both return `QalmaEditTarget | null`. Use `chain(target)` to apply one edit.
+Read `target.status()` for conflicts and call `target.release()` when cancelling.
+See [targeted edits](/docs/targeted-edits) for the full lifecycle.
+
 ## Commands
 
 Commands are registered by plugins. `execute()` returns `true` when the command

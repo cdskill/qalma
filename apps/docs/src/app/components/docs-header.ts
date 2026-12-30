@@ -93,24 +93,22 @@ const HEADER_NAV: readonly HeaderNavItem[] = [
 
         <a
           href="/"
-          class="hidden items-center gap-2 sm:flex"
+          class="site-wordmark hidden items-center sm:flex"
           aria-label="Qalma home"
         >
           <img
             src="/qalma-mark-light.svg"
-            class="size-5 dark:hidden"
+            class="dark:hidden" width="30" height="30"
             alt=""
             aria-hidden="true"
           />
           <img
             src="/qalma-mark-dark.svg"
-            class="hidden size-5 dark:block"
+            class="hidden dark:block" width="30" height="30"
             alt=""
             aria-hidden="true"
           />
-          <span class="font-serif text-lg font-medium tracking-tight">
-            Qalma
-          </span>
+          Qalma
         </a>
 
         <nav

@@ -39,23 +39,21 @@ export const routeMeta: RouteMeta = {
 
       <section class="space-y-4">
         <h2 id="exports">Exports</h2>
-        <div class="overflow-hidden rounded-xl border border-border">
-          <table class="w-full text-left text-sm">
-            <thead
-              class="bg-secondary/60 text-xs uppercase text-muted-foreground"
-            >
+        <div class="site-table-scroll">
+          <table>
+            <thead>
               <tr>
-                <th class="px-3 py-2 font-semibold">Export</th>
-                <th class="px-3 py-2 font-semibold">Purpose</th>
+                <th>Export</th>
+                <th>Purpose</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-border">
+            <tbody>
               @for (primitive of primitives; track primitive.name) {
-                <tr class="bg-card/50 align-top">
-                  <td class="whitespace-nowrap px-3 py-2 font-mono text-xs">
+                <tr>
+                  <td class="font-mono text-xs">
                     {{ primitive.name }}
                   </td>
-                  <td class="px-3 py-2 text-muted-foreground">
+                  <td>
                     {{ primitive.description }}
                   </td>
                 </tr>

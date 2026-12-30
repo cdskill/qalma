@@ -1,0 +1,463 @@
+app-agent-demo {
+  display: block;
+  .session {
+    display: grid;
+    grid-template-columns: 37% minmax(0, 1fr);
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    background: var(--card);
+    box-shadow:
+      var(--panel-shadow),
+      inset 0 0 0 1px var(--border);
+  }
+  .chat {
+    background:
+      radial-gradient(ellipse at 115% 0%, var(--inverse-glow), transparent 53%),
+      var(--inverse);
+    color: var(--inverse-foreground);
+    display: flex;
+    flex-direction: column;
+    padding: 0 clamp(22px, 2.4vw, 36px);
+  }
+  .heading,
+  button,
+  .player,
+  .compare,
+  .progress {
+    display: flex;
+    align-items: center;
+  }
+  button {
+    cursor: pointer;
+    justify-content: center;
+  }
+  button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+  .heading {
+    height: 64px;
+    gap: 10px;
+    font-size: 15px;
+    font-weight: 550;
+    letter-spacing: -0.02em;
+  }
+  .chat .heading {
+    border-bottom: 1px solid var(--inverse-line);
+  }
+  .heading > svg {
+    color: var(--inverse-accent);
+  }
+  .heading span {
+    margin-left: auto;
+    color: var(--inverse-muted);
+    font: 11px var(--font-mono);
+    letter-spacing: 0;
+  }
+  .prompt {
+    margin: 32px 0 28px auto;
+    width: fit-content;
+    max-width: 90%;
+    padding: 14px 18px;
+    background: var(--inverse-hover);
+    border: 1px solid var(--inverse-line);
+    border-radius: var(--radius-2xl) var(--radius-2xl) var(--radius-sm)
+      var(--radius-2xl);
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+  .answer {
+    min-height: 3.1em;
+    color: var(--inverse-foreground);
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+  .actions {
+    margin: 16px -10px 24px;
+  }
+  .step {
+    width: 100%;
+    justify-content: start;
+    gap: 12px;
+    padding: 0 12px;
+    color: var(--inverse-muted);
+    min-height: 40px;
+    border-radius: var(--radius-md);
+    text-align: left;
+    font-size: 13px;
+    transition:
+      background 0.22s,
+      color 0.22s;
+  }
+  .step.done {
+    color: var(--inverse-foreground);
+  }
+  .step.current {
+    background: var(--inverse-selected);
+    color: var(--inverse-accent);
+  }
+  .step:hover,
+  .control:hover {
+    background: var(--inverse-hover);
+  }
+  .step ng-icon + ng-icon,
+  .typing {
+    margin-left: auto;
+    color: var(--inverse-accent);
+  }
+  .typing {
+    letter-spacing: 0.14em;
+  }
+  .player {
+    margin-top: auto;
+    padding: 18px 0;
+    border-top: 1px solid var(--inverse-line);
+    gap: 14px;
+  }
+  .control {
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--inverse-border);
+    border-radius: 50%;
+  }
+  .progress {
+    flex: 1;
+  }
+  .progress span {
+    height: 3px;
+    background: var(--inverse-track);
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+  }
+  .progress span:nth-child(odd) {
+    margin-left: 5px;
+    border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+  }
+  .progress span:nth-child(even) {
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  }
+  .progress .filled {
+    background: var(--inverse-accent);
+  }
+  .progress .active::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--inverse-accent);
+    transform-origin: left;
+    animation: agent-fill 2s linear both paused;
+  }
+  .running .active::before {
+    animation-play-state: running;
+  }
+  .counter {
+    font: 11px var(--font-mono);
+    text-align: right;
+    min-width: 7ch;
+    color: var(--inverse-muted);
+  }
+  article {
+    padding: 0 7% 32px;
+    min-height: 542px;
+  }
+  article .heading {
+    border-bottom: 1px solid var(--border);
+  }
+  article ng-icon {
+    color: var(--muted-foreground);
+  }
+  .compare {
+    margin-left: auto;
+    padding: 3px;
+    border-radius: var(--radius-lg);
+    background: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .compare button {
+    min-height: 26px;
+    padding: 0 12px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted-foreground);
+    border-radius: var(--radius-sm);
+  }
+  .compare button[aria-pressed='true'] {
+    background: var(--card);
+    color: var(--foreground);
+    box-shadow:
+      var(--control-shadow),
+      0 0 0 1px var(--border);
+  }
+  .compare button:hover {
+    color: var(--accent);
+  }
+  dl {
+    display: grid;
+    grid-template-columns: 80px auto;
+    padding: 17px 0;
+    row-gap: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+  dt {
+    color: var(--muted-foreground);
+  }
+  dd {
+    font-weight: 500;
+  }
+  .letter {
+    margin-top: calc(6 * var(--spacing));
+    overflow-wrap: anywhere;
+  }
+  .letter > .agent-target {
+    background: var(--edit-highlight);
+    border-radius: var(--radius-sm);
+    box-shadow: 0 0 0 4px var(--edit-highlight);
+    position: relative;
+    animation: agent-select 0.45s ease both;
+  }
+  .letter > p::after {
+    position: absolute;
+    top: -17px;
+    right: 0;
+    background: var(--edit-cursor);
+    color: var(--card);
+    font: 500 11px/19px var(--font-sans);
+    padding: 0 7px;
+    border-radius: var(--radius-sm) var(--radius-sm) var(--radius-sm) 0;
+  }
+  .letter > .agent-target::after {
+    content: 'Agent';
+  }
+  .letter > .agent-change tr,
+  .letter > .agent-change a {
+    animation: agent-write 0.62s cubic-bezier(0.15, 0.75, 0.32, 1) both;
+  }
+  .letter > .agent-change tr:nth-child(2) {
+    animation-delay: 0.11s;
+  }
+  .letter > .agent-change tr:nth-child(3) {
+    animation-delay: 0.22s;
+  }
+  .letter > .agent-change tr:nth-child(4) {
+    animation-delay: 0.33s;
+  }
+  @media (min-width: 761px) and (max-width: 1000px) {
+    .session {
+      grid-template-columns: 40% minmax(0, 1fr);
+    }
+    article {
+      padding-inline: 6%;
+    }
+    .heading span {
+      font-size: 10px;
+    }
+    .prompt {
+      max-width: 100%;
+    }
+  }
+  @media (max-width: 760px) {
+    .session {
+      grid-template-columns: 100%;
+    }
+    .chat,
+    article {
+      padding: 0 5%;
+    }
+    .heading {
+      height: 48px;
+      font-size: 14px;
+      gap: 7px;
+    }
+    .heading > svg {
+      width: 21px;
+    }
+    .prompt {
+      margin: 12px 0 10px auto;
+      padding: 10px 13px;
+      font-size: 13px;
+      max-width: 96%;
+    }
+    .answer {
+      display: none;
+    }
+    .actions {
+      display: flex;
+      margin: 0 0 0 -7px;
+      align-items: center;
+    }
+    .step {
+      width: 40px;
+      height: 38px;
+      font-size: 0;
+      gap: 0;
+    }
+    .step.current,
+    .step.done:last-child {
+      flex: 1;
+      font-size: 12px;
+      gap: 8px;
+      padding: 0 10px;
+    }
+    .step ng-icon {
+      flex-shrink: 0;
+    }
+    .step ng-icon + ng-icon,
+    .typing {
+      display: none;
+    }
+    .player {
+      padding: 10px 0 14px;
+      border: none;
+      gap: 10px;
+    }
+    .control {
+      height: 32px;
+      width: 32px;
+    }
+    article {
+      padding-bottom: 22px;
+      min-height: 454px;
+    }
+    .compare button {
+      font-size: 11px;
+      padding: 0 8px;
+    }
+    dl {
+      font-size: 13px;
+      grid-template-columns: 64px auto;
+      padding: 12px 0;
+      row-gap: 3px;
+    }
+    .letter {
+      margin-top: calc(4 * var(--spacing));
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .letter * {
+      animation: none !important;
+    }
+    .progress .active::before {
+      animation-timing-function: steps(1, end);
+    }
+  }
+
+  .envelope {
+    position: relative;
+  }
+  .stamp {
+    position: absolute;
+    right: 8px;
+    top: 9px;
+    transform: rotate(6deg);
+    padding: 5px;
+    background: var(--muted);
+    border: 1px dashed color-mix(in srgb, var(--accent), transparent 40%);
+    outline: 3px solid var(--muted);
+  }
+  .stamp img {
+    width: 54px;
+    mix-blend-mode: multiply;
+    filter: sepia(0.75) contrast(1.05);
+  }
+  .dark & .stamp img {
+    filter: invert(1) sepia(0.7);
+    mix-blend-mode: screen;
+  }
+  .stamp svg {
+    color: var(--accent);
+    opacity: 0.54;
+    position: absolute;
+    top: 12px;
+    right: 38px;
+    transform: rotate(-13deg);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .running .heading > svg {
+      animation: agent-turn 12s linear infinite;
+    }
+    .running .typing {
+      animation: agent-pulse 0.9s infinite alternate;
+    }
+    .letter > p.agent-change:not(:has(a)) {
+      animation: agent-ink 1.18s ease-out both;
+      mask-image: linear-gradient(to right, #000 40%, transparent 52%);
+      mask-size: 260% 100%;
+    }
+  }
+  @media (max-width: 1000px) {
+    .stamp svg {
+      display: none;
+    }
+  }
+  @media (max-width: 760px) {
+    .stamp {
+      transform: scale(0.76) rotate(6deg);
+      top: 2px;
+      right: 0;
+    }
+  }
+  @media (max-width: 430px) {
+    article {
+      min-height: 476px;
+    }
+  }
+  @media (max-width: 365px) {
+    .stamp {
+      display: none;
+    }
+    .compare button {
+      padding-inline: 6px;
+    }
+  }
+}
+
+@keyframes agent-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes agent-select {
+  from {
+    background: transparent;
+    box-shadow: none;
+  }
+}
+
+@keyframes agent-write {
+  from {
+    opacity: 0.2;
+    transform: translateY(5px);
+    background: var(--edit-highlight);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    background: transparent;
+  }
+}
+
+@keyframes agent-ink {
+  from {
+    mask-position: 100% 0;
+  }
+  to {
+    mask-position: 0 0;
+  }
+}
+
+@keyframes agent-turn {
+  to {
+    transform: rotate(180deg);
+  }
+}
+
+@keyframes agent-pulse {
+  to {
+    opacity: 0.35;
+  }
+}

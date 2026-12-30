@@ -68,6 +68,8 @@ Builds a `QalmaEditorController`, the headless API your components bind to:
 | `html: Signal<string>`          | Serialized HTML of the current document, kept in sync with every edit. |
 | `editable: Signal<boolean>`     | Whether the document can be edited.                                    |
 | `execute(command, value?)`      | Runs a registered command, e.g. `editor.execute('toggleBold')`.        |
+| `captureSelection()` / `captureRange(range)` | Tracks a text range or caret for a delayed edit. |
+| `chain(target)` | Applies one typed chain at a tracked target, failing on conflict. |
 | `chain()`                       | Queues synchronous document commands for one atomic edit.              |
 | `canExecute(command, value?)`   | Whether a command would currently succeed.                             |
 | `isCommandActive(command)`      | Whether a toggleable command is active for the current selection.      |
@@ -127,6 +129,30 @@ the pending changes. Focus is opt-in and happens after success. Use
 live view or plugin state and may dispatch at most one transaction without
 metadata. Use `execute()` for history operations and plugin-specific actions
 such as find and replace.
+
+### Targeted edits
+
+Capture before waiting for a dialog or external result. With `EditingPlugin`
+and `BoldPlugin` installed, a replacement can be formatted in the same edit.
+
+```typescript
+const target = editor.captureSelection();
+if (target) {
+  try {
+    const text = await proposeText(target.text);
+    if (text && target.text) {
+      const applied = editor.chain(target).replaceSelection(text).toggleBold().run();
+      if (!applied) console.warn('Check the target', target.status());
+    }
+  } finally {
+    target.release();
+  }
+}
+```
+
+The same handle works with other chainable plugin commands. Use a fresh handle
+per edit and validate external proposals in the host app. See
+[targeted edits](https://qalma.dev/docs/targeted-edits).
 
 ### Angular blocks
 
@@ -236,6 +262,7 @@ main-entrypoint bundles.
 | `MentionPlugin`                                                                       | `insertMention`                                                                                                            |
 | `SlashCommandPlugin`                                                                  | `deleteSlashCommand`, `dismissSlashCommand`                                                                                |
 | `DragHandlePlugin`                                                                    | `selectBlock`, `deleteBlock`, `duplicateBlock`, `moveBlockTo`, `moveBlockUp`, `moveBlockDown`                              |
+| `EditingPlugin` | `insertText`, `replaceSelection`, `deleteSelection`, `insertContent` |
 | `SelectionPlugin`                                                                     | None (`query('selection')`, `qalma-selection-update`)                                                                      |
 | `ColorPlugin`                                                                         | `setTextColor`, `unsetTextColor`, `setBackgroundColor`, `unsetBackgroundColor`                                             |
 | `HighlightPlugin`                                                                     | `setHighlight`, `unsetHighlight`                                                                                           |
