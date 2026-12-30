@@ -3,13 +3,26 @@ import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AgentDemo } from './agent-demo';
-import { emailSnapshots } from './agent-script';
+import { createEmailDemo } from './agent-script';
 import { HomeMotion } from './home-motion';
 
 describe('Writing assistant demo', () => {
   it('changes only the intended paragraphs and keeps the sign-off through every edit', () => {
-    const snapshots = emailSnapshots();
-    expect(snapshots).toHaveLength(4);
+    const demo = createEmailDemo();
+    const snapshots = [demo.html()];
+    try {
+      expect(demo.html()).not.toContain('I loved');
+      for (const count of [1, 2, 3]) {
+        expect(demo.applyThrough(count)).toBe(true);
+        snapshots.push(demo.html());
+      }
+      expect(demo.applyThrough(0)).toBe(true);
+      expect(demo.html()).toBe(snapshots[0]);
+      expect(demo.applyThrough(3)).toBe(true);
+      expect(demo.html()).toBe(snapshots[3]);
+    } finally {
+      demo.destroy();
+    }
     const [original, rewritten, schedule, linked] = snapshots;
     expect(original).toContain('Just reaching out');
     expect(rewritten).toContain('I loved your sketches');
@@ -101,7 +114,7 @@ describe('Agent demo playback', () => {
     expect(get('.letter')?.textContent).toContain('Just reaching');
     onScreen(true);
     advance();
-    expect(get('.letter')?.textContent).toContain('I loved');
+    expect(get('.letter .agent-change')?.textContent).toContain('I loved');
     click('[aria-label="Pause demo"]');
     advance();
     advance();

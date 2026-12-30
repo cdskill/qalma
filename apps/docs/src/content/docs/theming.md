@@ -8,6 +8,12 @@ description: Style Qalma from the consuming app with CSS, Tailwind, design token
 `@qalma/editor` is headless. It ships no component styles and does not depend on
 Tailwind or a design system. The consuming application owns all presentation.
 
+On this site, a shared theme styles the playground, read-only previews and
+[examples](/examples). It uses Geist for controls and tables, Source Serif 4
+for long-form editing and Geist Mono for code. These are website choices.
+Your app supplies its own theme. See [table styling](/docs/table#styling) and
+[animating a preview](/docs/targeted-edits#how-the-home-page-animates-edits).
+
 ## CSS hooks
 
 | Hook | Where it appears |

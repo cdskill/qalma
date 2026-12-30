@@ -110,28 +110,40 @@ readonly inTable = computed(() => this.editor.query<boolean>('isInTable'));
 
 ## Styling
 
-`prosemirror-tables` ships no styles. At a minimum, give the editor borders, a
-header treatment, the selected-cell highlight, and the resize handle:
+The host controls the table's typography, border radius and cell spacing.
+The website shares these styles between the editor and read-only previews.
+Use your own theme variables in a global stylesheet. To include a read-only
+preview, replace `.ProseMirror` with `:is(.ProseMirror, .schedule-preview)`
+in the table, row and cell rules.
 
 ```css
 .ProseMirror table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg, 0.5rem);
+  overflow: hidden;
   table-layout: fixed;
+  font: var(--type-table, 0.875rem/1.45 system-ui);
 }
 
 .ProseMirror th,
 .ProseMirror td {
   position: relative;
-  border: 1px solid var(--border);
-  padding: 0.45rem 0.6rem;
+  overflow: hidden;
+  padding: var(--cell-padding, 0.4375rem 1rem);
   vertical-align: top;
+}
+
+.ProseMirror tr + tr > :is(th, td) {
+  border-top: 1px solid var(--border);
 }
 
 .ProseMirror th {
   background-color: var(--muted);
-  font-weight: 600;
-  text-align: left;
+  font: var(--type-table-heading, 550 0.8125rem/1.45 system-ui);
+  text-align: start;
 }
 
 .ProseMirror .selectedCell::after {

@@ -153,6 +153,92 @@ enclosing paragraph. Targeted chains require a document change, so toggling
 a stored mark at a caret alone returns `false`. Keep undo, redo and operations
 that require a live view or plugin state on `execute()`.
 
+## How the home page animates edits
+
+The conversation on the [home page](/#agent) is scripted. Each playback step
+runs a public command against a captured target. The email is a read-only
+Angular preview bound to `editor.html()`. The opening uses `replaceSelection`.
+The schedule uses `insertContent` with a fixed table from the app. The last
+step runs `toggleBold` and `setLink` together.
+
+The host applies a CSS class to the changed block in its preview after a
+successful command. The fade, row timing and cursor badge belong to the
+website. They are never stored in the document. No model connection is needed.
+
+Here is a smaller version you can use in a browser component. The app owns the
+preview, so the editable surface can stay detached. For a live editor, capture
+the user's selection before waiting for a response. The table markup here is
+a constant. When using model output, validate structured fields and build the
+table in your app. Never interpolate untrusted strings into HTML.
+
+```typescript
+import { afterNextRender, Component, DestroyRef, inject, signal } from '@angular/core';
+import { createQalmaEditor, EditingPlugin } from '@qalma/editor';
+import { TablePlugin } from '@qalma/editor/table';
+
+@Component({
+  selector: 'app-schedule-preview',
+  standalone: true,
+  template: `
+    <button type="button" [disabled]="!ready()" (click)="showSchedule()">
+      Turn dates into a table
+    </button>
+    <div class="schedule-preview" [class.changed]="changed()"
+         [innerHTML]="editor.html()"></div>
+  `,
+})
+export class SchedulePreview {
+  readonly editor = createQalmaEditor({
+    content: '<p>Sketches by March 4.</p>',
+    plugins: [EditingPlugin, TablePlugin.configure({ resizable: false })],
+  });
+  readonly ready = signal(false);
+  readonly changed = signal(false);
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.editor.unmount());
+    afterNextRender(() => {
+      this.editor.mount(document.createElement('div'));
+      this.ready.set(true);
+    });
+  }
+
+  showSchedule() {
+    // This example starts with one plain paragraph.
+    const target = this.editor.captureRange({ from: 1, to: 1 + 'Sketches by March 4.'.length });
+    try {
+      const applied = this.editor.chain(target).insertContent(
+        '<table><tr><th>Deliverable</th><th>Due</th></tr>' +
+        '<tr><td>Sketches</td><td>March 4</td></tr></table>'
+      ).run();
+      this.changed.set(applied);
+      if (applied) this.ready.set(false);
+    } finally {
+      target?.release();
+    }
+  }
+}
+```
+
+Put this in your application's global stylesheet so the rules reach the HTML
+inside the preview. The [table styling guide](/docs/table#styling) covers the
+borders and layout.
+
+```css
+@media (prefers-reduced-motion: no-preference) {
+  .schedule-preview.changed tr {
+    animation: reveal-row 400ms ease-out both;
+  }
+  .schedule-preview.changed tr + tr {
+    animation-delay: 110ms;
+  }
+}
+@keyframes reveal-row {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+```
+
 ## Authorize agent actions in your app
 
 A target identifies where a command starts. It does not restrict what trusted

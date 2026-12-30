@@ -66,21 +66,21 @@ export const routeMeta: RouteMeta = {
           names are the compatibility contract; their values should come from
           your product design system.
         </p>
-        <div class="overflow-hidden rounded-xl border border-border">
-          <table class="w-full text-left text-sm">
-            <thead class="bg-secondary/60 text-xs uppercase text-muted-foreground">
+        <div class="site-table-scroll">
+          <table>
+            <thead>
               <tr>
-                <th class="px-3 py-2 font-semibold">Token</th>
-                <th class="px-3 py-2 font-semibold">Used for</th>
+                <th>Token</th>
+                <th>Used for</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-border">
+            <tbody>
               @for (token of cssTokens; track token.name) {
-                <tr class="bg-card/50 align-top">
-                  <td class="whitespace-nowrap px-3 py-2 font-mono text-xs">
+                <tr>
+                  <td class="font-mono text-xs">
                     {{ token.name }}
                   </td>
-                  <td class="px-3 py-2 text-muted-foreground">
+                  <td>
                     {{ token.description }}
                   </td>
                 </tr>
@@ -136,21 +136,21 @@ export const routeMeta: RouteMeta = {
           Most styling should happen through tokens and host classes. These hooks
           exist for the cases where a product needs targeted overrides.
         </p>
-        <div class="overflow-hidden rounded-xl border border-border">
-          <table class="w-full text-left text-sm">
-            <thead class="bg-secondary/60 text-xs uppercase text-muted-foreground">
+        <div class="site-table-scroll">
+          <table>
+            <thead>
               <tr>
-                <th class="px-3 py-2 font-semibold">Hook</th>
-                <th class="px-3 py-2 font-semibold">Use</th>
+                <th>Hook</th>
+                <th>Use</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-border">
+            <tbody>
               @for (hook of overrideHooks; track hook.name) {
-                <tr class="bg-card/50 align-top">
-                  <td class="whitespace-nowrap px-3 py-2 font-mono text-xs">
+                <tr>
+                  <td class="font-mono text-xs">
                     {{ hook.name }}
                   </td>
-                  <td class="px-3 py-2 text-muted-foreground">
+                  <td>
                     {{ hook.description }}
                   </td>
                 </tr>

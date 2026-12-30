@@ -128,7 +128,7 @@ type PlaygroundOutputFormat = 'html' | 'json' | 'markdown';
         #mentionSurface
         #dragHandle="qalmaDragHandle"
         #selectionToolbar="qalmaSelectionToolbar"
-        class="block max-h-[56vh] overflow-y-auto p-5 [&_.ProseMirror]:mx-auto [&_.ProseMirror]:min-h-72 [&_.ProseMirror]:max-w-[61.5rem] [&_.ProseMirror]:break-words [&_.ProseMirror]:whitespace-pre-wrap [&_.ProseMirror]:outline-none"
+        class="site-document block max-h-[56vh] overflow-y-auto p-5 [&_.ProseMirror]:mx-auto [&_.ProseMirror]:min-h-72 [&_.ProseMirror]:max-w-[61.5rem] [&_.ProseMirror]:break-words [&_.ProseMirror]:whitespace-pre-wrap [&_.ProseMirror]:outline-none"
         [qalmaDragHandle]="editor"
         [qalmaSelectionToolbar]="editor"
         (mouseover)="linkPopover.showPreview($event)"

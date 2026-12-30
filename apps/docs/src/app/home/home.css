@@ -1,60 +1,14 @@
-@font-face {
-  font-family: Geist;
-  src: url('/fonts/geist-latin.woff2') format('woff2');
-  font-weight: 100 900;
-  font-display: optional;
-}
-@font-face {
-  font-family: 'Geist Mono';
-  src: url('/fonts/geist-mono-latin.woff2') format('woff2');
-  font-weight: 100 900;
-  font-display: optional;
-}
-@font-face {
-  font-family: 'Source Serif 4';
-  src: url('/fonts/source-serif-4-latin.woff2') format('woff2');
-  font-weight: 200 900;
-  font-display: optional;
-}
 :host {
-  --home-mono: 'Geist Mono', Menlo, monospace;
-  --home-serif: 'Source Serif 4', Georgia, serif;
-  --home-muted: #655f57;
-  --home-line: #dedbd3;
-  --home-paper: #fffefa;
-  --home-panel: #f6f4ee;
   display: block;
   min-height: 100%;
-  color-scheme: light;
-  font:
-    14px/1.5 Geist,
-    'Helvetica Neue',
-    Arial,
-    sans-serif;
-  background: #faf8f3;
-}
-/* The stacked mobile layout shows one pane. Use device faces for the
-   article and code so only Geist competes with the first paint. */
-@media (max-width: 929px) {
-  :host {
-    --home-mono: ui-monospace, Menlo, monospace;
-    --home-serif: Georgia, serif;
-  }
-}
-:host-context(.dark) {
-  color-scheme: dark;
-  --home-muted: #b6afa4;
-  --home-line: #393734;
-  --home-paper: #191815;
-  --home-panel: #141310;
-  background: var(--background);
+  font: var(--type-ui);
 }
 .frame {
   width: min(88%, 1176px);
   margin: auto;
 }
 header {
-  border-bottom: 1px solid var(--home-line);
+  border-bottom: 1px solid var(--border);
 }
 .bar,
 nav,
@@ -80,18 +34,10 @@ footer button:hover {
   height: 68px;
   gap: 16px;
 }
-.logo {
-  letter-spacing: -0.055em;
-  font-size: 23px;
-  font-weight: 650;
-}
-.logo img {
-  margin-left: -4px;
-}
 nav {
   margin-left: 26px;
   gap: 27px;
-  color: var(--home-muted);
+  color: var(--muted-foreground);
   font-weight: 450;
 }
 .github {
@@ -103,7 +49,7 @@ app-docs-search {
   margin-left: auto;
 }
 app-theme-toggle {
-  border-left: 1px solid var(--home-line);
+  border-left: 1px solid var(--border);
   padding-left: 12px;
 }
 footer.frame {
@@ -112,7 +58,7 @@ footer.frame {
   justify-content: space-between;
   padding: 20px 0 34px;
   font-size: 13px;
-  color: var(--home-muted);
+  color: var(--muted-foreground);
 }
 #playground {
   padding-block: 26px;
@@ -151,12 +97,6 @@ footer.frame {
   app-theme-toggle {
     padding-left: 5px;
   }
-  .logo {
-    font-size: 21px;
-  }
-  .logo img {
-    width: 27px;
-  }
   footer.frame {
     font-size: 12px;
   }
@@ -166,7 +106,7 @@ footer.frame {
   margin-top: clamp(52px, 6vw, 88px);
   scroll-margin-top: 40px;
   padding-bottom: 32px;
-  border-bottom: 1px solid var(--home-line);
+  border-bottom: 1px solid var(--border);
 }
 .agent-intro {
   display: flex;
@@ -184,7 +124,7 @@ footer.frame {
 }
 .agent-intro em {
   color: var(--accent);
-  font: italic 440 1.09em/1 var(--home-serif);
+  font: italic 440 1.09em/1 var(--font-serif);
   letter-spacing: -0.055em;
 }
 .agent-intro a {
@@ -194,7 +134,7 @@ footer.frame {
   min-height: 542px;
   display: grid;
   place-items: center;
-  color: var(--home-muted);
+  color: var(--muted-foreground);
 }
 @media (max-width: 760px) {
   #agent {
@@ -215,6 +155,7 @@ footer.frame {
 }
 
 /* A scroll anchor, never an interactive control. */
+#playground:focus,
 #agent:focus {
   outline: none;
 }

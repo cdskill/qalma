@@ -2,18 +2,9 @@
 /* Spartan brain preset provides the shared Helm utilities used by local
  * wrappers, including CDK overlay positioning and progress animations. */
 @import '@spartan-ng/brain/hlm-tailwind-preset.css';
+@import './styles/tokens.css';
+@import './styles/site-surfaces.css';
 @source '../../../libs/ui-kit/src';
-
-/* ------------------------------------------------------------------ *
- * Qalma design system
- * ------------------------------------------------------------------ *
- * Built on the shadcn / spartan-ng token contract so every primitive
- * (brain + helm) and every Tailwind utility reads from the same source
- * of truth. The palette is "ink on paper": a warm off-white surface in
- * light mode, deep ink in dark mode, with a sepia accent (the qalam).
- * ------------------------------------------------------------------ */
-
-@custom-variant dark (&:is(.dark *));
 
 /* Scrollable region without a visible scrollbar (sidebar / TOC columns). */
 @utility scrollbar-hide {
@@ -23,116 +14,6 @@
   &::-webkit-scrollbar {
     display: none;
   }
-}
-
-:root {
-  --radius: 0.625rem;
-
-  /* paper / ink surfaces */
-  --background: #faf7f1;
-  --foreground: #1c1917;
-  --card: #ffffff;
-  --card-foreground: #1c1917;
-  --popover: #ffffff;
-  --popover-foreground: #1c1917;
-
-  /* ink is the primary action color in light mode */
-  --primary: #1c1917;
-  --primary-foreground: #faf7f1;
-  --secondary: #f3eadb;
-  --secondary-foreground: #44403c;
-  --muted: #f1ece2;
-  --muted-foreground: #78716c;
-
-  /* sepia accent — the calligraphic ink */
-  --accent: #8c5a2b;
-  --accent-foreground: #ffffff;
-  --accent-subtle: #f0e2c8;
-
-  --destructive: #b91c1c;
-  --border: #e6dfd3;
-  --input: #e6dfd3;
-  --ring: #8c5a2b;
-
-  /* syntax-highlight palette (light) */
-  --hl-attr: #1d4ed8;
-  --hl-builtin: #0f766e;
-  --hl-comment: #8a8377;
-  --hl-keyword: #7c3aed;
-  --hl-number: #c2410c;
-  --hl-meta: #57534e;
-  --hl-string: #15803d;
-  --hl-title: #b45309;
-  --hl-type: #0e7490;
-  --hl-variable: #0369a1;
-}
-
-.dark {
-  --background: #100f0d;
-  --foreground: #ede7db;
-  --card: #181613;
-  --card-foreground: #ede7db;
-  --popover: #181613;
-  --popover-foreground: #ede7db;
-
-  --primary: #ede7db;
-  --primary-foreground: #100f0d;
-  --secondary: #251e14;
-  --secondary-foreground: #d6ccbc;
-  --muted: #1f1b16;
-  --muted-foreground: #9b9287;
-
-  --accent: #d9a45b;
-  --accent-foreground: #1c1917;
-  --accent-subtle: #3a2e1c;
-
-  --destructive: #f0997b;
-  --border: #2b2722;
-  --input: #2b2722;
-  --ring: #d9a45b;
-
-  /* syntax-highlight palette (dark) */
-  --hl-attr: #7dd3fc;
-  --hl-builtin: #5eead4;
-  --hl-comment: #78716c;
-  --hl-keyword: #c4b5fd;
-  --hl-number: #fdba74;
-  --hl-meta: #a8a29e;
-  --hl-string: #86efac;
-  --hl-title: #fcd34d;
-  --hl-type: #67e8f9;
-  --hl-variable: #7dd3fc;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent-subtle: var(--accent-subtle);
-  --color-destructive: var(--destructive);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-
-  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-serif: 'Fraunces', ui-serif, Georgia, 'Times New Roman', serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace;
 }
 
 @layer base {
@@ -154,10 +35,6 @@
     text-rendering: optimizeLegibility;
   }
 
-  body:has(app-home) {
-    font-family: system-ui, sans-serif;
-  }
-
   ::selection {
     background-color: var(--color-accent-subtle);
     color: var(--color-foreground);
@@ -172,10 +49,11 @@
 qalma-content .ProseMirror {
   outline: none;
   white-space: pre-wrap;
+  caret-color: var(--accent);
 }
 
 qalma-content .ProseMirror p {
-  margin-bottom: 0.75rem;
+  margin-bottom: var(--document-gap);
 }
 
 qalma-content .ProseMirror h1 {
@@ -256,7 +134,7 @@ qalma-content .ProseMirror blockquote {
   font-style: italic;
 }
 
-qalma-content .ProseMirror a {
+:is(qalma-content .ProseMirror, .site-document) a {
   color: var(--color-accent);
   text-decoration: underline;
   text-decoration-thickness: 1px;
@@ -264,18 +142,18 @@ qalma-content .ProseMirror a {
   cursor: pointer;
 }
 
-qalma-content .ProseMirror a:hover {
+:is(qalma-content .ProseMirror, .site-document) a:hover {
   text-decoration-thickness: 2px;
 }
 
-qalma-content .ProseMirror a:focus-visible {
+:is(qalma-content .ProseMirror, .site-document) a:focus-visible {
   outline: 2px solid var(--color-ring);
   outline-offset: 2px;
   border-radius: 2px;
 }
 
 qalma-content .ProseMirror [data-qalma-mention] {
-  border-radius: 0.25rem;
+  border-radius: var(--radius-sm);
   background: var(--color-accent-subtle);
   color: var(--color-accent);
   font-weight: 600;
@@ -300,7 +178,7 @@ qalma-content .ProseMirror img {
   max-height: 18rem;
   margin: 0 0.125rem;
   border: 1px solid var(--color-border);
-  border-radius: 0.5rem;
+  border-radius: var(--radius-lg);
   object-fit: contain;
 }
 
@@ -384,7 +262,7 @@ qalma-content .ProseMirror blockquote[style*='text-align: right'] {
 }
 
 .qalma-comment-body :not(pre) > code {
-  border-radius: 0.25rem;
+  border-radius: var(--radius-sm);
   background: var(--color-muted);
   padding: 0.125rem 0.3rem;
   font-family: var(--font-mono);
@@ -398,7 +276,7 @@ qalma-content .ProseMirror blockquote[style*='text-align: right'] {
 }
 
 .qalma-comment-body .qalma-mention {
-  border-radius: 0.25rem;
+  border-radius: var(--radius-sm);
   background: var(--color-accent-subtle);
   color: var(--color-accent);
   font-weight: 600;
@@ -509,7 +387,7 @@ qalma-content .ProseMirror blockquote[style*='text-align: right'] {
 :where(.qalma-prose, .analog-markdown-route, .qalma-docs-content)
   :not(pre)
   > code {
-  border-radius: 0.25rem;
+  border-radius: var(--radius-sm);
   background: var(--color-muted);
   padding: 0.15rem 0.35rem;
   font-family: var(--font-mono);
@@ -520,7 +398,7 @@ qalma-content .ProseMirror blockquote[style*='text-align: right'] {
   margin-bottom: 1.1rem;
   overflow-x: auto;
   border: 1px solid var(--color-border);
-  border-radius: 0.5rem;
+  border-radius: var(--radius-lg);
   background: var(--color-muted);
   padding: 0.85rem 1rem;
   font-family: var(--font-mono);
@@ -534,7 +412,7 @@ qalma-content .ProseMirror blockquote[style*='text-align: right'] {
 }
 
 qalma-content .ProseMirror :not(pre) > code {
-  border-radius: 0.25rem;
+  border-radius: var(--radius-sm);
   background: var(--color-muted);
   padding: 0.125rem 0.3rem;
   font-family: var(--font-mono);
@@ -603,40 +481,6 @@ qalma-content .ProseMirror :not(pre) > code {
 /* ------------------------------------------------------------------ *
  * Docs tables
  * ------------------------------------------------------------------ */
-:where(.qalma-prose, .analog-markdown-route) table {
-  width: 100%;
-  margin: 1.4rem 0;
-  border: 1px solid var(--color-border);
-  border-radius: 0.5rem;
-  border-spacing: 0;
-  border-collapse: separate;
-  overflow: hidden;
-  font-size: 0.8125rem;
-}
-
-:where(.qalma-prose, .analog-markdown-route) thead {
-  background: var(--color-muted);
-}
-
-:where(.qalma-prose, .analog-markdown-route) th {
-  padding: 0.55rem 0.9rem;
-  text-align: left;
-  font-weight: 600;
-  color: var(--color-foreground);
-  white-space: nowrap;
-}
-
-:where(.qalma-prose, .analog-markdown-route) td {
-  padding: 0.55rem 0.9rem;
-  vertical-align: top;
-  color: var(--color-muted-foreground);
-}
-
-:where(.qalma-prose, .analog-markdown-route) tbody tr + tr td,
-:where(.qalma-prose, .analog-markdown-route) thead + tbody td {
-  border-top: 1px solid var(--color-border);
-}
-
 :where(.qalma-prose, .analog-markdown-route, .qalma-docs-content) td > code {
   white-space: nowrap;
 }
@@ -648,7 +492,7 @@ qalma-content .ProseMirror :not(pre) > code {
   justify-content: center;
   padding: 1.25rem;
   border: 1px solid var(--color-border);
-  border-radius: 0.75rem;
+  border-radius: var(--radius-xl);
   background: var(--color-card);
 }
 
@@ -729,7 +573,7 @@ qalma-content .ProseMirror :not(pre) > code {
 .docs-pm {
   margin: 1.4rem 0;
   border: 1px solid var(--color-border);
-  border-radius: 0.5rem;
+  border-radius: var(--radius-lg);
   overflow: hidden;
   background: var(--color-muted);
 }
@@ -802,7 +646,7 @@ qalma-content .ProseMirror .qalma-code-block {
   margin-bottom: 0.75rem;
   overflow: hidden;
   border: 1px solid var(--color-border);
-  border-radius: 0.5rem;
+  border-radius: var(--radius-lg);
   background: var(--color-muted);
 }
 
@@ -838,7 +682,7 @@ qalma-content .ProseMirror .qalma-code-block-copy {
   min-width: 4.25rem;
   height: 1.65rem;
   border: 1px solid var(--color-border);
-  border-radius: 0.375rem;
+  border-radius: var(--radius-md);
   background: var(--color-card);
   color: var(--color-secondary-foreground);
   cursor: pointer;
@@ -936,39 +780,6 @@ qalma-content .ProseMirror .qalma-code-block pre {
 /*
  * Tables (TablePlugin / prosemirror-tables)
  */
-qalma-content .ProseMirror .tableWrapper {
-  margin: 1.1rem 0;
-  overflow-x: auto;
-}
-qalma-content .ProseMirror table {
-  width: 100%;
-  border-collapse: collapse;
-  table-layout: fixed;
-  overflow: hidden;
-}
-qalma-content .ProseMirror th,
-qalma-content .ProseMirror td {
-  position: relative;
-  box-sizing: border-box;
-  min-width: 6rem;
-  padding: 0.45rem 0.6rem;
-  border: 1px solid var(--color-border);
-  vertical-align: top;
-  /* Clip the absolutely-positioned column-resize-handle widget to the cell so
-     it can never overflow the table wrapper and trigger a horizontal scrollbar
-     (which would grow the table height on hover). `overflow` is honored on
-     cells but not reliably on the table element itself. */
-  overflow: hidden;
-}
-qalma-content .ProseMirror th {
-  background-color: var(--color-secondary);
-  font-weight: 600;
-  text-align: left;
-}
-qalma-content .ProseMirror th > *:last-child,
-qalma-content .ProseMirror td > *:last-child {
-  margin-bottom: 0;
-}
 qalma-content .ProseMirror .selectedCell::after {
   content: '';
   position: absolute;
@@ -997,10 +808,10 @@ qalma-content .ProseMirror.resize-cursor {
   height: 42px;
   width: auto;
   padding: 0 14px;
-  border-color: var(--home-line);
+  border-color: var(--border);
   background: transparent;
-  font: 13px var(--home-mono);
-  color: var(--home-muted);
+  font: 13px var(--font-mono);
+  color: var(--muted-foreground);
 }
 .docs-copy.home-install:hover {
   background: var(--muted);
@@ -1025,12 +836,12 @@ app-home-demo .demo-toolbar {
   height: 50px;
   padding: 0 16px;
   gap: 3px;
-  border-bottom: 1px solid var(--home-line);
+  border-bottom: 1px solid var(--border);
 }
 app-home-demo .demo-toolbar button {
   width: 32px;
   height: 32px;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   display: grid;
   place-items: center;
   cursor: pointer;
@@ -1056,7 +867,7 @@ app-home-demo
   .demo-toolbar
   button:is([aria-label='Undo'], [aria-label='Bulleted list'])::before {
   content: '';
-  background: var(--home-line);
+  background: var(--border);
   position: absolute;
   height: 17px;
   width: 1px;
@@ -1064,8 +875,8 @@ app-home-demo
 }
 app-home-demo .demo-toolbar span {
   margin-left: auto;
-  color: var(--home-muted);
-  font: 12px var(--home-mono);
+  color: var(--muted-foreground);
+  font: 12px var(--font-mono);
   padding-right: 7px;
 }
 app-home-demo :is(.preview-text, .ProseMirror) {
@@ -1073,24 +884,21 @@ app-home-demo :is(.preview-text, .ProseMirror) {
   overflow-wrap: anywhere;
   caret-color: var(--accent);
   min-height: 110px;
-  font-size: 17px;
-  line-height: 1.6;
 }
 app-home-demo .ProseMirror:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 6px;
 }
 app-home-demo .article :is(.preview-text, .ProseMirror) {
-  font: 18px/1.55 var(--home-serif);
   letter-spacing: -0.01em;
 }
 app-home-demo app-demo-paper :is(.preview-text, .ProseMirror) h2 {
-  font: 450 clamp(29px, 2.7vw, 38px)/1.1 var(--home-serif);
+  font: 450 clamp(29px, 2.7vw, 38px)/1.1 var(--font-serif);
   letter-spacing: -0.042em;
   margin: 0 0 18px;
 }
 app-home-demo app-demo-paper :is(.preview-text, .ProseMirror) p {
-  margin: 0 0 0.76em;
+  margin: 0 0 var(--document-gap);
   text-wrap: pretty;
 }
 app-home-demo app-demo-paper :is(.preview-text, .ProseMirror) p:last-child {
@@ -1100,13 +908,13 @@ app-home-demo .article :is(.preview-text, .ProseMirror) blockquote {
   margin: 0;
   padding-left: 1rem;
   border-left: 2px solid var(--accent);
-  color: var(--home-muted);
+  color: var(--muted-foreground);
   font-family: inherit;
   font-style: italic;
 }
 app-home-demo .docs-copy {
   background: transparent;
-  color: var(--home-muted);
+  color: var(--muted-foreground);
   border: 0;
 }
 app-home-demo .docs-copy:hover {
@@ -1115,11 +923,6 @@ app-home-demo .docs-copy:hover {
 app-home-demo ::selection {
   background: var(--accent-subtle);
   color: var(--foreground);
-}
-@media (max-width: 1100px) {
-  app-home-demo .article :is(.preview-text, .ProseMirror) {
-    font-size: 17px;
-  }
 }
 @media (max-width: 570px) {
   app-home-demo .demo-toolbar span {

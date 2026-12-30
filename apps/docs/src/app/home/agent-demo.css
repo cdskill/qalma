@@ -1,30 +1,20 @@
 app-agent-demo {
   display: block;
-  --gold: #f3be7c;
-  --ink: #24221f;
-  --agent: #a15b21;
-  --wash: #f6e5c9;
-
-  .dark & {
-    --ink: #24221e;
-    --wash: #49341f;
-    --agent: #ffc180;
-  }
   .session {
     display: grid;
     grid-template-columns: 37% minmax(0, 1fr);
-    border-radius: 12px;
+    border-radius: var(--radius-xl);
     overflow: hidden;
-    background: var(--home-paper);
+    background: var(--card);
     box-shadow:
-      0 12px 30px -20px #32220733,
-      inset 0 0 0 1px var(--home-line);
+      var(--panel-shadow),
+      inset 0 0 0 1px var(--border);
   }
   .chat {
     background:
-      radial-gradient(ellipse at 115% 0%, #9954213d, transparent 53%),
-      var(--ink);
-    color: #fffaf0;
+      radial-gradient(ellipse at 115% 0%, var(--inverse-glow), transparent 53%),
+      var(--inverse);
+    color: var(--inverse-foreground);
     display: flex;
     flex-direction: column;
     padding: 0 clamp(22px, 2.4vw, 36px);
@@ -53,15 +43,15 @@ app-agent-demo {
     letter-spacing: -0.02em;
   }
   .chat .heading {
-    border-bottom: 1px solid #ffffff20;
+    border-bottom: 1px solid var(--inverse-line);
   }
   .heading > svg {
-    color: var(--gold);
+    color: var(--inverse-accent);
   }
   .heading span {
     margin-left: auto;
-    color: #dbc8b2;
-    font: 11px var(--home-mono);
+    color: var(--inverse-muted);
+    font: 11px var(--font-mono);
     letter-spacing: 0;
   }
   .prompt {
@@ -69,15 +59,16 @@ app-agent-demo {
     width: fit-content;
     max-width: 90%;
     padding: 14px 18px;
-    background: #ffffff1a;
-    border: 1px solid #ffffff14;
-    border-radius: 16px 16px 3px 16px;
+    background: var(--inverse-hover);
+    border: 1px solid var(--inverse-line);
+    border-radius: var(--radius-2xl) var(--radius-2xl) var(--radius-sm)
+      var(--radius-2xl);
     line-height: 1.55;
     text-wrap: pretty;
   }
   .answer {
     min-height: 3.1em;
-    color: #f0e9dd;
+    color: var(--inverse-foreground);
     line-height: 1.55;
     text-wrap: pretty;
   }
@@ -89,9 +80,9 @@ app-agent-demo {
     justify-content: start;
     gap: 12px;
     padding: 0 12px;
-    color: #bdb7ad;
+    color: var(--inverse-muted);
     min-height: 40px;
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     text-align: left;
     font-size: 13px;
     transition:
@@ -99,20 +90,20 @@ app-agent-demo {
       color 0.22s;
   }
   .step.done {
-    color: #f5efe5;
+    color: var(--inverse-foreground);
   }
   .step.current {
-    background: #f9ba6a13;
-    color: var(--gold);
+    background: var(--inverse-selected);
+    color: var(--inverse-accent);
   }
   .step:hover,
   .control:hover {
-    background: #ffffff1a;
+    background: var(--inverse-hover);
   }
   .step ng-icon + ng-icon,
   .typing {
     margin-left: auto;
-    color: var(--gold);
+    color: var(--inverse-accent);
   }
   .typing {
     letter-spacing: 0.14em;
@@ -120,13 +111,13 @@ app-agent-demo {
   .player {
     margin-top: auto;
     padding: 18px 0;
-    border-top: 1px solid #ffffff20;
+    border-top: 1px solid var(--inverse-line);
     gap: 14px;
   }
   .control {
     width: 34px;
     height: 34px;
-    border: 1px solid #ffffff45;
+    border: 1px solid var(--inverse-border);
     border-radius: 50%;
   }
   .progress {
@@ -134,26 +125,26 @@ app-agent-demo {
   }
   .progress span {
     height: 3px;
-    background: #ffffff30;
+    background: var(--inverse-track);
     flex: 1;
     overflow: hidden;
     position: relative;
   }
   .progress span:nth-child(odd) {
     margin-left: 5px;
-    border-radius: 4px 0 0 4px;
+    border-radius: var(--radius-sm) 0 0 var(--radius-sm);
   }
   .progress span:nth-child(even) {
-    border-radius: 0 4px 4px 0;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
   }
   .progress .filled {
-    background: var(--gold);
+    background: var(--inverse-accent);
   }
   .progress .active::before {
     content: '';
     position: absolute;
     inset: 0;
-    background: var(--gold);
+    background: var(--inverse-accent);
     transform-origin: left;
     animation: agent-fill 2s linear both paused;
   }
@@ -161,42 +152,42 @@ app-agent-demo {
     animation-play-state: running;
   }
   .counter {
-    font: 11px var(--home-mono);
+    font: 11px var(--font-mono);
     text-align: right;
     min-width: 7ch;
-    color: #e4ddcf;
+    color: var(--inverse-muted);
   }
   article {
     padding: 0 7% 32px;
     min-height: 542px;
   }
   article .heading {
-    border-bottom: 1px solid var(--home-line);
+    border-bottom: 1px solid var(--border);
   }
   article ng-icon {
-    color: var(--home-muted);
+    color: var(--muted-foreground);
   }
   .compare {
     margin-left: auto;
     padding: 3px;
-    border-radius: 7px;
-    background: var(--home-panel);
-    border: 1px solid var(--home-line);
+    border-radius: var(--radius-lg);
+    background: var(--muted);
+    border: 1px solid var(--border);
   }
   .compare button {
     min-height: 26px;
     padding: 0 12px;
     font-size: 12px;
     font-weight: 500;
-    color: var(--home-muted);
-    border-radius: 4px;
+    color: var(--muted-foreground);
+    border-radius: var(--radius-sm);
   }
   .compare button[aria-pressed='true'] {
-    background: var(--home-paper);
+    background: var(--card);
     color: var(--foreground);
     box-shadow:
-      0 1px 3px #24180022,
-      0 0 0 1px var(--home-line);
+      var(--control-shadow),
+      0 0 0 1px var(--border);
   }
   .compare button:hover {
     color: var(--accent);
@@ -206,59 +197,22 @@ app-agent-demo {
     grid-template-columns: 80px auto;
     padding: 17px 0;
     row-gap: 6px;
-    border-bottom: 1px solid var(--home-line);
+    border-bottom: 1px solid var(--border);
   }
   dt {
-    color: var(--home-muted);
+    color: var(--muted-foreground);
   }
   dd {
     font-weight: 500;
   }
   .letter {
-    margin-top: 23px;
-    font: 18px/1.5 var(--home-serif);
+    margin-top: calc(6 * var(--spacing));
     overflow-wrap: anywhere;
   }
-  .letter {
-    & > * + * {
-      margin-top: 14px;
-    }
-    & a {
-      color: var(--accent);
-      text-decoration: underline;
-      text-underline-offset: 3px;
-    }
-    & table {
-      width: 100%;
-      font:
-        14px/1.45 Geist,
-        sans-serif;
-      border-collapse: separate;
-      border: 1px solid var(--home-line);
-      border-radius: 7px;
-      overflow: hidden;
-      border-spacing: 0;
-    }
-    & th,
-    & td {
-      text-align: left;
-      padding: 7px 16px;
-    }
-    & td {
-      border-top: 1px solid var(--home-line);
-    }
-    & th {
-      font-size: 13px;
-      background: var(--home-panel);
-      font-weight: 550;
-    }
-  }
-  .letter[data-frame='0'] > p:nth-child(2),
-  .letter[data-frame='2'] > p:nth-child(3),
-  .letter[data-frame='4'] > p:nth-child(4) {
-    background: var(--wash);
-    border-radius: 3px;
-    box-shadow: 0 0 0 4px var(--wash);
+  .letter > .agent-target {
+    background: var(--edit-highlight);
+    border-radius: var(--radius-sm);
+    box-shadow: 0 0 0 4px var(--edit-highlight);
     position: relative;
     animation: agent-select 0.45s ease both;
   }
@@ -266,31 +220,26 @@ app-agent-demo {
     position: absolute;
     top: -17px;
     right: 0;
-    background: var(--agent);
-    color: var(--home-paper);
-    font:
-      500 11px/19px Geist,
-      sans-serif;
+    background: var(--edit-cursor);
+    color: var(--card);
+    font: 500 11px/19px var(--font-sans);
     padding: 0 7px;
-    border-radius: 5px 5px 5px 0;
+    border-radius: var(--radius-sm) var(--radius-sm) var(--radius-sm) 0;
   }
-  .letter[data-frame='0'] > p:nth-child(2)::after,
-  .letter[data-frame='2'] > p:nth-child(3)::after,
-  .letter[data-frame='4'] > p:nth-child(4)::after {
+  .letter > .agent-target::after {
     content: 'Agent';
   }
-  .letter[data-frame='1'] > p:nth-child(2),
-  .letter[data-frame='3'] tr,
-  .letter[data-frame='5'] a {
+  .letter > .agent-change tr,
+  .letter > .agent-change a {
     animation: agent-write 0.62s cubic-bezier(0.15, 0.75, 0.32, 1) both;
   }
-  .letter[data-frame='3'] tr:nth-child(2) {
+  .letter > .agent-change tr:nth-child(2) {
     animation-delay: 0.11s;
   }
-  .letter[data-frame='3'] tr:nth-child(3) {
+  .letter > .agent-change tr:nth-child(3) {
     animation-delay: 0.22s;
   }
-  .letter[data-frame='3'] tr:nth-child(4) {
+  .letter > .agent-change tr:nth-child(4) {
     animation-delay: 0.33s;
   }
   @media (min-width: 761px) and (max-width: 1000px) {
@@ -299,9 +248,6 @@ app-agent-demo {
     }
     article {
       padding-inline: 6%;
-    }
-    .letter {
-      font-size: 16px;
     }
     .heading span {
       font-size: 10px;
@@ -384,22 +330,7 @@ app-agent-demo {
       row-gap: 3px;
     }
     .letter {
-      font-size: 16px;
-      line-height: 1.4;
-      margin-top: 16px;
-    }
-    .letter {
-      & > * + * {
-        margin-top: 11px;
-      }
-      & table {
-        font-size: 12px;
-      }
-      & th,
-      & td {
-        font-size: 12px;
-        padding: 5px 10px;
-      }
+      margin-top: calc(4 * var(--spacing));
     }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -420,9 +351,9 @@ app-agent-demo {
     top: 9px;
     transform: rotate(6deg);
     padding: 5px;
-    background: var(--home-panel);
+    background: var(--muted);
     border: 1px dashed color-mix(in srgb, var(--accent), transparent 40%);
-    outline: 3px solid var(--home-panel);
+    outline: 3px solid var(--muted);
   }
   .stamp img {
     width: 54px;
@@ -441,9 +372,6 @@ app-agent-demo {
     right: 38px;
     transform: rotate(-13deg);
   }
-  .session:not(.running) .letter * {
-    animation: none !important;
-  }
   @media (prefers-reduced-motion: no-preference) {
     .running .heading > svg {
       animation: agent-turn 12s linear infinite;
@@ -451,7 +379,7 @@ app-agent-demo {
     .running .typing {
       animation: agent-pulse 0.9s infinite alternate;
     }
-    .running .letter[data-frame='1'] > p:nth-child(2) {
+    .letter > p.agent-change:not(:has(a)) {
       animation: agent-ink 1.18s ease-out both;
       mask-image: linear-gradient(to right, #000 40%, transparent 52%);
       mask-size: 260% 100%;
@@ -469,9 +397,9 @@ app-agent-demo {
       right: 0;
     }
   }
-  @media (max-width: 380px) {
+  @media (max-width: 430px) {
     article {
-      min-height: 474px;
+      min-height: 476px;
     }
   }
   @media (max-width: 365px) {
@@ -504,7 +432,7 @@ app-agent-demo {
   from {
     opacity: 0.2;
     transform: translateY(5px);
-    background: var(--wash);
+    background: var(--edit-highlight);
   }
   to {
     opacity: 1;

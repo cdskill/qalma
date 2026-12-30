@@ -11,7 +11,7 @@ button {
   gap: 26px;
 }
 button {
-  color: var(--home-muted);
+  color: var(--muted-foreground);
   cursor: pointer;
   position: relative;
   gap: 8px;
@@ -48,9 +48,9 @@ small {
 .split {
   display: grid;
   grid-template-columns: 61% 39%;
-  border: 1px solid var(--home-line);
-  background: var(--home-paper);
-  border-radius: 0 8px 8px 8px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  border-radius: 0 var(--radius-xl) var(--radius-xl) var(--radius-xl);
   overflow: hidden;
 }
 .split.toggled {
@@ -64,20 +64,20 @@ aside {
   min-width: 0;
 }
 aside {
-  background: var(--home-panel);
-  border-left: 1px solid var(--home-line);
+  background: var(--muted);
+  border-left: 1px solid var(--border);
   display: flex;
   flex-direction: column;
 }
 .files {
   gap: 22px;
   padding: 0 16px 0 24px;
-  border-bottom: 1px solid var(--home-line);
+  border-bottom: 1px solid var(--border);
   height: 50px;
   flex-shrink: 0;
 }
 .files button {
-  font: 12px var(--home-mono);
+  font: 12px var(--font-mono);
   height: 100%;
 }
 .files button[aria-pressed='true']::after {
@@ -92,12 +92,12 @@ pre {
   padding: 15px 18px 15px 0;
   overflow: auto;
   tab-size: 2;
-  font: 13px/1.45 var(--home-mono);
+  font: 13px/1.45 var(--font-mono);
   counter-reset: row;
   flex: 1 0 333px;
   max-height: 530px;
   scrollbar-width: thin;
-  scrollbar-color: var(--home-line) transparent;
+  scrollbar-color: var(--border) transparent;
 }
 pre:focus-visible {
   outline-offset: -2px;
@@ -114,7 +114,7 @@ pre:focus-visible {
   position: absolute;
   left: 9px;
   width: 25px;
-  color: var(--home-muted);
+  color: var(--muted-foreground);
   text-align: right;
   font-size: 12px;
   line-height: 1.57;
@@ -124,17 +124,11 @@ pre:focus-visible {
   color: var(--accent);
 }
 .call {
-  color: #765332;
+  color: var(--hl-builtin);
   font-weight: 600;
 }
 .literal {
-  color: #546332;
-}
-:host-context(.dark) .call {
-  color: #e1c79f;
-}
-:host-context(.dark) .literal {
-  color: #b3be98;
+  color: var(--hl-string);
 }
 .output {
   white-space: pre-wrap;

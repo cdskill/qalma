@@ -1,0 +1,105 @@
+/* Shared by the site header and the landing page. */
+.site-wordmark {
+  gap: calc(var(--spacing) * 1.5);
+  font: 650 1.4375rem/1 var(--font-sans);
+  letter-spacing: -0.055em;
+}
+.site-wordmark img {
+  width: 30px;
+  height: 30px;
+  margin-left: calc(-1 * var(--spacing));
+}
+
+/* Apply to a reading surface, never to its toolbar or surrounding controls. */
+.site-document {
+  font: var(--type-document);
+}
+.site-document > p + *,
+.site-document > table + p {
+  margin-top: var(--document-gap);
+}
+.site-document .ProseMirror > :last-child {
+  margin-bottom: 0;
+}
+
+/* Data within an article uses the UI type scale, even inside serif content.
+   Both serialized fragments and editable tables have the same outer edge. */
+:where(
+    .site-document,
+    qalma-content .ProseMirror,
+    .qalma-comment-body,
+    .qalma-prose,
+    .analog-markdown-route,
+    .site-table-scroll
+  )
+  table {
+  width: 100%;
+  border-spacing: 0;
+  border-collapse: separate;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  color: var(--card-foreground);
+  font: var(--type-table);
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+
+  & :is(td, th) {
+    padding: var(--cell-padding);
+    text-align: start;
+    vertical-align: top;
+  }
+  & th {
+    font: var(--type-table-heading);
+    background: var(--muted);
+  }
+  & tr + tr > :is(td, th),
+  & thead + tbody > tr:first-child > :is(td, th) {
+    border-top: 1px solid var(--border);
+  }
+}
+
+:where(.qalma-prose, .analog-markdown-route) table {
+  margin: calc(var(--spacing) * 5) 0;
+}
+.site-table-scroll,
+qalma-content .ProseMirror .tableWrapper {
+  overflow-x: auto;
+}
+qalma-content .ProseMirror :is(.tableWrapper, table) {
+  margin-block: var(--document-gap);
+}
+qalma-content .ProseMirror .tableWrapper table {
+  margin-block: 0;
+}
+qalma-content .ProseMirror table {
+  table-layout: fixed;
+}
+qalma-content .ProseMirror :is(td, th) {
+  position: relative;
+  min-width: 6rem;
+  /* Keep the resize handle inside the cell without growing the scroll area. */
+  overflow: hidden;
+}
+qalma-content .ProseMirror :is(td, th) > :last-child {
+  margin-bottom: 0;
+}
+/* Expose column boundaries when editing without changing column widths. */
+qalma-content
+  .ProseMirror
+  table:is(:hover, :focus-within)
+  :is(td, th)
+  + :is(td, th) {
+  box-shadow: inset 1px 0 var(--border);
+}
+
+@media (max-width: 760px) {
+  .site-wordmark {
+    font-size: 1.3125rem;
+  }
+  .site-wordmark img {
+    width: 27px;
+    height: 27px;
+  }
+}

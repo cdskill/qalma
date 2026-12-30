@@ -37,16 +37,9 @@ import { PosthogService } from '../services/posthog.service';
   providers: [provideIcons({ lucideArrowUpRight, lucideX, simpleGithub })],
   styleUrl: '../home/home.css',
   template: `
-    <link
-      rel="preload"
-      href="/fonts/geist-latin.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
     <header>
       <div class="frame bar">
-        <a routerLink="/" class="logo" aria-label="Qalma home">
+        <a routerLink="/" class="site-wordmark" aria-label="Qalma home">
           <img
             src="/qalma-mark-light.svg"
             class="dark:hidden"

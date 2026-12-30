@@ -1,5 +1,7 @@
 import {
   afterNextRender,
+  afterRenderEffect,
+  viewChild,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -22,7 +24,7 @@ import {
   lucideTable2,
 } from '@ng-icons/lucide';
 
-import { emailSnapshots } from './agent-script';
+import { createEmailDemo } from './agent-script';
 import { HomeMotion } from './home-motion';
 
 const steps = [
@@ -104,14 +106,14 @@ const steps = [
             <button
               type="button"
               class="step"
-              [class.done]="i < snapshot()"
+              [class.done]="i < editCount()"
               [class.current]="current() === i && !finished()"
               (click)="inspect(i)"
               [attr.aria-label]="'Show edit ' + (i + 1) + ' — ' + step.label"
             >
               <ng-icon [name]="step.icon" size="16" aria-hidden="true" />
               {{ step.label }}
-              @if (i < snapshot()) {
+              @if (i < editCount()) {
                 <ng-icon name="lucideCheck" aria-hidden="true" size="15" />
               } @else if (current() === i) {
                 <span class="typing" aria-hidden="true">•••</span>
@@ -168,7 +170,7 @@ const steps = [
             </button>
             <button
               type="button"
-              [attr.aria-pressed]="snapshot() === steps.length"
+              [attr.aria-pressed]="editCount() === steps.length"
               (click)="seek(end)"
             >
               Result
@@ -207,9 +209,9 @@ const steps = [
           </dl>
         </div>
         <div
-          class="letter"
-          [attr.data-frame]="frame() === 0 && paused() ? -1 : frame()"
-          [innerHTML]="snapshots[snapshot()]"
+          #preview
+          class="letter site-document"
+          [innerHTML]="email.html()"
         ></div>
       </article>
       <span class="sr-only" role="status">{{
@@ -224,16 +226,18 @@ export class AgentDemo {
   // Each step has two beats. Spotlight the target, then reveal the edit.
   protected readonly ticks = steps.flatMap((_, i) => [i * 2, i * 2 + 1]);
   protected readonly end = this.ticks.length;
-  protected readonly snapshots = emailSnapshots();
+  protected readonly email = createEmailDemo();
+  private readonly preview =
+    viewChild.required<ElementRef<HTMLElement>>('preview');
   private readonly motion = inject(HomeMotion);
-  protected readonly frame = signal(this.motion.enabled() ? 0 : this.end);
+  protected readonly frame = signal(0);
   private readonly paused = linkedSignal(() => !this.motion.enabled());
   private readonly visible = signal(false);
   private readonly onScreen = signal(false);
   protected readonly current = computed(() =>
     Math.min(Math.floor(this.frame() / 2), steps.length - 1),
   );
-  protected readonly snapshot = computed(() => Math.ceil(this.frame() / 2));
+  protected readonly editCount = computed(() => Math.ceil(this.frame() / 2));
   protected readonly finished = computed(() => this.frame() === this.end);
   protected readonly playing = computed(
     () =>
@@ -246,6 +250,21 @@ export class AgentDemo {
   constructor() {
     const host = inject(ElementRef<HTMLElement>);
     const destroy = inject(DestroyRef);
+    destroy.onDestroy(this.email.destroy);
+    if (!this.motion.enabled()) this.show(this.end);
+
+    // Style only the host's read-only output, never the editable DOM. An edit
+    // is highlighted only after Qalma has accepted the corresponding command.
+    afterRenderEffect((onCleanup) => {
+      if (!this.playing()) return;
+      const block = this.preview().nativeElement.children.item(
+        this.email.blockAt(this.current()),
+      );
+      const state = this.frame() % 2 === 0 ? 'agent-target' : 'agent-change';
+      block?.classList.add(state);
+      onCleanup(() => block?.classList.remove(state));
+    });
+
     afterNextRender(() => {
       const sync = () => this.visible.set(!document.hidden);
       sync();
@@ -271,14 +290,22 @@ export class AgentDemo {
     });
   }
 
+  private show(frame: number): void {
+    if (this.email.applyThrough(Math.ceil(frame / 2))) {
+      this.frame.set(frame);
+    } else {
+      this.paused.set(true);
+    }
+  }
+
   protected toggle(): void {
     this.paused.set(this.playing());
-    if (this.finished()) this.frame.set(0);
+    if (this.finished()) this.show(0);
   }
 
   protected seek(frame: number): void {
     this.paused.set(true);
-    this.frame.set(frame);
+    this.show(frame);
   }
 
   protected inspect(step: number): void {
@@ -287,7 +314,7 @@ export class AgentDemo {
 
   protected advance(tick: number): void {
     if (tick === this.frame() && this.playing()) {
-      this.frame.update((n) => n + 1);
+      this.show(tick + 1);
     }
   }
 }

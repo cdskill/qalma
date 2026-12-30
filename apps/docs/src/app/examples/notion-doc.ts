@@ -86,7 +86,7 @@ const SEED = `<h2>Product brief</h2>
         <qalma-content
           #surface
           #dragHandle="qalmaDragHandle"
-          class="block max-h-[26rem] overflow-y-auto px-6 py-4 [&_.ProseMirror]:min-h-64 [&_.ProseMirror]:break-words [&_.ProseMirror]:outline-none"
+          class="site-document block max-h-[26rem] overflow-y-auto px-6 py-4 [&_.ProseMirror]:min-h-64 [&_.ProseMirror]:break-words [&_.ProseMirror]:outline-none"
           [qalmaDragHandle]="editor"
           (focus)="slashCommandController.refresh()"
           (click)="slashCommandController.refresh()"

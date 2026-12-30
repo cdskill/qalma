@@ -200,7 +200,7 @@ const SEED = `<p>Hi team,</p>
         </qalma-toolbar>
 
         <qalma-content
-          class="block max-h-72 overflow-y-auto px-4 py-3 [&_.ProseMirror]:min-h-44 [&_.ProseMirror]:break-words [&_.ProseMirror]:outline-none"
+          class="site-document block max-h-72 overflow-y-auto px-4 py-3 [&_.ProseMirror]:min-h-44 [&_.ProseMirror]:break-words [&_.ProseMirror]:outline-none"
           (focus)="linkPopover.showPreview($event)"
           (blur)="linkPopover.scheduleHideFromEvent($event)"
           (focusin)="linkPopover.showPreview($event)"

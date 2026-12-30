@@ -16,16 +16,16 @@ export interface Ticket {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section
-      class="my-2 flex flex-wrap items-center gap-3 rounded-lg border border-slate-300 bg-slate-50 p-3 text-sm text-slate-900"
+      class="my-2 flex flex-wrap items-center gap-3 rounded-lg border border-border bg-muted p-3 font-sans text-sm text-foreground ring-ring"
       [class.ring-2]="selected()"
       [attr.aria-label]="'Ticket ' + ticketId()"
     >
-      <strong class="font-mono text-indigo-700">{{ ticketId() }}</strong>
+      <strong class="font-mono text-accent">{{ ticketId() }}</strong>
       <span class="flex-1">{{ title() }}</span>
       @if (!disabled()) {
         <button
           type="button"
-          class="rounded-full border border-slate-300 bg-white px-3 py-1 font-medium hover:border-indigo-500"
+          class="rounded-full border border-border bg-card px-3 py-1 font-medium hover:border-accent"
           [attr.aria-label]="
             'Mark ' + ticketId() + (status() === 'Open' ? ' done' : ' open')
           "
