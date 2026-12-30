@@ -291,6 +291,8 @@ export class MarkdownSerializerState {
   render(node: ProseMirrorNode, parent: ProseMirrorNode, index: number): void {
     // An Angular block has no child text. Preserve its plain label on export.
     if (node.type.spec['qalmaBlockFields'] && node.type.spec.leafText) {
+      const previous = this.atBlockStart;
+      this.atBlockStart = true;
       this.text(
         node.type.spec
           .leafText(node)
@@ -298,6 +300,7 @@ export class MarkdownSerializerState {
           .replace(/</g, '&lt;')
           .replace(/>/g, '&gt;'),
       );
+      this.atBlockStart = previous;
       this.closeBlock(node);
       return;
     }

@@ -419,6 +419,16 @@ describe('Angular blocks', () => {
     expect(editor.html()).toBe('<p></p>');
   });
 
+  it.each([
+    ['# Heading', '\\# Heading'],
+    ['- item', '\\- item'],
+    ['1. item', '1\\. item'],
+    ['First\n## Next', 'First\n\\## Next'],
+  ])('exports %s as a plain Markdown label', (title, escaped) => {
+    editor.execute('insertIssue', { ...example, title });
+    expect(editor.getMarkdown()).toBe(escaped + ' open');
+  });
+
   it('keeps escaped text and validated fields across HTML, stored JSON and a plain mount', () => {
     const title = '<img src=x onerror="bad">';
     editor.execute('insertIssue', { ...example, title });
