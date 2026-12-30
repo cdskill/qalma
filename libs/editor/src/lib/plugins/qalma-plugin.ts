@@ -5,6 +5,8 @@ import {
   Plugin as ProseMirrorPlugin,
 } from 'prosemirror-state';
 
+import type { QalmaContentLimits } from '../editor/content-limits';
+
 export type QalmaStateQuery = (state: EditorState) => boolean;
 export type QalmaQuery<TValue = unknown> = (state: EditorState) => TValue;
 export type QalmaCommandValue = unknown;
@@ -36,7 +38,10 @@ export interface QalmaPlugin<
     nodes: Readonly<Record<string, NodeSpec>>,
   ) => Record<string, NodeSpec>;
   marks?: Record<string, MarkSpec>;
-  commands?: (schema: Schema) => TCommands;
+  commands?: (
+    schema: Schema,
+    limits?: Readonly<QalmaContentLimits>,
+  ) => TCommands;
   commandStates?: (schema: Schema) => Record<string, QalmaStateQuery>;
   queries?: (schema: Schema) => TQueries;
   contentParsers?: Record<string, QalmaContentParser>;

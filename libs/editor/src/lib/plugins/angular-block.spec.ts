@@ -27,6 +27,7 @@ import {
 import {
   getEditorView,
   pasteClipboard,
+  selectText,
 } from '../../../testing/editor-test-utils';
 
 interface Issue {
@@ -332,6 +333,28 @@ describe('Angular blocks', () => {
     expect(editor.execute('insertCard', example)).toBe(false);
     expect(editor.chain().insertIssue(example).run()).toBe(true);
     expect(instances).toHaveLength(1);
+  });
+
+  it('inserts a card at a tracked target without letting later text edits swallow it', () => {
+    editor.setHtml('<p>Before</p><p>Replace</p><p>After</p>');
+    selectText(editor, 'Replace');
+    const target = editor.captureSelection();
+    selectText(editor, 'After');
+    expect(editor.chain(target).insertIssue(example).run()).toBe(true);
+    expect(instances).toHaveLength(1);
+    expect(editor.getJSON().content?.map((node) => node.type)).toEqual([
+      'paragraph',
+      'issue',
+      'paragraph',
+    ]);
+    const { state } = getEditorView(editor);
+    expect(
+      state.doc.textBetween(state.selection.from, state.selection.to),
+    ).toBe('After');
+    expect(editor.captureRange({ from: 1, to: state.selection.to })).toBeNull();
+    expect(editor.execute('undo')).toBe(true);
+    expect(instances[0].destroyed).toBe(1);
+    expect(editor.html()).toBe('<p>Before</p><p>Replace</p><p>After</p>');
   });
 
   it('preserves the instance and selection across edits and distinct undo steps', () => {

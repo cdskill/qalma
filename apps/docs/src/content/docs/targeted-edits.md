@@ -1,0 +1,163 @@
+---
+title: Targeted edits
+description: Capture a selection or caret, keep editing and apply a typed command chain to the original target.
+---
+
+# Targeted edits
+
+A user selects the second paragraph, opens a rewrite dialog and edits the
+first paragraph while waiting. Capture the target before opening the dialog.
+When the user accepts, Qalma applies the change at the tracked location.
+If someone edits the selected text in the meantime, the change fails.
+
+Try **Targeted edits** in the [playground](/#playground). Select text, choose
+**Capture target**, type somewhere else, then change the proposed text and
+choose **Apply text**. Undo once to restore the original selection's content.
+Repeat while typing inside the captured text to see the conflict message.
+
+## Replace text after a delay
+
+This Angular example runs locally. The timeout stands in for a slow operation.
+Keep the handle in the application and release it on cancellation or failure.
+
+```typescript
+import { Component, signal } from '@angular/core';
+import {
+  createQalmaEditor, EditingPlugin, HistoryPlugin, QalmaContent,
+  QalmaEditor, TextFormattingKit,
+} from '@qalma/editor';
+
+@Component({
+  selector: 'app-rewrite',
+  standalone: true,
+  imports: [QalmaContent, QalmaEditor],
+  template: `
+    <qalma-editor [editor]="editor"><qalma-content /></qalma-editor>
+    <button type="button" (mousedown)="$event.preventDefault()"
+            (click)="rewrite()">Uppercase and toggle bold in 3 seconds</button>
+    <p role="status">{{ message() }}</p>
+  `,
+})
+export class Rewrite {
+  readonly editor = createQalmaEditor({
+    content: '<p>Keep typing here.</p><p>Select this sentence.</p>',
+    plugins: [EditingPlugin, HistoryPlugin, ...TextFormattingKit],
+  });
+  readonly message = signal('');
+
+  async rewrite() {
+    const target = this.editor.captureSelection();
+    if (!target) return;
+    try {
+      if (!target.text) {
+        this.message.set('Select text first.');
+        return;
+      }
+      this.message.set('Waiting…');
+      await new Promise(resolve => setTimeout(resolve, 3000));
+      const applied = this.editor.chain(target)
+        .replaceSelection(target.text.toUpperCase())
+        .toggleBold()
+        .run();
+      this.message.set(applied ? 'Applied.' : 'Check the selection and try again.');
+    } finally {
+      target.release();
+    }
+  }
+}
+```
+
+## Capture a range
+
+`captureSelection()` captures a text selection or caret in a mounted, editable
+editor. `captureRange({ from, to })` accepts current document positions, such
+as those from [SelectionPlugin](/docs/selection). A position includes document
+structure. A string index in the HTML or plain text is not a document position.
+
+```typescript
+const range = editor.query('selection'); // Install SelectionPlugin for this query.
+const target = range && editor.captureRange(range);
+```
+
+Both methods return a local `QalmaEditTarget` or `null`. Invalid positions,
+split UTF-16 surrogate pairs, node selections, protected atoms and ranges
+crossing table cells are rejected. Contiguous sibling text blocks are supported.
+The handle has the original `text`, a `status()` signal and a `release()` method.
+
+| Status | Meaning |
+| --- | --- |
+| `active` | Ready to use. Edits before the range move it. Insertions at its edges stay outside. |
+| `conflict` | The content, formatting or block context changed, another edit used the same caret, or the editor was reset, unmounted or made read-only. Capture again. |
+| `applied` | An accepted document change consumed the handle. Undo does not reactivate it. |
+| `released` | The application discarded the pending operation. Releasing a finished target is safe. |
+
+`chain(null)`, foreign handles and finished targets fail without touching the
+live selection. A rejected command leaves an active target available for retry.
+A moved cursor follows the accepted edit without taking focus. Use `.focus()`
+only if you want to focus the editor. With `HistoryPlugin`, undo rolls back
+the entire chain in one step.
+
+## Choose a command
+
+Add `EditingPlugin` from `@qalma/editor` for the four operations below. It has
+no options, shortcuts or UI. Commands also work with `execute()` and `chain()`
+on the live selection.
+
+| Command | Behavior |
+| --- | --- |
+| `insertText(text)` | Inserts nonempty literal text at a caret with the current marks. |
+| `replaceSelection(text)` | Replaces a nonempty selection with nonempty literal text and selects the replacement for further formatting. |
+| `deleteSelection()` | Deletes a nonempty text selection. |
+| `insertContent(html)` | Parses a nonempty HTML fragment using the installed schema and inserts it at a caret or replaces a selection. |
+
+Text commands inherit applicable marks. They do not reconstruct mixed formatting
+inside a replacement. Content limits apply before parsing and before committing
+the document. Handle a `RangeError` when accepting external input.
+
+## Use other plugins
+
+Targeting works independently of `EditingPlugin`. Any installed command that
+meets the [chain requirements](/docs/commands#which-commands-can-be-chained)
+can participate, including a command from your application.
+
+```typescript
+import {
+  BlockquotePlugin, createQalmaEditor, HistoryPlugin, LinkPlugin, TextFormattingKit,
+} from '@qalma/editor';
+import { TablePlugin } from '@qalma/editor/table';
+
+const editor = createQalmaEditor({
+  plugins: [
+    ...TextFormattingKit, LinkPlugin, BlockquotePlugin, HistoryPlugin,
+    TablePlugin.configure({ resizable: false }),
+  ],
+});
+
+// Call after mounting. Capture once per independent action.
+function applyExample() {
+  const target = editor.captureSelection();
+  if (!target) return false;
+  try {
+    return target.text
+      ? editor.chain(target).toggleItalic().toggleStrike()
+          .setLink('/docs').toggleBlockquote().run()
+      : editor.chain(target).insertTable({ rows: 2, columns: 2 }).run();
+  } finally {
+    target.release();
+  }
+}
+```
+
+A toggle can remove existing formatting. A block command can affect the entire
+enclosing paragraph. Targeted chains require a document change, so toggling
+a stored mark at a caret alone returns `false`. Keep undo, redo and operations
+that require a live view or plugin state on `execute()`.
+
+## Authorize agent actions in your app
+
+A target identifies where a command starts. It does not restrict what trusted
+plugin code can change. Decide which text may leave the editor, allowlist
+operations, validate arguments and check permissions again before applying.
+For example, bound table dimensions and check link destinations. Prefer literal
+text and typed commands for model output. Never forward arbitrary command names
+or HTML from a model. Keep transport, previews and approval in the application.

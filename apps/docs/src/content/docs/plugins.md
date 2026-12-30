@@ -58,6 +58,7 @@ smaller or differently configured schema.
 
 | Plugin                    | What it adds                                             | Commands                                                                                |
 | ------------------------- | -------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| [`EditingPlugin`](/docs/targeted-edits) | Literal text and HTML fragment edits | `insertText`, `replaceSelection`, `deleteSelection`, `insertContent` |
 | `HardBreakPlugin`         | Inline hard breaks                                       | `insertHardBreak`                                                                       |
 | `PasteRulesPlugin`        | Paste cleanup and autolink behavior                      | None                                                                                    |
 | `PlaceholderPlugin`       | Placeholder decorations for empty documents              | None                                                                                    |

@@ -1,3 +1,8 @@
+export type {
+  QalmaEditTarget,
+  QalmaTargetStatus,
+  QalmaTextRange,
+} from './lib/editor/edit-target';
 export * from './lib/editor/command';
 export type { QalmaCommandChain } from './lib/editor/command-chain';
 export * from './lib/editor/content';
@@ -19,6 +24,7 @@ export * from './lib/plugins/clear-formatting';
 export * from './lib/plugins/code-block';
 export * from './lib/plugins/color';
 export * from './lib/plugins/drag-handle';
+export * from './lib/plugins/editing';
 export * from './lib/plugins/file-handler';
 export * from './lib/plugins/find-replace';
 export * from './lib/plugins/hard-break';

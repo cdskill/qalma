@@ -37,6 +37,11 @@ The public barrel intentionally exposes:
   the content injector at mount time. Keep view factories private and persist
   only validated string fields. A manual mount without an injector renders
   the schema HTML fallback.
+- `captureSelection()` and `captureRange(range)` return local, single-use
+  targets for `chain(target)`. Map pending ranges through accepted transactions,
+  reject conflicts and release abandoned handles. Keep authorization, previews
+  and agent transport in the application. Use `EditingPlugin` for text and
+  fragment operations and reuse existing chainable commands for other actions.
 - The `QalmaPlugin` and configurable-plugin contracts.
 - First-party plugins and focused kits, plus `EssentialsKit` from the optional
   `@qalma/editor/essentials` entrypoint.
@@ -59,7 +64,7 @@ A `QalmaPlugin` has a unique `key` and can contribute:
 - `nodes`
 - `extendNodes(nodes)`
 - `marks`
-- `commands(schema)`
+- `commands(schema, limits?)` receives the resolved read-only content limits
 - `commandStates(schema)`
 - `queries(schema)`
 - `contentParsers`

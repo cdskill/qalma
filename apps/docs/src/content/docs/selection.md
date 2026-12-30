@@ -18,6 +18,9 @@ const editor = createQalmaEditor({
 });
 ```
 
+For delayed operations, use [targeted edits](/docs/targeted-edits). Capture
+the selection before awaiting a result. Numeric positions alone go stale.
+
 ## Public API
 
 | Contract                                      | Description                                                                 |

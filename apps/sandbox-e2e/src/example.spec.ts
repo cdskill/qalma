@@ -616,3 +616,41 @@ test('edits an Angular ticket, moves it and restores a read-only snapshot', asyn
   await expect(ticket.getByRole('button')).toHaveCount(0);
   await expect(button('Insert ticket')).toBeDisabled();
 });
+
+test('applies a delayed edit to the second paragraph and rejects a conflicting edit', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const surface = page.locator('.ProseMirror');
+  await surface.click();
+  await page.keyboard.press('ControlOrMeta+a');
+  await page.keyboard.type('First');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('Second');
+  const panel = page.locator('details').filter({ hasText: 'Targeted edits' });
+  await panel.locator('summary').click();
+  const first = surface.locator('p').first();
+  const second = surface.locator('p').nth(1);
+  await second.selectText();
+  await panel.getByRole('button', { name: 'Capture target' }).click();
+  await expect(panel.getByLabel('Proposed text')).toHaveValue('Second');
+  await first.selectText();
+  await page.keyboard.type('Updated');
+  await panel.getByLabel('Proposed text').fill('Rewritten');
+  await panel.getByRole('button', { name: 'Apply text' }).click();
+  await expect(first).toHaveText('Updated');
+  await expect(second).toHaveText('Rewritten');
+  await expect(panel.getByRole('status')).toHaveText('Edit applied.');
+  await surface.focus();
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect(second).toHaveText('Second');
+  await expect(first).toHaveText('Updated');
+  await second.selectText();
+  await panel.getByRole('button', { name: 'Capture target' }).click();
+  await page.keyboard.type('Manual');
+  await expect(panel.getByRole('status')).toContainText('target changed');
+  await expect(panel.getByRole('button', { name: 'Apply text' })).toHaveCount(
+    0,
+  );
+  await expect(second).toHaveText('Manual');
+});

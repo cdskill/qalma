@@ -1,7 +1,7 @@
 import { Injector, Signal, WritableSignal, signal } from '@angular/core';
 import { closeHistory } from 'prosemirror-history';
 import { Node as ProseMirrorNode, Schema } from 'prosemirror-model';
-import { EditorState, Transaction } from 'prosemirror-state';
+import { EditorState, TextSelection, Transaction } from 'prosemirror-state';
 import { EditorView, NodeViewConstructor } from 'prosemirror-view';
 
 import {
@@ -27,6 +27,13 @@ import {
 } from '../prosemirror/plugins';
 import { createQalmaSchema } from '../prosemirror/schema';
 import { createQalmaState } from '../prosemirror/state';
+import {
+  assertStringWithinLimit,
+  QALMA_DEFAULT_CONTENT_LIMITS,
+  resolveContentLimits,
+  type QalmaContentLimits,
+} from './content-limits';
+import { EditTargets, QalmaEditTarget, QalmaTextRange } from './edit-target';
 import { blockView, BlockPlugin } from './block-view';
 import {
   composeCommands,
@@ -51,25 +58,7 @@ import type {
 
 const EMPTY_DOCUMENT_HTML = '<p></p>';
 
-export interface QalmaContentLimits {
-  maxHtmlLength: number;
-  maxMarkdownLength: number;
-  /** Document nodes (including the root) plus marks on those nodes. */
-  maxJsonNodes: number;
-  /** Node depth, starting at one for the document root. */
-  maxJsonDepth: number;
-  /** Aggregate length of text nodes in UTF-16 code units. */
-  maxJsonTextLength: number;
-}
-
-export const QALMA_DEFAULT_CONTENT_LIMITS: Readonly<QalmaContentLimits> =
-  Object.freeze({
-    maxHtmlLength: 1_000_000,
-    maxMarkdownLength: 1_000_000,
-    maxJsonNodes: 50_000,
-    maxJsonDepth: 100,
-    maxJsonTextLength: 1_000_000,
-  });
+export { QALMA_DEFAULT_CONTENT_LIMITS, type QalmaContentLimits };
 
 export interface QalmaEditorOptions<
   TPlugins extends readonly QalmaPlugin[] = readonly QalmaPlugin[],
@@ -108,6 +97,7 @@ export class QalmaEditorController<
   private readonly schemaVersion: number;
   private readonly migrations: ReadonlyMap<number, QalmaDocumentMigration>;
   private editorState?: EditorState;
+  private readonly targets = new EditTargets();
   private separateNextEdit = false;
   private editorView?: EditorView;
   private host?: HTMLElement;
@@ -123,7 +113,11 @@ export class QalmaEditorController<
     );
     this.plugins = [...(options.plugins ?? [])];
     this.schema = createQalmaSchema(this.plugins);
-    this.commands = createCommandRegistry(this.schema, this.plugins);
+    this.commands = createCommandRegistry(
+      this.schema,
+      this.plugins,
+      this.contentLimits,
+    );
     this.commandStates = createCommandStateRegistry(this.schema, this.plugins);
     this.queries = createQueryRegistry(this.schema, this.plugins);
     this.contentParsers = createContentParserRegistry(this.plugins);
@@ -188,6 +182,7 @@ export class QalmaEditorController<
       return;
     }
 
+    this.targets.reset();
     this.editorView?.destroy();
     this.editorView = undefined;
     this.editorState = undefined;
@@ -196,17 +191,42 @@ export class QalmaEditorController<
     this.bumpViewVersion();
   }
 
-  /** Queue synchronous document commands for a single atomic edit. */
-  chain(): QalmaCommandChain<TPlugins> {
+  /** Capture the current text selection or caret before an asynchronous action. */
+  captureSelection(): QalmaEditTarget | null {
+    const selection = this.editorState?.selection;
+    return selection instanceof TextSelection
+      ? this.captureRange(selection)
+      : null;
+  }
+
+  captureRange(range: QalmaTextRange): QalmaEditTarget | null {
+    return this.editorState && this.editable()
+      ? this.targets.capture(this.editorState, range)
+      : null;
+  }
+
+  /** A missing or stale explicit target must never fall back to the live cursor. */
+  chain(
+    ...args: [] | [target: QalmaEditTarget | null]
+  ): QalmaCommandChain<TPlugins> {
+    const target = args[0];
+
     return createCommandChain<TPlugins>((actions, focus) => {
       if (!this.editable() || !this.editorState) return false;
 
+      const resolved =
+        target && this.targets.resolve(target, this.editorState.doc);
+      if (args.length && !resolved) return false;
       const transaction = composeCommands(
         this.editorState,
         this.commands,
         actions,
+        resolved ?? undefined,
       );
-      if (!transaction || !this.dispatchTransaction(transaction, true)) {
+      if (
+        !transaction ||
+        !this.dispatchTransaction(transaction, true, target ?? undefined)
+      ) {
         return false;
       }
 
@@ -327,6 +347,7 @@ export class QalmaEditorController<
       schema: this.schema,
     });
     assertProseMirrorDocumentWithinLimits(nextState.doc, this.contentLimits);
+    this.targets.reset();
     this.editorState = nextState;
     this.separateNextEdit = false;
     this.editorView.updateState(nextState);
@@ -359,6 +380,7 @@ export class QalmaEditorController<
       return;
     }
 
+    this.targets.reset();
     this.separateNextEdit = false;
     this.editorState = createQalmaState({
       doc,
@@ -469,6 +491,7 @@ export class QalmaEditorController<
   }
 
   setEditable(editable: boolean): void {
+    if (!editable) this.targets.reset();
     this.editableState.set(editable);
     this.editorView?.setProps({
       editable: () => editable,
@@ -500,6 +523,7 @@ export class QalmaEditorController<
   private dispatchTransaction(
     transaction: Transaction,
     isolateHistory = false,
+    target?: QalmaEditTarget,
   ): boolean {
     if (!this.editorState) return false;
 
@@ -513,6 +537,7 @@ export class QalmaEditorController<
     if (!transactions.length) return false;
 
     assertProseMirrorDocumentWithinLimits(nextState.doc, this.contentLimits);
+    this.targets.advance(transactions, target);
     if (transaction.docChanged) this.separateNextEdit = isolateHistory;
     this.editorState = nextState;
     this.editorView?.updateState(nextState);
@@ -659,41 +684,6 @@ export function createQalmaEditor<
   const TPlugins extends readonly QalmaPlugin[] = readonly QalmaPlugin[],
 >(options: QalmaEditorOptions<TPlugins> = {}): QalmaEditorController<TPlugins> {
   return new QalmaEditorController(options);
-}
-
-function resolveContentLimits(
-  limits: Partial<QalmaContentLimits> | undefined,
-): Readonly<QalmaContentLimits> {
-  const resolved = Object.freeze({
-    ...QALMA_DEFAULT_CONTENT_LIMITS,
-    ...limits,
-  });
-
-  for (const [name, value] of Object.entries(resolved)) {
-    if (!Number.isSafeInteger(value) || value < 1) {
-      throw new RangeError(
-        `QALMA content limit ${name} must be a positive safe integer.`,
-      );
-    }
-  }
-
-  return resolved;
-}
-
-function assertStringWithinLimit(
-  value: unknown,
-  maxLength: number,
-  label: string,
-): asserts value is string {
-  if (typeof value !== 'string') {
-    throw new TypeError(`QALMA ${label} must be a string.`);
-  }
-
-  if (value.length > maxLength) {
-    throw new RangeError(
-      `QALMA ${label} exceeds the configured limit of ${maxLength} characters.`,
-    );
-  }
 }
 
 // Use the same units on both sides of serialization, including before a

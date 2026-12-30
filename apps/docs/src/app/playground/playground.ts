@@ -34,6 +34,8 @@ import {
   PlaceholderPlugin,
   QalmaContent,
   QalmaEditor,
+  EditingPlugin,
+  type QalmaEditTarget,
   SelectionPlugin,
   SlashCommandPlugin,
   SubscriptSuperscriptPlugin,
@@ -193,6 +195,98 @@ type PlaygroundOutputFormat = 'html' | 'json' | 'markdown';
       />
     </qalma-editor>
 
+    <details class="mt-3 rounded-xl border border-border p-3 text-sm">
+      <summary class="cursor-pointer font-medium">Targeted edits</summary>
+      <p class="my-2">
+        Select text or place the caret, capture it, then edit elsewhere before
+        applying a change.
+      </p>
+      <div
+        class="flex flex-wrap items-center gap-2 [&_button]:cursor-pointer [&_button]:rounded-md [&_button]:border [&_button]:border-border [&_button]:px-3 [&_button]:py-1.5 [&_button:disabled]:opacity-50"
+      >
+        <button
+          type="button"
+          (mousedown)="$event.preventDefault()"
+          (click)="captureTarget()"
+        >
+          Capture target
+        </button>
+        @if (target; as saved) {
+          @if (saved.status() === 'active') {
+            <textarea
+              #draft
+              rows="1"
+              aria-label="Proposed text"
+              class="min-w-0 flex-1 rounded-md border border-border bg-transparent px-2 py-1.5"
+              placeholder="Proposed text"
+              [value]="draftText"
+              (input)="draftText = draft.value; targetMessage = ''"
+            ></textarea>
+            <button
+              type="button"
+              [disabled]="!draftText"
+              (click)="
+                applyTarget(
+                  saved.text
+                    ? editor.chain(saved).replaceSelection(draft.value).run()
+                    : editor.chain(saved).insertText(draft.value).run()
+                )
+              "
+            >
+              Apply text
+            </button>
+            @if (saved.text) {
+              <button
+                type="button"
+                (click)="
+                  applyTarget(
+                    editor
+                      .chain(saved)
+                      .toggleItalic()
+                      .setLink('/docs/targeted-edits')
+                      .run()
+                  )
+                "
+              >
+                Toggle italic and link
+              </button>
+            } @else {
+              <button
+                type="button"
+                (click)="
+                  applyTarget(
+                    editor
+                      .chain(saved)
+                      .insertTable({ rows: 2, columns: 2 })
+                      .run()
+                  )
+                "
+              >
+                Insert 2 × 2 table
+              </button>
+            }
+            <button type="button" (click)="saved.release()">Cancel edit</button>
+          }
+        }
+      </div>
+      <p role="status" class="mt-2 break-words">
+        @switch (target?.status()) {
+          @case ('conflict') {
+            The target changed. Capture it again.
+          }
+          @case ('released') {
+            Edit cancelled.
+          }
+          @case ('applied') {
+            Edit applied.
+          }
+          @default {
+            {{ targetMessage }}
+          }
+        }
+      </p>
+    </details>
+
     @if (slashCommandController.open()) {
       <qalma-slash-command-menu
         [placement]="slashCommandController.placement()"
@@ -286,6 +380,7 @@ export class Playground {
       InlineCodePlugin,
       MonospacePlugin,
       DragHandlePlugin,
+      EditingPlugin,
       SelectionPlugin,
       SubscriptSuperscriptPlugin,
       HighlightPlugin,
@@ -361,6 +456,25 @@ export class Playground {
   protected readonly slashCommandController =
     new PlaygroundSlashCommandController(this.editor);
   private readonly imagePreviewUrls: string[] = [];
+
+  protected target: QalmaEditTarget | null = null;
+  protected targetMessage = '';
+  protected draftText = '';
+
+  protected captureTarget() {
+    this.target?.release();
+    this.target = this.editor.captureSelection();
+    this.draftText = this.target?.text ?? '';
+    this.targetMessage = this.target
+      ? this.target.text
+        ? 'Captured “' + this.target.text + '”'
+        : 'Caret captured.'
+      : 'Choose editable text or a caret.';
+  }
+
+  protected applyTarget(applied: boolean) {
+    if (!applied) this.targetMessage = 'This edit cannot be applied here.';
+  }
 
   constructor() {
     effect(() => {
