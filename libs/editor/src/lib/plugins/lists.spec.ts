@@ -1,5 +1,6 @@
 import { LISTS_PLUGIN_DEFAULT_OPTIONS, ListsPlugin } from '../../index';
 import {
+  dispatchKey,
   dispatchModKey,
   mountEditor,
   placeCursorAfterText,
@@ -9,6 +10,30 @@ import {
 } from '../../../testing/editor-test-utils';
 
 describe('ListsPlugin', () => {
+  it('leaves the editor through a visible summary and skips collapsed controls in reverse', () => {
+    const mounted = mountEditor({ plugins: [ListsPlugin] });
+    const details = document.createElement('details');
+    details.innerHTML =
+      '<summary>Targeted edits</summary><button>Apply</button>';
+    try {
+      mounted.host.after(details);
+      mounted.editor.focus();
+      dispatchKey(mounted.editor, 'Escape');
+      expect(document.activeElement).toBe(details.querySelector('summary'));
+      mounted.host.before(details);
+      mounted.editor.focus();
+      dispatchKey(mounted.editor, 'Escape', { shiftKey: true });
+      expect(document.activeElement).toBe(details.querySelector('summary'));
+      details.open = true;
+      mounted.editor.focus();
+      dispatchKey(mounted.editor, 'Escape', { shiftKey: true });
+      expect(document.activeElement).toBe(details.querySelector('button'));
+    } finally {
+      details.remove();
+      mounted.unmount();
+    }
+  });
+
   it('exposes stable list commands and command state', () => {
     const mounted = mountEditor({
       content: '<p>Plan</p>',
