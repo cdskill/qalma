@@ -16,6 +16,7 @@ import { simpleGithub } from '@ng-icons/simple-icons';
 import { DocsSearch } from '../components/docs-search';
 import { Hero } from '../components/hero';
 import { ThemeToggle } from '../components/theme-toggle';
+import { AgentDemo } from '../home/agent-demo';
 import { HomeDemo } from '../home/home-demo';
 import { Playground } from '../playground/playground';
 import { PosthogService } from '../services/posthog.service';
@@ -24,6 +25,7 @@ import { PosthogService } from '../services/posthog.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-home',
   imports: [
+    AgentDemo,
     DocsSearch,
     Hero,
     HomeDemo,
@@ -65,6 +67,9 @@ import { PosthogService } from '../services/posthog.service';
           <a routerLink="/docs/introduction">Docs</a>
           <a routerLink="/kit">UI Kit</a>
           <a routerLink="/examples">Examples</a>
+          <a routerLink="/" fragment="agent" queryParamsHandling="preserve"
+            >AI demo</a
+          >
           <a
             routerLink="/"
             fragment="playground"
@@ -89,6 +94,28 @@ import { PosthogService } from '../services/posthog.service';
       <app-hero [editing]="editing()" />
       <div (focusin)="editing.set(true)" (focusout)="editing.set(false)">
         <app-home-demo tabindex="-1" />
+      </div>
+      <section id="agent" tabindex="-1" aria-labelledby="agent-title">
+        <div class="agent-intro">
+          <h2 id="agent-title">Give your agent <em>a pen.</em></h2>
+          <a routerLink="/docs/targeted-edits"
+            >Explore the API
+            <ng-icon name="lucideArrowUpRight" aria-hidden="true" size="16"
+          /></a>
+        </div>
+        @defer (on viewport) {
+          <app-agent-demo />
+        } @placeholder {
+          <div class="agent-placeholder" aria-busy="true">
+            Loading the writing demo…
+          </div>
+        } @error {
+          <p role="alert">
+            The writing demo could not load. Reload the page to try again.
+          </p>
+        }
+      </section>
+      <div (focusin)="editing.set(true)" (focusout)="editing.set(false)">
         <section
           id="playground"
           [hidden]="!showPlayground()"
@@ -145,7 +172,11 @@ export default class HomeComponent {
   constructor() {
     afterRenderEffect(() => {
       const target = this.fragment();
-      if (target === 'playground' || target === 'examples') {
+      if (
+        target === 'playground' ||
+        target === 'examples' ||
+        target === 'agent'
+      ) {
         this.scroller.scrollToAnchor(target);
       }
     });

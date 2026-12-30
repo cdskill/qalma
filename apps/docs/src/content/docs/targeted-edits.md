@@ -10,10 +10,10 @@ first paragraph while waiting. Capture the target before opening the dialog.
 When the user accepts, Qalma applies the change at the tracked location.
 If someone edits the selected text in the meantime, the change fails.
 
-Try **Targeted edits** in the [playground](/#playground). Select text, choose
-**Capture target**, type somewhere else, then change the proposed text and
-choose **Apply text**. Undo once to restore the original selection's content.
-Repeat while typing inside the captured text to see the conflict message.
+[Watch the writing demo](/#agent) to see a simulated assistant revise an email.
+The demo uses Qalma commands to rewrite a paragraph, turn dates into a table
+and link a reference. The conversation is scripted locally. Use the playback
+controls to inspect each change or replay the sequence.
 
 ## Replace text after a delay
 

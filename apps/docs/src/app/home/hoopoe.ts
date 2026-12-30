@@ -11,6 +11,8 @@ import {
   signal,
 } from '@angular/core';
 
+import { HomeMotion } from './home-motion';
+
 // Cubic control points from qalma-mark-light.svg, in its original 24-unit space.
 // Each feather pivots around its root. The grid stays in document coordinates.
 const feathers = [
@@ -55,8 +57,6 @@ const feathers = [
     fold: 21,
   },
 ] as const;
-
-const preference = 'qalma-hoopoe-motion';
 
 @Component({
   selector: 'app-hoopoe',
@@ -189,7 +189,8 @@ export class Hoopoe {
     [17.1, 15.8],
     [15.3, 16.8],
   ];
-  protected readonly enabled = signal(false);
+  private readonly motion = inject(HomeMotion);
+  protected readonly enabled = this.motion.enabled;
   private readonly visible = signal(false);
   private readonly inView = signal(false);
   private readonly time = signal(0);
@@ -199,29 +200,16 @@ export class Hoopoe {
     const host = inject(ElementRef<HTMLElement>);
     const destroy = inject(DestroyRef);
     afterNextRender(() => {
-      const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-      const syncPreference = () => {
-        let off = false;
-        try {
-          off = localStorage.getItem(preference) === 'off';
-        } catch {
-          /* Storage is optional. */
-        }
-        this.enabled.set(!reduced.matches && !off);
-      };
       const syncVisibility = () => this.visible.set(!document.hidden);
       const observer = new IntersectionObserver(([entry]) =>
         this.inView.set(entry.isIntersecting),
       );
       observer.observe(host.nativeElement);
-      syncPreference();
       syncVisibility();
       document.addEventListener('visibilitychange', syncVisibility);
-      reduced.addEventListener('change', syncPreference);
       destroy.onDestroy(() => {
         observer.disconnect();
         document.removeEventListener('visibilitychange', syncVisibility);
-        reduced.removeEventListener('change', syncPreference);
       });
     });
 
@@ -262,12 +250,7 @@ export class Hoopoe {
   }
 
   protected toggle(): void {
-    this.enabled.update((value) => !value);
-    try {
-      localStorage.setItem(preference, this.enabled() ? 'on' : 'off');
-    } catch {
-      /* Private browsing. */
-    }
+    this.motion.toggle();
   }
 }
 
