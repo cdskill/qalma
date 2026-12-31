@@ -26,6 +26,7 @@ the corresponding HTML page.
 - [Custom toolbar](https://qalma.dev/docs/custom-toolbar.md): Build Angular controls.
 - [Targeted edits](https://qalma.dev/docs/targeted-edits.md) covers delayed edits, conflicts and typed command chains.
 - [Agent suggestions](https://qalma.dev/docs/ai.md) connects a host agent to typed tools and an explicit review step.
+- [AG-UI tool calls](https://qalma.dev/docs/ag-ui.md) connects client tool events to editor proposals and host actions.
 - [Angular blocks](https://qalma.dev/docs/angular-blocks.md) shows how to embed a selectable Angular card.
 - [Custom plugin](https://qalma.dev/docs/custom-plugin.md): Extend the editor.
 - [Forms](https://qalma.dev/docs/forms-integration.md): Bind Angular forms.

@@ -2,10 +2,11 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  inject,
   signal,
 } from '@angular/core';
 import { RouteMeta } from '@analogjs/router';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideFileText,
@@ -13,10 +14,12 @@ import {
   lucideLayoutDashboard,
   lucideMail,
   lucideMessageSquare,
+  lucideMessagesSquare,
   lucideStar,
 } from '@ng-icons/lucide';
 import { BrnTabsImports } from '@spartan-ng/brain/tabs';
 
+import { AgUiChat } from '../examples/ag-ui-chat';
 import { CodePanel } from '../examples/code-panel';
 import { CommentBox } from '../examples/comment-box';
 import { DocsHeader } from '../components/docs-header';
@@ -34,7 +37,7 @@ export const routeMeta: RouteMeta = {
     {
       name: 'description',
       content:
-        'Try six Angular rich text editor examples and copy the TypeScript for each one. Edit a comment, compose an email or test validation in a reactive form.',
+        'Try seven Angular rich text editor examples and copy the TypeScript for each one. Edit a comment, compose an email or test validation in a reactive form.',
     },
   ],
 };
@@ -49,6 +52,7 @@ export const routeMeta: RouteMeta = {
     RouterLink,
     DocsHeader,
     CodePanel,
+    AgUiChat,
     CommentBox,
     FormStates,
     MailBox,
@@ -64,6 +68,7 @@ export const routeMeta: RouteMeta = {
       lucideLayoutDashboard,
       lucideMail,
       lucideMessageSquare,
+      lucideMessagesSquare,
       lucideStar,
     }),
   ],
@@ -110,9 +115,7 @@ export const routeMeta: RouteMeta = {
               [brnTabsTrigger]="example.id"
               type="button"
               class="group flex shrink-0 items-center gap-2.5 rounded-lg border px-3 py-2 text-left transition-colors lg:w-full"
-              [class]="
-                currentId === example.id ? activeTabClass : idleTabClass
-              "
+              [class]="currentId === example.id ? activeTabClass : idleTabClass"
             >
               <ng-icon
                 [name]="example.icon"
@@ -151,6 +154,9 @@ export const routeMeta: RouteMeta = {
                 }
                 @case ('mail-box') {
                   <app-mail-box />
+                }
+                @case ('ag-ui-chat') {
+                  <app-ag-ui-chat />
                 }
                 @case ('product-review') {
                   <app-product-review />
@@ -211,7 +217,12 @@ export const routeMeta: RouteMeta = {
 })
 export default class ExamplesComponent {
   protected readonly examples = EXAMPLES;
-  protected readonly activeId = signal<ExampleId>(EXAMPLES[0].id);
+  private readonly requested =
+    inject(ActivatedRoute).snapshot.queryParamMap.get('example');
+  protected readonly activeId = signal<ExampleId>(
+    EXAMPLES.find((example) => example.id === this.requested)?.id ??
+      EXAMPLES[0].id,
+  );
   protected readonly activeExample = computed(
     () =>
       this.examples.find((example) => example.id === this.activeId()) ??

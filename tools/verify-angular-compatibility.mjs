@@ -148,6 +148,7 @@ import {
 } from '@qalma/editor';
 import { EssentialsKit } from '@qalma/editor/essentials';
 import { connectQalmaAgent, rewriteTextTool, tableTool, toggleMarkTool } from '@qalma/editor/ai';
+import { createAgUiSession } from '@qalma/editor/ag-ui';
 import '@qalma/editor/forms';
 import '@qalma/editor/markdown';
 import { TablePlugin } from '@qalma/editor/table';
@@ -176,6 +177,7 @@ import '@qalma/kit/headless';
       <button (click)="editor.chain(editor.captureSelection()).replaceSelection('Hello').toggleBold().run()">Replace</button>
       <button (click)="assistant.propose('Rewrite')">{{ assistant.text() }}</button>
       <button (click)="assistant.accept()" [disabled]="assistant.status() !== 'ready'">Accept</button>
+      <button (click)="chat.propose('Rewrite')">{{ chat.status() }}</button>
       <qalma-content />
     </qalma-editor>
   \`,
@@ -187,7 +189,16 @@ export class CompatibilityFixture {
     tools: [rewriteTextTool(), tableTool(), toggleMarkTool('bold')],
     run: request => Promise.resolve(request.text),
   });
+  readonly session = createAgUiSession(message => message.toolCallId);
+  readonly chat = this.session.connect({
+    editor: this.editor, tools: [rewriteTextTool()],
+    run: request => [{type: 'TOOL_CALL_START', toolCallId: 'a', toolCallName: request.tools[0].name},
+      { type: 'TOOL_CALL_ARGS', toolCallId: 'a', delta: JSON.stringify({text: 'Hello'}) },
+      { type: 'TOOL_CALL_END', toolCallId: 'a' }],
+  });
   readonly mail = createQalmaEditor({ plugins: [EditingPlugin] });
+  // @ts-expect-error AG-UI must retain the installed plugin constraint.
+  readonly invalidChat = this.session.connect({editor: this.mail, tools: [tableTool()], run: () => []});
   // @ts-expect-error A filled table requires the table schema as well as EditingPlugin.
   readonly invalid = connectQalmaAgent({editor: this.mail, tools: [tableTool()], run: () => 'ok'});
 }

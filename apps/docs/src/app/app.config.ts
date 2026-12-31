@@ -10,6 +10,7 @@ import {
 } from '@angular/common/http';
 import {
   provideClientHydration,
+  withEventReplay,
   withNoIncrementalHydration,
 } from '@angular/platform-browser';
 import { provideFileRouter, requestContextInterceptor } from '@analogjs/router';
@@ -25,7 +26,8 @@ export const appConfig: ApplicationConfig = {
     provideZonelessChangeDetection(),
     provideFileRouter(withPreloading(CriticalDocsPreloadingStrategy)),
     { provide: TitleStrategy, useClass: SeoTitleStrategy },
-    provideClientHydration(withNoIncrementalHydration()),
+    // Keep the first tab or playground click while the static page hydrates.
+    provideClientHydration(withNoIncrementalHydration(), withEventReplay()),
     provideContent(withMarkdownRenderer()),
     provideHttpClient(
       withFetch(),

@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  signal,
   DestroyRef,
   ElementRef,
   HostListener,
@@ -49,7 +50,12 @@ import {
   TrailingParagraphPlugin,
   UniqueIdPlugin,
 } from '@qalma/editor';
-import { connectQalmaAgent, rewriteTextTool } from '@qalma/editor/ai';
+import {
+  connectQalmaAgent,
+  rewriteTextTool,
+  toggleMarkTool,
+} from '@qalma/editor/ai';
+import { createAgUiSession } from '@qalma/editor/ag-ui';
 import { TablePlugin } from '@qalma/editor/table';
 import {
   LinkPopoverController,
@@ -211,6 +217,32 @@ import { TicketPlugin } from './ticket-block';
       <div class="whitespace-pre-wrap break-words">
         {{ assistant.text() }}
       </div>
+    </details>
+
+    <details class="mt-3 rounded-xl border border-slate-300 p-3 text-sm">
+      <summary class="cursor-pointer font-medium">AG-UI tool calls</summary>
+      <p class="my-2">
+        Select text to toggle bold. Replay the same call to check that it cannot
+        run twice.
+      </p>
+      <div class="flex flex-wrap gap-3">
+        <button
+          type="button"
+          (mousedown)="$event.preventDefault()"
+          (click)="toggleFromChat(false)"
+        >
+          Apply bold tool
+        </button>
+        <button
+          type="button"
+          (mousedown)="$event.preventDefault()"
+          [disabled]="!callId"
+          (click)="toggleFromChat(true)"
+        >
+          Replay call
+        </button>
+      </div>
+      <p role="status">{{ toolStatus() }}</p>
     </details>
 
     <section
@@ -471,6 +503,32 @@ export class SandboxEditor {
     },
   });
 
+  protected readonly toolStatus = signal('Waiting for a selection');
+  protected callId = 0;
+  private readonly chat = createAgUiSession((message) => {
+    this.toolStatus.set(message.toolCallId + ' · ' + message.content);
+  }).connect({
+    editor: this.editor,
+    tools: [toggleMarkTool('bold')],
+    run: ({ instruction }) => {
+      if (instruction !== 'Replay') this.callId++;
+      const toolCallId = 'call-' + this.callId;
+      return [
+        { type: 'TOOL_CALL_START', toolCallId, toolCallName: 'toggle_bold' },
+        { type: 'TOOL_CALL_ARGS', toolCallId, delta: '{}' },
+        { type: 'TOOL_CALL_END', toolCallId },
+      ];
+    },
+  });
+
+  protected async toggleFromChat(replay: boolean) {
+    if (await this.chat.propose(replay ? 'Replay' : 'Toggle bold'))
+      this.chat.accept();
+    else if (this.chat.error() === 'selection')
+      this.toolStatus.set('Select text first');
+    else if (replay) this.toolStatus.set('Replay ignored');
+  }
+
   protected target: QalmaEditTarget | null = null;
   protected targetMessage = '';
   protected draftText = '';
@@ -492,6 +550,7 @@ export class SandboxEditor {
 
   constructor() {
     this.destroyRef.onDestroy(this.assistant.destroy);
+    this.destroyRef.onDestroy(this.chat.destroy);
     effect(() => {
       this.editor.query('slashCommand');
       queueMicrotask(() => this.slashCommandController.refresh());
@@ -641,7 +700,7 @@ export class SandboxEditor {
     try {
       return Boolean(
         activeElement &&
-          this.mentionSurface().nativeElement.contains(activeElement),
+        this.mentionSurface().nativeElement.contains(activeElement),
       );
     } catch {
       return false;

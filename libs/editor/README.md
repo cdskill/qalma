@@ -178,6 +178,28 @@ The host owns the UI, transport, credentials and authorization. See
 [Agent suggestions](https://qalma.dev/docs/ai) for streaming, structured tables,
 typed custom tools, cancellation and conflicts.
 
+### AG-UI tool calls
+
+Use the optional `@qalma/editor/ag-ui` entry point for normalized AG-UI client
+tool events. Keep one session per conversation across reconnects.
+
+```typescript
+import { createAgUiSession } from '@qalma/editor/ag-ui';
+import { rewriteTextTool } from '@qalma/editor/ai';
+
+const session = createAgUiSession(message => chat.append(message));
+const assistant = session.connect({
+  editor,
+  tools: [rewriteTextTool()],
+  run: request => chat.toolEvents(request),
+});
+```
+
+The host supplies the transport, permissions and review UI. Resolve a proposal
+with `accept()` or `reject()` and call `destroy()` on editor close.
+See the [AG-UI guide](https://qalma.dev/docs/ag-ui) for the event contract,
+result messages, replay handling and opening a host component from chat.
+
 ### Angular blocks
 
 Use `createAngularBlock({ name: 'ticket', component, attributes, text })` for

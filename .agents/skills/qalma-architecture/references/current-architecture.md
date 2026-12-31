@@ -46,6 +46,11 @@ The public barrel intentionally exposes:
   allowlisted, typed tools and single-target review. It uses public controller
   methods including `hasCommand`, keeps provider SDKs out of the editor and
   leaves UI, transport and authorization in the app. Preview data is untrusted.
+- `@qalma/editor/ag-ui` optionally adapts normalized AG-UI tool events to
+  `@qalma/editor/ai`. Keep call IDs and replay tracking scoped to a conversation.
+  Transport, continuing the conversation, authorization and mounting host
+  components belong to the consumer. Neither underlying entry point imports
+  the adapter or an AG-UI SDK.
 - The `QalmaPlugin` and configurable-plugin contracts.
 - First-party plugins and focused kits, plus `EssentialsKit` from the optional
   `@qalma/editor/essentials` entrypoint.

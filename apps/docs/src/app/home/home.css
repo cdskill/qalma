@@ -127,6 +127,11 @@ footer.frame {
   font: italic 440 1.09em/1 var(--font-serif);
   letter-spacing: -0.055em;
 }
+.agent-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+}
 .agent-intro a {
   font-weight: 500;
 }
