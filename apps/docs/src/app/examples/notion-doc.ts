@@ -12,6 +12,7 @@ import {
   BlockquotePlugin,
   CodeBlockPlugin,
   DragHandlePlugin,
+  EditingPlugin,
   HardBreakPlugin,
   HeadingsPlugin,
   HistoryPlugin,
@@ -44,9 +45,20 @@ import {
 } from '../playground/code-block';
 import { PlaygroundCodeHighlightPlugin } from '../playground/code-highlight-plugin';
 import { PlaygroundSlashCommandController } from '../playground/slash-command';
+import {
+  connectQalmaAgent,
+  toggleMarkTool,
+  linkTool,
+  blockquoteTool,
+  tableTool,
+} from '@qalma/editor/ai';
+import { AgentPanel } from './agent-panel';
+import { organizeBlocks } from './example-agent';
 import { PosthogService } from '../services/posthog.service';
 
+const sampleText = 'Sketches: Monday, Proof: Wednesday, Launch: Friday';
 const SEED = `<h2>Product brief</h2>
+<p>${sampleText}</p>
 <p>A block-based document. Type <strong>/</strong> for blocks, or grab the handle on the left to drag a block around.</p>
 <ul><li><p>Hover a block to reveal its drag handle</p></li><li><p>Press <code>/</code> to insert a heading, list, quote or table</p></li></ul>
 <blockquote><p>Ship something small, then iterate.</p></blockquote>`;
@@ -61,6 +73,7 @@ const SEED = `<h2>Product brief</h2>
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-notion-doc',
   imports: [
+    AgentPanel,
     QalmaContent,
     QalmaEditor,
     QalmaDragHandle,
@@ -101,6 +114,12 @@ const SEED = `<h2>Product brief</h2>
           (dismiss)="dragHandle.hide()"
         />
       </qalma-editor>
+      <app-agent-panel
+        [agent]="assistant"
+        [sample]="sample()"
+        [actions]="['Make table', 'Bold + link', 'Quote']"
+        hint="Try the deadlines or select your own text."
+      />
     </div>
 
     @if (slashMenuOpen) {
@@ -144,6 +163,7 @@ export class NotionDoc {
       SlashCommandPlugin,
       DragHandlePlugin,
       SelectionPlugin,
+      EditingPlugin,
       HardBreakPlugin,
       PasteRulesPlugin,
       PlaceholderPlugin.configure({ placeholder: "Type '/' for blocks…" }),
@@ -152,10 +172,30 @@ export class NotionDoc {
     ],
   });
 
+  protected readonly assistant = connectQalmaAgent({
+    editor: this.editor,
+    tools: [toggleMarkTool('bold'), linkTool(), blockquoteTool(), tableTool()],
+    run: organizeBlocks,
+  });
+
+  // Offer the exact seed paragraph only while its prefix is intact.
+  protected sample() {
+    if (
+      !this.editor.query('selection')?.empty ||
+      !this.editor
+        .html()
+        .startsWith(`<h2>Product brief</h2><p>${sampleText}</p>`)
+    )
+      return undefined;
+    const from = 1 + 'Product brief'.length + 2;
+    return { from, to: from + sampleText.length };
+  }
+
   protected readonly slashCommandController =
     new PlaygroundSlashCommandController(this.editor);
 
   constructor() {
+    this.destroyRef.onDestroy(this.assistant.destroy);
     // Keep the slash menu in sync with the document, mirroring the playground.
     effect(() => {
       this.editor.query('slashCommand');
@@ -173,7 +213,10 @@ export class NotionDoc {
 
       this.destroyRef.onDestroy(() => {
         surface.removeEventListener('qalma-slash-command-update', refresh);
-        surface.removeEventListener('qalma-slash-command-keydown', handleKeydown);
+        surface.removeEventListener(
+          'qalma-slash-command-keydown',
+          handleKeydown,
+        );
       });
     });
   }

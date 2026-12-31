@@ -654,3 +654,45 @@ test('applies a delayed edit to the second paragraph and rejects a conflicting e
   );
   await expect(second).toHaveText('Manual');
 });
+
+test('reviews an agent suggestion before applying it and preserves unrelated typing on undo', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const surface = page.locator('.ProseMirror');
+  await surface.click();
+  await page.keyboard.press('ControlOrMeta+a');
+  await page.keyboard.type('First');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('Second line');
+  const panel = page
+    .locator('details')
+    .filter({ hasText: 'Agent suggestions' });
+  await panel.locator('summary').click();
+  const first = surface.locator('p').first();
+  const second = surface.locator('p').nth(1);
+  const suggest = async () => {
+    await second.selectText();
+    await panel.getByRole('button', { name: 'Suggest rewrite' }).click();
+    await expect(panel.getByRole('status')).toHaveText('ready');
+    await expect(panel).toContainText('SECOND LINE');
+    await expect(second).toHaveText('Second line');
+  };
+  await suggest();
+  await panel.getByRole('button', { name: 'Reject' }).click();
+  await expect(panel.getByRole('status')).toHaveText('rejected');
+  await suggest();
+  await first.selectText();
+  await page.keyboard.type('Updated');
+  await panel.getByRole('button', { name: 'Accept' }).click();
+  await expect(second).toHaveText('SECOND LINE');
+  await surface.focus();
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect(second).toHaveText('Second line');
+  await expect(first).toHaveText('Updated');
+  await suggest();
+  await second.selectText();
+  await page.keyboard.type('Manual');
+  await expect(panel.getByRole('status')).toHaveText('conflict');
+  await expect(panel.getByRole('button', { name: 'Accept' })).toHaveCount(0);
+});

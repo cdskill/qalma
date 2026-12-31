@@ -17,6 +17,7 @@
     "skipDefaultLibCheck": true,
     "paths": {
       "@qalma/editor": ["./libs/editor/src/index.ts"],
+      "@qalma/editor/ai": ["./libs/editor/ai/src/index.ts"],
       "@qalma/editor/essentials": ["./libs/editor/essentials/src/index.ts"],
       "@qalma/editor/forms": ["./libs/editor/forms/src/index.ts"],
       "@qalma/editor/markdown": ["./libs/editor/markdown/src/index.ts"],

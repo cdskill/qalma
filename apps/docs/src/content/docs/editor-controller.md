@@ -125,6 +125,10 @@ readonly boldActive = computed(() =>
 );
 ```
 
+`hasCommand(commandName)` checks registration, even before mounting. Use it
+to verify capabilities independently of the current selection. The optional
+[agent integration](/docs/ai) checks its tools this way.
+
 `hasCommandState(commandName)` tells you whether a command exposes active state.
 `QalmaCommand` uses it to set `aria-pressed` only for stateful commands.
 

@@ -18,6 +18,7 @@
   },
   "include": [
     "src/**/*.ts",
+    "ai/**/*.ts",
     "essentials/**/*.ts",
     "forms/**/*.ts",
     "markdown/**/*.ts",

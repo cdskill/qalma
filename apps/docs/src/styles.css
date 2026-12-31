@@ -482,7 +482,8 @@ qalma-content .ProseMirror :not(pre) > code {
  * Docs tables
  * ------------------------------------------------------------------ */
 :where(.qalma-prose, .analog-markdown-route, .qalma-docs-content) td > code {
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 /* Mermaid diagrams (rendered client-side by the DocsContent directive). */

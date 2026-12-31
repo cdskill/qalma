@@ -49,6 +49,7 @@ import {
   TrailingParagraphPlugin,
   UniqueIdPlugin,
 } from '@qalma/editor';
+import { connectQalmaAgent, rewriteTextTool } from '@qalma/editor/ai';
 import { TablePlugin } from '@qalma/editor/table';
 import {
   LinkPopoverController,
@@ -186,6 +187,30 @@ import { TicketPlugin } from './ticket-block';
           }
         }
       </p>
+    </details>
+    <details class="mt-3 rounded-xl border border-slate-300 p-3 text-sm">
+      <summary class="cursor-pointer font-medium">Agent suggestions</summary>
+      <p class="my-2">Select a passage to preview a local uppercase rewrite.</p>
+      <div class="flex flex-wrap gap-3">
+        <button
+          type="button"
+          (mousedown)="$event.preventDefault()"
+          (click)="assistant.propose('Uppercase')"
+        >
+          Suggest rewrite
+        </button>
+        @if (assistant.status() === 'pending') {
+          <button type="button" (click)="assistant.stop()">Stop</button>
+        }
+        @if (assistant.status() === 'ready') {
+          <button type="button" (click)="assistant.accept()">Accept</button>
+          <button type="button" (click)="assistant.reject()">Reject</button>
+        }
+      </div>
+      <p role="status">{{ assistant.error() ?? assistant.status() }}</p>
+      <div class="whitespace-pre-wrap break-words">
+        {{ assistant.text() }}
+      </div>
     </details>
 
     <section
@@ -433,6 +458,19 @@ export class SandboxEditor {
       },
   );
 
+  protected readonly assistant = connectQalmaAgent({
+    editor: this.editor,
+    tools: [rewriteTextTool()],
+    async *run({ text, signal }) {
+      const words = text.toUpperCase().match(/\s+|\S+/g) ?? [];
+      for (const [index, delta] of words.entries()) {
+        await new Promise((resolve) => setTimeout(resolve, 80));
+        if (signal.aborted) return;
+        yield { index, delta };
+      }
+    },
+  });
+
   protected target: QalmaEditTarget | null = null;
   protected targetMessage = '';
   protected draftText = '';
@@ -453,6 +491,7 @@ export class SandboxEditor {
   }
 
   constructor() {
+    this.destroyRef.onDestroy(this.assistant.destroy);
     effect(() => {
       this.editor.query('slashCommand');
       queueMicrotask(() => this.slashCommandController.refresh());
