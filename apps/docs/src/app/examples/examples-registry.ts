@@ -1,3 +1,5 @@
+import localAgentSource from './example-agent.ts?raw';
+
 /**
  * Metadata for every example on the `/examples` page. The page renders the live
  * demo via `@switch` (one editor mounted at a time) and feeds `recipe` to the
@@ -59,8 +61,11 @@ const editor = createQalmaEditor({
 //   <qalma-content />
 // </qalma-editor>`;
 
-const MAIL_BOX_RECIPE = `import {
+const MAIL_BOX_RECIPE = `import { connectQalmaAgent, rewriteTextTool } from '@qalma/editor/ai';
+import {
   createQalmaEditor,
+  EditingPlugin,
+  SelectionPlugin,
   TextFormattingKit,
   LinkPlugin,
   ListsPlugin,
@@ -75,6 +80,8 @@ const MAIL_BOX_RECIPE = `import {
 // An email composer: the formatting an email actually needs.
 const editor = createQalmaEditor({
   plugins: [
+    EditingPlugin,
+    SelectionPlugin,
     ...TextFormattingKit,          // bold, italic, underline, strike
     LinkPlugin,
     ListsPlugin,
@@ -87,8 +94,19 @@ const editor = createQalmaEditor({
   ],
 });
 
-// On send, hand the HTML payload to your mail API:
-const html = editor.html();`;
+const assistant = connectQalmaAgent({
+  editor,
+  tools: [rewriteTextTool()],
+  run: draftMail,
+});
+
+// After selecting text in a mounted editor:
+// await assistant.propose('Warm up');
+// The app can render assistant.text() and assistant.changes().
+// assistant.accept() or assistant.reject()
+// Call assistant.destroy() when the component is destroyed.
+
+${localAgentSource}`;
 
 const PRODUCT_REVIEW_RECIPE = `import { computed, signal } from '@angular/core';
 import { form } from '@angular/forms/signals';
@@ -206,8 +224,10 @@ export class FormStates {
   }
 }`;
 
-const NOTION_DOC_RECIPE = `import {
+const NOTION_DOC_RECIPE = `import { connectQalmaAgent, toggleMarkTool, linkTool, blockquoteTool, tableTool } from '@qalma/editor/ai';
+import {
   createQalmaEditor,
+  EditingPlugin,
   HeadingsPlugin,
   TextFormattingKit,
   InlineCodePlugin,
@@ -231,6 +251,7 @@ import { TablePlugin } from '@qalma/editor/table';
 // No toolbar — composition happens through a slash menu and a drag handle.
 const editor = createQalmaEditor({
   plugins: [
+    EditingPlugin,
     HeadingsPlugin,
     ...TextFormattingKit,
     InlineCodePlugin,
@@ -250,7 +271,21 @@ const editor = createQalmaEditor({
     HistoryPlugin,
     TrailingParagraphPlugin,
   ],
-});`;
+});
+
+const assistant = connectQalmaAgent({
+  editor,
+  tools: [toggleMarkTool('bold'), linkTool(), blockquoteTool(), tableTool()],
+  run: organizeBlocks,
+});
+
+// After selecting text in a mounted editor:
+// await assistant.propose('Make table');
+// The app can render assistant.text() and assistant.changes().
+// assistant.accept() or assistant.reject()
+// Call assistant.destroy() when the component is destroyed.
+
+${localAgentSource}`;
 
 const MARKDOWN_NOTES_RECIPE = `import {
   createQalmaEditor,
@@ -305,7 +340,7 @@ export const EXAMPLES: readonly ExampleMeta[] = [
   {
     id: 'mail-box',
     title: 'Email composer',
-    tagline: 'Formatting, alignment, links',
+    tagline: 'Streaming suggestions',
     icon: 'lucideMail',
     recipe: MAIL_BOX_RECIPE,
   },
@@ -326,7 +361,7 @@ export const EXAMPLES: readonly ExampleMeta[] = [
   {
     id: 'notion-doc',
     title: 'Block document',
-    tagline: 'Slash menu, drag handle',
+    tagline: 'Tables and agent tools',
     icon: 'lucideLayoutDashboard',
     recipe: NOTION_DOC_RECIPE,
   },

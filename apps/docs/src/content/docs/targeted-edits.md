@@ -15,6 +15,9 @@ The demo uses Qalma commands to rewrite a paragraph, turn dates into a table
 and link a reference. The conversation is scripted locally. Use the playback
 controls to inspect each change or replay the sequence.
 
+To connect an existing service and review its suggestions before applying
+them, see [Agent suggestions](/docs/ai).
+
 ## Replace text after a delay
 
 This Angular example runs locally. The timeout stands in for a slow operation.

@@ -62,6 +62,13 @@ Common controller members:
   after a conflict. Any chainable plugin command can participate. Allowlist
   actions and validate model output in the application before applying it.
   See [targeted edits](https://qalma.dev/docs/targeted-edits).
+- For reviewed agent edits use `connectQalmaAgent` from the optional
+  `@qalma/editor/ai` entry point. Register only tools for installed commands.
+  `rewriteTextTool()` needs `EditingPlugin`. `tableTool()` also needs
+  `TablePlugin`. `run` receives the instruction, selected text, tool descriptions
+  and an AbortSignal. Keep credentials and permissions in the host. Render
+  `text()` as text and call `accept()` only on approval. Release the agent
+  with `destroy()`. See [agent suggestions](https://qalma.dev/docs/ai).
 - Install `EditingPlugin` for `insertText` at a caret, `replaceSelection` or
   `deleteSelection` on a text range, and `insertContent` for schema-parsed HTML.
 - `canExecute(command, value?)` checks whether a command can currently run.

@@ -42,6 +42,10 @@ The public barrel intentionally exposes:
   reject conflicts and release abandoned handles. Keep authorization, previews
   and agent transport in the application. Use `EditingPlugin` for text and
   fragment operations and reuse existing chainable commands for other actions.
+- The optional `@qalma/editor/ai` entry point connects a host service to
+  allowlisted, typed tools and single-target review. It uses public controller
+  methods including `hasCommand`, keeps provider SDKs out of the editor and
+  leaves UI, transport and authorization in the app. Preview data is untrusted.
 - The `QalmaPlugin` and configurable-plugin contracts.
 - First-party plugins and focused kits, plus `EssentialsKit` from the optional
   `@qalma/editor/essentials` entrypoint.

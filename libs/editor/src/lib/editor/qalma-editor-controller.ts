@@ -285,6 +285,11 @@ export class QalmaEditorController<
     );
   }
 
+  /** Registration is independent of the current selection and editability. */
+  hasCommand(commandName: string): boolean {
+    return Object.prototype.hasOwnProperty.call(this.commands, commandName);
+  }
+
   hasCommandState(commandName: string): boolean {
     return Boolean(this.commandStates[commandName]);
   }

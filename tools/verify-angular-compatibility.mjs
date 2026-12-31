@@ -147,6 +147,7 @@ import {
   createQalmaEditor,
 } from '@qalma/editor';
 import { EssentialsKit } from '@qalma/editor/essentials';
+import { connectQalmaAgent, rewriteTextTool, tableTool, toggleMarkTool } from '@qalma/editor/ai';
 import '@qalma/editor/forms';
 import '@qalma/editor/markdown';
 import { TablePlugin } from '@qalma/editor/table';
@@ -173,12 +174,22 @@ import '@qalma/kit/headless';
       <button (click)="editor.execute('insertTicket', { id: 'QA-1' })">Ticket</button>
       <button (click)="editor.chain().insertCard({ id: 'QA-2' }).run()">Card</button>
       <button (click)="editor.chain(editor.captureSelection()).replaceSelection('Hello').toggleBold().run()">Replace</button>
+      <button (click)="assistant.propose('Rewrite')">{{ assistant.text() }}</button>
+      <button (click)="assistant.accept()" [disabled]="assistant.status() !== 'ready'">Accept</button>
       <qalma-content />
     </qalma-editor>
   \`,
 })
 export class CompatibilityFixture {
   readonly editor = createQalmaEditor({ plugins: [card, ticket, EditingPlugin, ...EssentialsKit, TablePlugin.configure({ resizable: false })] });
+  readonly assistant = connectQalmaAgent({
+    editor: this.editor,
+    tools: [rewriteTextTool(), tableTool(), toggleMarkTool('bold')],
+    run: request => Promise.resolve(request.text),
+  });
+  readonly mail = createQalmaEditor({ plugins: [EditingPlugin] });
+  // @ts-expect-error A filled table requires the table schema as well as EditingPlugin.
+  readonly invalid = connectQalmaAgent({editor: this.mail, tools: [tableTool()], run: () => 'ok'});
 }
 `,
   );
@@ -202,10 +213,12 @@ export class CompatibilityFixture {
     `import { Component } from '@angular/core';
 import { card, ticket } from './ticket';
 import { createQalmaEditor, EditingPlugin, LinkPlugin } from '@qalma/editor';
+import { connectQalmaAgent, rewriteTextTool } from '@qalma/editor/ai';
 
 @Component({ standalone: true, templateUrl: './invalid.html' })
 export class InvalidInteractions {
   readonly editor = createQalmaEditor({ plugins: [card, ticket, EditingPlugin, LinkPlugin] });
+  readonly assistant = connectQalmaAgent({editor: this.editor, tools: [rewriteTextTool()], run: () => 'ok'});
 }
 `,
   );
@@ -219,7 +232,8 @@ export class InvalidInteractions {
 <button (click)="editor.execute('insertTicket', { id: 42 })"></button>
 <button (click)="editor.execute('insertCard', { id: false })"></button>
 <button (click)="editor.chain(editor.captureSelection()).replaceSelection(42).run()"></button>
-<button (click)="editor.chain(editor.captureRange({ from: 1, to: 2 })).toggleItalic().run()"></button>`,
+<button (click)="editor.chain(editor.captureRange({ from: 1, to: 2 })).toggleItalic().run()"></button>
+<button (click)="assistant.propose(42)"></button>`,
   );
   const invalid = spawnSync(
     join(fixtureRoot, 'node_modules/.bin/ngc'),
@@ -240,6 +254,7 @@ export class InvalidInteractions {
     [7, 2769],
     [8, 2345],
     [9, 2339],
+    [10, 2345],
   ]) {
     if (
       invalid.status !== 1 ||

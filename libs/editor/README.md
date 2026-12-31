@@ -68,6 +68,7 @@ Builds a `QalmaEditorController`, the headless API your components bind to:
 | `html: Signal<string>`          | Serialized HTML of the current document, kept in sync with every edit. |
 | `editable: Signal<boolean>`     | Whether the document can be edited.                                    |
 | `execute(command, value?)`      | Runs a registered command, e.g. `editor.execute('toggleBold')`.        |
+| `hasCommand(name)` | Checks whether a command is registered independently of the current selection. |
 | `captureSelection()` / `captureRange(range)` | Tracks a text range or caret for a delayed edit. |
 | `chain(target)` | Applies one typed chain at a tracked target, failing on conflict. |
 | `chain()`                       | Queues synchronous document commands for one atomic edit.              |
@@ -153,6 +154,29 @@ if (target) {
 The same handle works with other chainable plugin commands. Use a fresh handle
 per edit and validate external proposals in the host app. See
 [targeted edits](https://qalma.dev/docs/targeted-edits).
+
+### Connect your own agent
+
+Use the optional `@qalma/editor/ai` entry point to review suggestions on a
+selected passage. For an editor with `EditingPlugin` and an existing host
+service, connect a rewrite tool in the component.
+
+```typescript
+import { connectQalmaAgent, rewriteTextTool } from '@qalma/editor/ai';
+
+readonly assistant = connectQalmaAgent({
+  editor: this.editor,
+  run: request => this.agent.run(request),
+  tools: [rewriteTextTool()],
+});
+```
+
+When `await assistant.propose(instruction)` returns true, your app can
+call `accept()` directly if authorized or render its own review UI using
+`text()` and `changes()`. Call `reject()` to discard and `destroy()` on teardown.
+The host owns the UI, transport, credentials and authorization. See
+[Agent suggestions](https://qalma.dev/docs/ai) for streaming, structured tables,
+typed custom tools, cancellation and conflicts.
 
 ### Angular blocks
 

@@ -1,10 +1,13 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   inject,
   signal,
 } from '@angular/core';
 import {
+  SelectionPlugin,
+  EditingPlugin,
   HardBreakPlugin,
   HistoryPlugin,
   HorizontalRulePlugin,
@@ -37,9 +40,14 @@ import {
   lucideUnderline,
 } from '@ng-icons/lucide';
 
+import { connectQalmaAgent, rewriteTextTool } from '@qalma/editor/ai';
+import { AgentPanel } from './agent-panel';
+import { draftMail } from './example-agent';
 import { PosthogService } from '../services/posthog.service';
 
-const SEED = `<p>Hi team,</p>
+const sampleText =
+  'Hi team, just a quick note about our spring launch. We’re really close!';
+const SEED = `<p>${sampleText}</p>
 <p>Quick recap before the launch on <strong>Friday</strong>:</p>
 <ul><li><p>Docs are live — see the <a href="https://qalma.dev/examples">examples page</a></p></li><li><p>Standard editor bundle is <strong>~82&nbsp;KB</strong> gzip</p></li></ul>
 <p>Shout if anything looks off.</p>
@@ -56,6 +64,7 @@ const SEED = `<p>Hi team,</p>
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-mail-box',
   imports: [
+    AgentPanel,
     NgIcon,
     QalmaCommand,
     QalmaContent,
@@ -207,6 +216,12 @@ const SEED = `<p>Hi team,</p>
           (focusout)="linkPopover.scheduleHideFromEvent($event)"
         />
       </qalma-editor>
+      <app-agent-panel
+        [agent]="assistant"
+        [sample]="sample()"
+        [actions]="['Warm up', 'Shorten', 'Formal']"
+        hint="Try the opening or select your own text."
+      />
 
       <div
         class="flex items-center justify-between gap-3 border-t border-border px-4 py-2.5"
@@ -253,12 +268,31 @@ export class MailBox {
       ListsPlugin,
       TextAlignPlugin,
       HorizontalRulePlugin,
+      SelectionPlugin,
+      EditingPlugin,
       HardBreakPlugin,
       PasteRulesPlugin,
       PlaceholderPlugin.configure({ placeholder: 'Write your message…' }),
       HistoryPlugin,
     ],
   });
+
+  protected readonly assistant = connectQalmaAgent({
+    editor: this.editor,
+    tools: [rewriteTextTool()],
+    run: draftMail,
+  });
+
+  // Offer the exact seed paragraph only while its prefix is intact.
+  protected sample() {
+    if (
+      !this.editor.query('selection')?.empty ||
+      !this.editor.html().startsWith(`<p>${sampleText}</p>`)
+    )
+      return undefined;
+    const from = 1;
+    return { from, to: from + sampleText.length };
+  }
 
   protected readonly linkPopover = new LinkPopoverController(this.editor);
   protected readonly sent = signal(false);
@@ -271,7 +305,12 @@ export class MailBox {
   protected readonly ghostBtnClass =
     'inline-flex h-[1.85rem] w-[1.85rem] items-center justify-center rounded-[0.4rem]';
   protected readonly iconClass = 'text-[0.9rem]';
-  protected readonly sepClass = 'mx-0.5 h-5 w-px shrink-0 self-center bg-border';
+  protected readonly sepClass =
+    'mx-0.5 h-5 w-px shrink-0 self-center bg-border';
+
+  constructor() {
+    inject(DestroyRef).onDestroy(this.assistant.destroy);
+  }
 
   protected send(): void {
     this.sent.set(true);
