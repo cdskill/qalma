@@ -696,3 +696,32 @@ test('reviews an agent suggestion before applying it and preserves unrelated typ
   await expect(panel.getByRole('status')).toHaveText('conflict');
   await expect(panel.getByRole('button', { name: 'Accept' })).toHaveCount(0);
 });
+
+test('applies an allowed AG-UI tool once and ignores replay on another selection', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const surface = page.locator('.ProseMirror');
+  await surface.click();
+  await page.keyboard.press('ControlOrMeta+a');
+  await page.keyboard.type('First');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('Second');
+  const panel = page.locator('details').filter({ hasText: 'AG-UI tool calls' });
+  await panel.locator('summary').click();
+  // The sandbox keeps a trailing empty paragraph. Undo must preserve it too.
+  const paragraphs = surface.locator('p');
+  await expect(paragraphs).toHaveText(['First', 'Second', '']);
+  await surface.locator('p').first().selectText();
+  await panel.getByRole('button', { name: 'Apply bold tool' }).click();
+  await expect(panel.getByRole('status')).toHaveText('call-1 · success');
+  await expect(surface.locator('strong')).toHaveText('First');
+  await surface.locator('p').nth(1).selectText();
+  await panel.getByRole('button', { name: 'Replay call' }).click();
+  await expect(panel.getByRole('status')).toHaveText('Replay ignored');
+  await expect(surface.locator('strong')).toHaveText('First');
+  await surface.focus();
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect(surface.locator('strong')).toHaveCount(0);
+  await expect(paragraphs).toHaveText(['First', 'Second', '']);
+});

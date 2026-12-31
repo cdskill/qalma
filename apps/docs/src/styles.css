@@ -4,6 +4,7 @@
 @import '@spartan-ng/brain/hlm-tailwind-preset.css';
 @import './styles/tokens.css';
 @import './styles/site-surfaces.css';
+@import './styles/ag-ui-flow.css';
 @source '../../../libs/ui-kit/src';
 
 /* Scrollable region without a visible scrollbar (sidebar / TOC columns). */

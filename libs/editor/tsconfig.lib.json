@@ -19,6 +19,7 @@
   "include": [
     "src/**/*.ts",
     "ai/**/*.ts",
+    "ag-ui/**/*.ts",
     "essentials/**/*.ts",
     "forms/**/*.ts",
     "markdown/**/*.ts",

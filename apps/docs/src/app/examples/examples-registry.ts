@@ -1,3 +1,4 @@
+import agUiChatSource from './ag-ui-chat.ts?raw';
 import localAgentSource from './example-agent.ts?raw';
 
 /**
@@ -6,6 +7,7 @@ import localAgentSource from './example-agent.ts?raw';
  * code panel. Add an entry here + a `@case` in the page to grow the showcase.
  */
 export type ExampleId =
+  | 'ag-ui-chat'
   | 'comment-box'
   | 'mail-box'
   | 'product-review'
@@ -343,6 +345,13 @@ export const EXAMPLES: readonly ExampleMeta[] = [
     tagline: 'Streaming suggestions',
     icon: 'lucideMail',
     recipe: MAIL_BOX_RECIPE,
+  },
+  {
+    id: 'ag-ui-chat',
+    title: 'AG-UI chat',
+    tagline: 'Open a draft and edit it',
+    icon: 'lucideMessagesSquare',
+    recipe: agUiChatSource,
   },
   {
     id: 'product-review',

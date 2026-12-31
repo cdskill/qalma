@@ -51,6 +51,7 @@ export const DOCS_NAV: readonly DocsNavGroup[] = [
       { title: 'Commands', href: '/docs/commands' },
       { title: 'Targeted edits', href: '/docs/targeted-edits' },
       { title: 'Agent suggestions', href: '/docs/ai' },
+      { title: 'AG-UI tool calls', href: '/docs/ag-ui' },
       { title: 'Selection', href: '/docs/selection' },
       { title: 'Content & Serialization', href: '/docs/content' },
       { title: 'Toolbar', href: '/docs/toolbar' },

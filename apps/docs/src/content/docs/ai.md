@@ -15,6 +15,9 @@ Both run locally. Use the sample paragraph or select your own text. The email
 streams a simulated rewrite. The block example converts a list such as
 `Sketches: Monday, Proof: Friday` into a table or proposes a quote or a bold link.
 
+If your service already emits AG-UI events, use the optional
+[AG-UI adapter](/docs/ag-ui) with the same tools and review controls.
+
 ## Connect an existing agent
 
 For an editor with `EditingPlugin` and a service that accepts

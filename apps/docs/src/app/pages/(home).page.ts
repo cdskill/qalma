@@ -91,10 +91,16 @@ import { PosthogService } from '../services/posthog.service';
       <section id="agent" tabindex="-1" aria-labelledby="agent-title">
         <div class="agent-intro">
           <h2 id="agent-title">Give your agent <em>a pen.</em></h2>
-          <a routerLink="/docs/targeted-edits"
-            >Explore the API
-            <ng-icon name="lucideArrowUpRight" aria-hidden="true" size="16"
-          /></a>
+          <div class="agent-links">
+            <a routerLink="/docs/ag-ui"
+              >AG-UI guide
+              <ng-icon name="lucideArrowUpRight" aria-hidden="true" size="16" />
+            </a>
+            <a routerLink="/docs/targeted-edits"
+              >Explore the API
+              <ng-icon name="lucideArrowUpRight" aria-hidden="true" size="16"
+            /></a>
+          </div>
         </div>
         @defer (on viewport) {
           <app-agent-demo />

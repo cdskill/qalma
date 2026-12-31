@@ -69,6 +69,13 @@ Common controller members:
   and an AbortSignal. Keep credentials and permissions in the host. Render
   `text()` as text and call `accept()` only on approval. Release the agent
   with `destroy()`. See [agent suggestions](https://qalma.dev/docs/ai).
+- For [AG-UI client tool calls](https://qalma.dev/docs/ag-ui), keep one
+  `createAgUiSession(onResult)` from `@qalma/editor/ag-ui` per conversation.
+  Use `session.connect` with the same editor tools and permissions. Supply only
+  normalized start, args and end events for one turn. Throw on disconnect.
+  Return tool messages through the host conversation. Keep the session across
+  reconnects for replay protection. Use `session.handle` for one fixed host
+  action, validate its input and permissions, and select components locally.
 - Install `EditingPlugin` for `insertText` at a caret, `replaceSelection` or
   `deleteSelection` on a text range, and `insertContent` for schema-parsed HTML.
 - `canExecute(command, value?)` checks whether a command can currently run.
